@@ -13,3 +13,6 @@ Examples/widgets/images/potd/
 build/
 *.xcarchive
 *.dmg
+
+# Release builds
+dist/

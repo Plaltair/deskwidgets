@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    # The app needs Xcode 27 (the project was made with it).
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build the libraries and the command line tool
+        run: swift build
+
+      - name: Test
+        run: swift test
+
+      - name: Build the menu bar app
+        run: >
+          xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration Debug
+          -derivedDataPath .build/xcode CODE_SIGNING_ALLOWED=NO -quiet build

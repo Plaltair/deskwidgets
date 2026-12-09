@@ -36,6 +36,8 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 - The app icon is generated: edit `Tools/make-icon.swift` and run `swift Tools/make-icon.swift .`; do not hand-edit the PNGs in `AppIcon.appiconset`. The menu bar icon is an SF Symbol, not this artwork.
 
+- Distribution: `.github/workflows/{ci,release}.yml` run on the `xcode-27` runner; `Tools/release.sh <version>` builds the disk image (see `docs/releasing.md`). The hardened runtime needs `packaging/DeskWidgets.entitlements` (Apple events, calendar) plus the usage descriptions in the project, or scripts are refused without a prompt.
+
 ## Workflow
 
 - Work in milestones (see the roadmap in `README.md`): plan, build, test, update docs, commit once per milestone, then summarize what works, what is missing and a recommendation.
@@ -46,4 +48,4 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 ## Status
 
-Milestones 1–6 are done, plus the agent guide. Next is 7 (distribution): GitHub Actions build/test, signed and notarized release workflow, Homebrew cask draft. Buttons exist, and `image` supports templated paths with a configurable transition (`fade`, `slide`, `scale`, `none`) shown by the `slideshow` example (closed set of actions, see `ActionPolicy`; never add a free command-line action). `Examples/setups/<name>/` holds ready-made desktops (widgets that reuse the scripts in `Examples/widgets/scripts`; `install.sh --setup <name>`; tested by `ExamplesTests`). Still missing: screenshots/GIF of all examples together for the README. `sparkline` (engine-side history via `value`, or `values` from the data) and `list` (`item` scoped with `item`, `index`, `number`) exist.
+Milestones 1–7 are done, plus the agent guide. The Homebrew cask draft was skipped at the user's request; no release has been published and the repository has no remote yet. Buttons exist, and `image` supports templated paths with a configurable transition (`fade`, `slide`, `scale`, `none`) shown by the `slideshow` example (closed set of actions, see `ActionPolicy`; never add a free command-line action). `Examples/setups/<name>/` holds ready-made desktops (widgets that reuse the scripts in `Examples/widgets/scripts`; `install.sh --setup <name>`; tested by `ExamplesTests`). Still missing: screenshots/GIF of all examples together for the README. `sparkline` (engine-side history via `value`, or `values` from the data) and `list` (`item` scoped with `item`, `index`, `number`) exist.

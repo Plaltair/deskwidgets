@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The app is signed with the hardened runtime (needed for notarization). Widget scripts run as its
+	     children, so what they may ask macOS for has to be declared here. Without these, macOS refuses
+	     silently instead of asking the user. -->
+
+	<!-- AppleScript: now-playing and music-control talk to Music and Spotify. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<!-- Calendar: the next-event example reads events with icalBuddy. -->
+	<key>com.apple.security.personal-information.calendars</key>
+	<true/>
+</dict>
+</plist>

@@ -22,6 +22,8 @@ swift test
 
 Requires Xcode 15+ and macOS 14+. To run the app, open `deskwidgets.xcodeproj` and run the **DeskWidgetsApp** scheme. The `deskwidgets` scheme is the command line tool.
 
+GitHub Actions runs the build, the tests and the app build on every pull request. Releases are described in [docs/releasing.md](docs/releasing.md).
+
 ## Layout
 
 | Path | What lives there |
