@@ -41,30 +41,41 @@ Every time you save, the change is on your desktop within a moment. If you make 
 
 You need macOS 14 (Sonoma) or later, on Apple silicon or Intel.
 
-**There is no ready-made download yet.** For now you build the app yourself, which takes a couple of minutes and needs [Xcode](https://developer.apple.com/xcode/) 27:
+1. Download the `.dmg` file from the [latest release](https://github.com/Plaltair/deskwidgets/releases/latest).
+2. Open it and drag **DeskWidgets** to your Applications folder.
+3. Open DeskWidgets. A small grid icon appears in your menu bar (there is no Dock icon).
 
-1. Download the code:
-   ```bash
-   git clone https://github.com/Plaltair/deskwidgets.git
-   cd deskwidgets
-   ```
-2. Open `deskwidgets.xcodeproj` in Xcode.
-3. Choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, which is the command line tool).
-4. Press Run (⌘R). A small grid icon appears in your menu bar.
+**The first time, macOS will block it** if the file name says `unsigned` or `not-notarized`, because the app is not yet certified by Apple. Go to **System Settings > Privacy & Security**, scroll down and press **Open Anyway**. You only need to do this once. Do it only for a file you downloaded from this repository.
 
 <details>
-<summary>Once releases are published</summary>
+<summary>Check that the download is intact</summary>
 
-Download the `.dmg` from the repository's **Releases** page, open it and drag **DeskWidgets** to Applications.
+Download the `.sha256` file from the same release, put it next to the `.dmg` and run:
 
-If the file name says `unsigned` or `not-notarized`, macOS blocks it the first time. Open it once, then go to **System Settings > Privacy & Security** and press **Open Anyway**. Only do this for a file you got from this repository; you can check it against the `.sha256` file next to it with `shasum -a 256 -c <file>.sha256`.
+```bash
+shasum -a 256 -c DeskWidgets-*.sha256
+```
+</details>
+
+<details>
+<summary>Or build it yourself</summary>
+
+You need [Xcode](https://developer.apple.com/xcode/) 27.
+
+```bash
+git clone https://github.com/Plaltair/deskwidgets.git
+cd deskwidgets
+open deskwidgets.xcodeproj
+```
+
+In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, which is the command line tool) and press Run (⌘R).
 </details>
 
 ## Your first widget
 
 **The quickest way:** click the menu bar icon and choose **New Example Widget**. A clock appears at the top right of your desktop. Choose **Open Config Folder**, open `widgets/example.yaml` in any text editor, change something and save.
 
-**Or install the ready-made ones:**
+**Or install the ready-made ones.** They are in this repository: download it (**Code > Download ZIP**, or `git clone`), then run this in its folder:
 
 ```bash
 ./Examples/install.sh --setup calm   # a whole desktop that looks good together
@@ -187,7 +198,7 @@ swift build && swift test     # libraries, command line tool and tests
 
 ## Project status
 
-The engine, the examples and the documentation are in place. No release has been published yet; the [release process](docs/releasing.md) is ready for when it is. A Homebrew cask may come later.
+Young but usable. New versions are published on the [releases page](https://github.com/Plaltair/deskwidgets/releases) ([how they are made](docs/releasing.md)). A Homebrew cask may come later.
 
 ## Contributing
 
