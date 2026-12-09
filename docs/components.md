@@ -43,6 +43,18 @@ A button does one thing when clicked, chosen with `action` (exactly one of these
   action: { run_script: ./scripts/player.sh, args: [next] }
 ```
 
+**Instant feedback with `optimistic`.** Reading the new state back takes a moment (for a music player, about a third of a second), so a button that toggles something can show the result at once:
+
+```yaml
+- type: button
+  icon: "{{ playing ? 'pause.fill' : 'play.fill' }}"
+  help: Play or pause
+  action: { run_script: ./scripts/player.sh, args: [playpause] }
+  optimistic: { playing: "{{ !playing }}" }
+```
+
+At the click, `playing` is set to the opposite of its current value, the icon flips, and the script runs. The next real read of the data replaces the guess, so it is corrected if the script did something else. Values are literals (`true`, `5`, `Paused`) or a single `{{ }}` expression over the current data (`{{ !playing }}` gives a true/false, not text). Keys are top-level data names. It only works with `run_script`. If the script fails, the old values come back and the error is listed. While the script runs, other clicks on the button are ignored and background reads are paused, so the guess is not undone by a read that started earlier.
+
 - A widget with a button needs **`click_through: false`** (the default); with `true` the validator reports an error.
 - Only one button script runs at a time per widget: a click while it is still running is ignored.
 - Button scripts follow the same rules as data scripts: they must live in the widget's folder, run with a clean environment and are stopped at the timeout. `validate` checks them too.

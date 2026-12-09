@@ -341,11 +341,42 @@ public struct ButtonSpec: Equatable, Sendable {
     public var color: ColorValue?
     public var look: ButtonLook
     public var action: ButtonAction
+    /// Data values to change **at the moment of the click**, before the action finishes, so the widget
+    /// reacts at once (`playing: "{{ !playing }}"`). The next real read of the data replaces them.
+    /// Keys are top-level data names; values are literals or templates over the current data.
+    public var optimistic: [String: String]
 
     public init(label: String? = nil, icon: String? = nil, help: String? = nil, size: Double = 13,
-                color: ColorValue? = nil, look: ButtonLook = .filled, action: ButtonAction) {
+                color: ColorValue? = nil, look: ButtonLook = .filled, action: ButtonAction,
+                optimistic: [String: String] = [:]) {
         self.label = label; self.icon = icon; self.help = help; self.size = size
-        self.color = color; self.look = look; self.action = action
+        self.color = color; self.look = look; self.action = action; self.optimistic = optimistic
+    }
+}
+
+/// A click, ready to carry out: the action plus the data changes to show right away.
+public struct ButtonInvocation: Equatable, Sendable {
+    public var action: ButtonAction
+    public var optimistic: [String: TemplateValue]
+    public init(action: ButtonAction, optimistic: [String: TemplateValue] = [:]) {
+        self.action = action
+        self.optimistic = optimistic
+    }
+}
+
+/// Evaluates a button's `optimistic` values against the current data.
+public enum OptimisticValue {
+    /// A literal (`true`, `false`, a number, text) or a template evaluated against `data`.
+    public static func evaluate(_ raw: String, in data: TemplateValue) -> TemplateValue {
+        if raw.contains("{{"), let template = try? Template.parse(raw) { return template.value(in: data) }
+        switch raw {
+        case "true": return .bool(true)
+        case "false": return .bool(false)
+        case "null", "": return raw.isEmpty ? .string("") : .null
+        default:
+            if let n = Double(raw), n.isFinite { return .number(n) }
+            return .string(raw)
+        }
     }
 }
 

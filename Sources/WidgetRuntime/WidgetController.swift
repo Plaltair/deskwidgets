@@ -123,6 +123,16 @@ public final class WidgetController {
     /// Templates in `open_url` must already be filled in. Anything that is not allowed (a URL scheme
     /// outside ``ActionPolicy``, a script outside the widget's folder) is refused and reported.
     public func perform(_ action: ButtonAction) {
+        perform(ButtonInvocation(action: action))
+    }
+
+    /// Carries out a click: shows its optimistic data changes at once, then does the action.
+    public func perform(_ invocation: ButtonInvocation) {
+        let action = invocation.action
+        // A click while the button's script is still running is ignored entirely, so a toggle such as
+        // `{{ !playing }}` is not applied twice.
+        if case .runScript = action, actionTask != nil { return }
+        store.applyOptimistic(invocation.optimistic)
         switch action {
         case .openURL(let text):
             guard let url = ActionPolicy.url(text) else {
@@ -156,6 +166,7 @@ public final class WidgetController {
         guard let script = ScriptPath.resolve(path, widgetFile: widgetFile,
                                               allowOutside: settings.allowScriptsOutsideWidgetFolder) else {
             report("button: script '\(path)' is outside the widget's folder; scripts must live next to the widget file")
+            store.revertOptimistic()
             return
         }
         let request = ScriptRequest(
@@ -170,14 +181,18 @@ public final class WidgetController {
             } catch ScriptError.cancelled {
             } catch is CancellationError {
             } catch {
-                await MainActor.run { self?.report("button: \(error.localizedDescription)") }
+                await MainActor.run {
+                    self?.store.revertOptimistic()
+                    self?.report("button: \(error.localizedDescription)")
+                }
             }
             await MainActor.run { self?.actionTask = nil }
         }
     }
 
     private func tick() {
-        guard !asleep else { return }
+        // While a button script runs, a read could still see the old state and undo what the click showed.
+        guard !asleep, actionTask == nil else { return }
         tickCount += 1
         if settings.batteryIntervalMultiplier > 1, PowerSource.isOnBattery,
            tickCount % settings.batteryIntervalMultiplier != 0 { return }
@@ -187,6 +202,7 @@ public final class WidgetController {
     private func execute() async {
         defer { isRunning = false }
         guard let source = definition.source else { return }
+        let epoch = store.optimisticEpoch
         guard let script = ScriptPath.resolve(source.script, widgetFile: widgetFile,
                                               allowOutside: settings.allowScriptsOutsideWidgetFolder) else {
             report("script '\(source.script)' is outside the widget's folder; scripts must live next to the widget file")
@@ -202,6 +218,9 @@ public final class WidgetController {
         do {
             let result = try await ScriptRunner.run(request)
             let value = try OutputParser.parse(result.stdout, format: source.format)
+            // A click changed the data while this run was reading it: the result is out of date.
+            // The refresh queued by the click follows.
+            guard store.optimisticEpoch == epoch else { return }
             lastReportedError = nil
             store.update(value)
         } catch ScriptError.cancelled {

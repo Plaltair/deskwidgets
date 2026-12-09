@@ -48,6 +48,7 @@ layout:
               help: Play or pause
               look: plain
               action: { run_script: ./scripts/music-control.sh, args: [playpause] }
+              optimistic: { playing: "{{ !playing }}" }   # the icon flips at once; the next read confirms it
             - type: button
               icon: forward.fill
               help: Next track

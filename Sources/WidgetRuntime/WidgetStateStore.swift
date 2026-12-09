@@ -15,6 +15,10 @@ public final class WidgetStateStore: ObservableObject {
     public private(set) var lastUpdate: Date?
 
     private let resolver = TemplateResolver()
+    /// The data as it was before the first optimistic change, until real data replaces it.
+    private var dataBeforeOptimistic: TemplateValue?
+    /// Counts optimistic changes. A run that started before one is stale and must not be shown.
+    public private(set) var optimisticEpoch = 0
 
     public init(data: TemplateValue = .object([:])) {
         self.data = data
@@ -22,9 +26,31 @@ public final class WidgetStateStore: ObservableObject {
 
     /// Stores new data. Does nothing visible when it equals the current data.
     public func update(_ value: TemplateValue) {
+        dataBeforeOptimistic = nil
         if value != data { data = value }
         if lastError != nil { lastError = nil }
         lastUpdate = Date()
+    }
+
+    /// Shows `patch` on top of the current data right away (the real data replaces it at the next update).
+    public func applyOptimistic(_ patch: [String: TemplateValue]) {
+        guard !patch.isEmpty, case .object(var object) = data else { return }
+        if dataBeforeOptimistic == nil { dataBeforeOptimistic = data }
+        for (key, value) in patch { object[key] = value }
+        optimisticEpoch += 1
+        data = .object(object)
+    }
+
+    /// Takes the optimistic changes back, when the action they anticipated failed.
+    public func revertOptimistic() {
+        guard let before = dataBeforeOptimistic else { return }
+        dataBeforeOptimistic = nil
+        data = before
+    }
+
+    /// Evaluates a template or literal against the current data, keeping its type.
+    public func evaluate(_ raw: String) -> TemplateValue {
+        OptimisticValue.evaluate(raw, in: data)
     }
 
     public func fail(_ message: String) {

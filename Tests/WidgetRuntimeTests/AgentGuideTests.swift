@@ -121,6 +121,10 @@ final class AgentGuideTests: XCTestCase {
             .contains("click_through must be false") == true)
         XCTAssertTrue(error(for: widget(layout: "{ type: button, icon: play, action: { refresh: true } }"))?
             .contains("needs 'help'") == true)
+        XCTAssertNil(error(for: widget(layout: "{ type: button, label: Go, action: { run_script: ./s.sh }, optimistic: { playing: \"{{ !playing }}\" } }")))
+        XCTAssertTrue(error(for: widget(layout: "{ type: button, label: Go, action: { refresh: true }, optimistic: { a: 1 } }"))?
+            .contains("only applies to a run_script action") == true)
+        XCTAssertTrue(guide.contains("optimistic"))
     }
 
     func testComponentsTheGuideSaysDoNotExistAreRejected() {

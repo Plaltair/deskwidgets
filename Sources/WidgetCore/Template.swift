@@ -60,6 +60,13 @@ public struct Template: Equatable, Sendable {
         return Template(segments: segments)
     }
 
+    /// The typed result: for a template that is a single `{{ expression }}` the value itself
+    /// (`{{ !playing }}` gives a boolean), otherwise the rendered text.
+    public func value(in context: TemplateValue) -> TemplateValue {
+        if segments.count == 1, case .expression(let e) = segments[0] { return Evaluator.evaluate(e, context) }
+        return .string(render(context))
+    }
+
     /// Renders the template against `context`. Missing values render as empty text.
     public func render(_ context: TemplateValue) -> String {
         var out = ""

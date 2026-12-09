@@ -107,6 +107,8 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 | `run_script: ./scripts/x.sh` | runs a script from the widget's folder, then refreshes the data. Optional `args: [a, b]` (fixed words) and `timeout` (default `10s`) |
 | `refresh: true` | runs the data script now |
 
+Optional `optimistic: { name: value }` on a `run_script` button changes data values **at the click**, before the script ends, so a toggle feels instant: `optimistic: { playing: "{{ !playing }}" }` flips `playing` at once and the next real read confirms it. Values are literals or one `{{ }}` expression (`{{ !playing }}` stays a boolean). Use it for toggles (play/pause, on/off) where the icon or text depends on that data; do not use it when you cannot predict the result.
+
 A button needs a `label` or an `icon`; an icon-only button also needs `help` (tooltip and VoiceOver text). There is **no** action that runs a command line or `shell:`: if the user wants something done, put it in a script in the widget's folder and call it with `run_script`. A button script is a script like any other (section 5), and the same safety rules apply (section 9). Only one runs at a time.
 
 **Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `image.path`, `button.label`, `button.icon`, `open_url`, and any color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
@@ -244,7 +246,7 @@ name: player
 position: bottom-left
 offset: { x: 24, y: -24 }
 click_through: false
-source: { script: ./scripts/now.sh, interval: 3s }   # prints {"title": "Song"}
+source: { script: ./scripts/now.sh, interval: 3s }   # prints {"playing": true, "title": "Song"}
 layout:
   type: hstack
   spacing: 8
@@ -252,7 +254,12 @@ layout:
   background: { material: hudWindow, radius: 14 }
   children:
     - { type: button, icon: backward.fill, help: Previous, look: plain, action: { run_script: ./scripts/control.sh, args: [previous] } }
-    - { type: button, icon: playpause.fill, help: Play or pause, look: plain, action: { run_script: ./scripts/control.sh, args: [playpause] } }
+    - type: button
+      icon: "{{ playing ? 'pause.fill' : 'play.fill' }}"
+      help: Play or pause
+      look: plain
+      action: { run_script: ./scripts/control.sh, args: [playpause] }
+      optimistic: { playing: "{{ !playing }}" }
     - { type: button, icon: forward.fill, help: Next, look: plain, action: { run_script: ./scripts/control.sh, args: [next] } }
     - { type: text, value: "{{ title | default('') }}", font: { size: 13, weight: medium }, line_limit: 1 }
     - { type: button, label: Music, action: { open_app: Music } }
@@ -289,6 +296,7 @@ Working, tested widgets with their scripts are in `Examples/widgets/`: copy thei
 | `script '../x.sh' is outside the widget's folder` | move the script into `scripts/` next to the YAML |
 | `this widget has a button, so click_through must be false` | remove `click_through: true` |
 | `a button with only an icon needs 'help'` | add `help: "what it does"` |
+| `optimistic only applies to a run_script action` | move `optimistic` to a button whose action is `run_script` |
 | `open_url '...' is not allowed` | only `http`, `https`, `mailto` and system-settings addresses |
 | `action takes only one of ...` | keep a single key in `action` |
 | `script not found` (warning) | the path in `source.script` does not exist yet |

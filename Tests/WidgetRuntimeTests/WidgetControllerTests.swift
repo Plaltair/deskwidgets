@@ -281,4 +281,96 @@ final class ButtonActionTests: XCTestCase {
         let fresh = await waitUntil(timeout: 4) { c.store.resolve("{{ state }}") == "on" }
         XCTAssertTrue(fresh, "the run that started before the click must be followed by another one; got \(c.store.resolve("{{ state }}"))")
     }
+
+    // MARK: Optimistic updates
+
+    private func toggleFolder(actionBody: String, dataSleep: String = "0") throws -> TempFolder {
+        let folder = try TempFolder()
+        // The "player": state lives in a file; the data script reads it (slowly, if asked).
+        try folder.script("data.sh", #"s=$(cat "$DESKWIDGETS_CONFIG_DIR/state" 2>/dev/null || echo false); sleep \#(dataSleep); echo "{\"playing\": $s}""#)
+        try folder.script("act.sh", actionBody)
+        return folder
+    }
+
+    private func toggle(_ c: WidgetController) {
+        let patch = ["playing": OptimisticValue.evaluate("{{ !playing }}", in: c.store.data)]
+        c.perform(ButtonInvocation(action: .runScript(path: "./act.sh", args: [], timeout: 5), optimistic: patch))
+    }
+
+    func testOptimisticValueShowsAtOnceThenTheRealDataConfirmsIt() async throws {
+        let folder = try toggleFolder(actionBody: #"sleep 0.5; echo true > "$DESKWIDGETS_CONFIG_DIR/state""#)
+        let c = controller(folder, source: "./data.sh")
+        c.start()
+        defer { c.stop() }
+        let first = await waitUntil { c.store.resolve("{{ playing }}") == "false" }
+        XCTAssertTrue(first)
+        toggle(c)
+        XCTAssertEqual(c.store.resolve("{{ playing }}"), "true", "must change in the same turn as the click, before the script ends")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.url.appendingPathComponent("state").path), "the script has not finished yet")
+        let confirmed = await waitUntil(timeout: 4) { folder.read("state") == "true\n" && c.store.resolve("{{ playing }}") == "true" }
+        XCTAssertTrue(confirmed)
+    }
+
+    func testAStaleRunNeverFlipsTheOptimisticValueBack() async throws {
+        let folder = try toggleFolder(actionBody: #"echo true > "$DESKWIDGETS_CONFIG_DIR/state""#, dataSleep: "0.6")
+        let c = controller(folder, source: "./data.sh")
+        var seen: [String] = []
+        let resolver = TemplateResolver()
+        // `@Published` calls the sink before the property changes, so read the value it is given.
+        let sub = c.store.$data.sink { seen.append(resolver.resolve("{{ playing }}", context: $0)) }
+        defer { sub.cancel() }
+        c.start()
+        defer { c.stop() }
+        try await Task.sleep(nanoseconds: 200_000_000)       // the first, slow read is in progress and will say "false"
+        toggle(c)
+        let settled = await waitUntil(timeout: 4) { folder.read("state") == "true\n" }
+        XCTAssertTrue(settled)
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        let afterClick = Array(seen.drop { $0 != "true" })
+        XCTAssertFalse(afterClick.isEmpty, "saw \(seen)")
+        XCTAssertFalse(afterClick.contains("false"), "the old read must not undo the click: \(seen)")
+        XCTAssertEqual(c.store.resolve("{{ playing }}"), "true")
+    }
+
+    func testAFailingActionTakesTheOptimisticValueBack() async throws {
+        let folder = try toggleFolder(actionBody: "exit 1")
+        let c = controller(folder, source: "./data.sh")
+        c.start()
+        defer { c.stop() }
+        let first = await waitUntil { c.store.resolve("{{ playing }}") == "false" }
+        XCTAssertTrue(first)
+        toggle(c)
+        XCTAssertEqual(c.store.resolve("{{ playing }}"), "true")
+        let reverted = await waitUntil(timeout: 4) { c.store.resolve("{{ playing }}") == "false" && c.store.lastError != nil }
+        XCTAssertTrue(reverted, "got \(c.store.resolve("{{ playing }}")), error \(c.store.lastError ?? "none")")
+    }
+
+    func testAClickWhileTheScriptRunsDoesNotToggleTwice() async throws {
+        let folder = try toggleFolder(actionBody: #"sleep 0.6; echo true > "$DESKWIDGETS_CONFIG_DIR/state""#)
+        let c = controller(folder, source: "./data.sh")
+        c.start()
+        defer { c.stop() }
+        let first = await waitUntil { c.store.resolve("{{ playing }}") == "false" }
+        XCTAssertTrue(first)
+        toggle(c)
+        toggle(c)
+        toggle(c)
+        XCTAssertEqual(c.store.resolve("{{ playing }}"), "true", "three quick clicks are one toggle, not three")
+    }
+
+    func testOptimisticNeverAppliesToNonScriptActionsOrEmptyPatches() {
+        let store = WidgetStateStore(data: .object(["a": .number(1)]))
+        store.applyOptimistic([:])
+        XCTAssertEqual(store.optimisticEpoch, 0)
+        store.applyOptimistic(["a": .number(2)])
+        XCTAssertEqual(store.data, .object(["a": .number(2)]))
+        store.revertOptimistic()
+        XCTAssertEqual(store.data, .object(["a": .number(1)]))
+        store.revertOptimistic()   // nothing to revert: harmless
+        XCTAssertEqual(store.data, .object(["a": .number(1)]))
+        store.applyOptimistic(["a": .number(3)])
+        store.update(.object(["a": .number(9)]))
+        store.revertOptimistic()
+        XCTAssertEqual(store.data, .object(["a": .number(9)]), "real data replaced the guess: nothing to revert")
+    }
 }

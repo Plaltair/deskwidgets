@@ -64,7 +64,7 @@ public final class DesktopWindowManager {
     /// Shows a parsed widget at the position and display it asks for.
     public func show(id: String, definition: WidgetDefinition, store: WidgetStateStore? = nil,
                      theme: WidgetTheme = WidgetTheme(), widgetFile: URL? = nil,
-                     performAction: ((ButtonAction) -> Void)? = nil) {
+                     performAction: ((ButtonInvocation) -> Void)? = nil) {
         let store = store ?? WidgetStateStore()
         show(id: id, anchor: definition.position,
              offset: CGPoint(x: definition.offset.x, y: definition.offset.y),

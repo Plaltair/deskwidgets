@@ -328,7 +328,7 @@ struct Reader {
             )), style: try styleSpec(m))
 
         case "button":
-            let m = try mapping(node, type, allowed: ["type", "label", "icon", "help", "size", "color", "look", "action"] + style)
+            let m = try mapping(node, type, allowed: ["type", "label", "icon", "help", "size", "color", "look", "action", "optimistic"] + style)
             guard let actionNode = m["action"] else { throw error("button is missing required key 'action'", at: node) }
             let label = try m["label"].map { try templated($0, "label") }
             let icon = try m["icon"].map { try templated($0, "icon") }
@@ -337,12 +337,27 @@ struct Reader {
             guard label != nil || help != nil else {
                 throw error("a button with only an icon needs 'help' (the tooltip, and what VoiceOver reads)", at: node)
             }
+            let action = try buttonAction(actionNode)
+            var optimistic: [String: String] = [:]
+            if let o = m["optimistic"] {
+                guard case .runScript = action else {
+                    throw error("optimistic only applies to a run_script action (it shows the result at once while the script runs)", at: o)
+                }
+                guard let map = o.mapping else { throw error("optimistic must be a mapping of data names to values", at: o) }
+                for (keyNode, valueNode) in map {
+                    let key = try string(keyNode, "optimistic key")
+                    let valid = key.first.map { $0.isLetter || $0 == "_" } == true && key.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" }
+                    guard valid else { throw error("optimistic key '\(key)' must be a data name (letters, numbers and '_')", at: keyNode) }
+                    optimistic[key] = try templated(valueNode, "optimistic.\(key)")
+                }
+            }
             return LayoutNode(.button(ButtonSpec(
                 label: label, icon: icon, help: help,
                 size: try m["size"].map { try double($0, "size", min: 1) } ?? 13,
                 color: try m["color"].map { try color($0, "color") },
                 look: try m["look"].map { try enumValue($0, "look", as: ButtonLook.self) } ?? .filled,
-                action: try buttonAction(actionNode)
+                action: action,
+                optimistic: optimistic
             )), style: try styleSpec(m))
 
         case "spacer":

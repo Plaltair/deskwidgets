@@ -42,7 +42,9 @@ struct RenderContext {
     let widgetFile: URL?
     let resolve: (String) -> String
     /// Carries out a button's action (templates already filled in). `nil` when nothing handles clicks, e.g. previews.
-    var perform: ((ButtonAction) -> Void)? = nil
+    var perform: ((ButtonInvocation) -> Void)? = nil
+    /// Evaluates a template against the current data, keeping its type (for optimistic values).
+    var evaluate: (String) -> TemplateValue = { .string($0) }
 
     /// The accent color: the theme's, or the system's.
     var accent: Color {

@@ -8,7 +8,7 @@ public struct WidgetView: View {
     private let definition: WidgetDefinition
     private let theme: WidgetTheme
     private let widgetFile: URL?
-    private let performAction: ((ButtonAction) -> Void)?
+    private let performAction: ((ButtonInvocation) -> Void)?
     @ObservedObject private var store: WidgetStateStore
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -22,7 +22,7 @@ public struct WidgetView: View {
     @MainActor
     public init(definition: WidgetDefinition, store: WidgetStateStore,
                 theme: WidgetTheme = WidgetTheme(), widgetFile: URL? = nil,
-                performAction: ((ButtonAction) -> Void)? = nil) {
+                performAction: ((ButtonInvocation) -> Void)? = nil) {
         self.performAction = performAction
         self.definition = definition
         self.store = store
@@ -39,7 +39,8 @@ public struct WidgetView: View {
     public var body: some View {
         let context = RenderContext(theme: theme, increasedContrast: contrast == .increased,
                                     reduceMotion: reduceMotion, widgetFile: widgetFile,
-                                    resolve: { store.resolve($0) }, perform: performAction)
+                                    resolve: { store.resolve($0) }, perform: performAction,
+                                    evaluate: { store.evaluate($0) })
         LayoutView(node: definition.layout, context: context)
             .fixedSize()
     }
@@ -132,7 +133,8 @@ struct ButtonNodeView: View {
         let tint = context.color(spec.color, fallback: .primary)
         let text = spec.label.map { context.resolve($0) }
         Button {
-            context.perform?(spec.action.resolvingTemplates(context.resolve))
+            context.perform?(ButtonInvocation(action: spec.action.resolvingTemplates(context.resolve),
+                                              optimistic: spec.optimistic.mapValues(context.evaluate)))
         } label: {
             HStack(spacing: 6) {
                 if let icon = spec.icon {

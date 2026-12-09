@@ -127,4 +127,43 @@ final class ButtonTests: XCTestCase {
         XCTAssertEqual(ButtonAction.openApp("{{ id }}").resolvingTemplates(upper), .openApp("{{ id }}"))
         XCTAssertEqual(ButtonAction.refresh.resolvingTemplates(upper), .refresh)
     }
+
+    // MARK: Optimistic
+
+    func testOptimisticValuesParse() throws {
+        let b = try firstButton(widget("""
+        { type: button, icon: play, help: Play,
+          action: { run_script: ./s.sh },
+          optimistic: { playing: "{{ !playing }}", volume: 5, label: "Paused" } }
+        """))
+        XCTAssertEqual(b.optimistic, ["playing": "{{ !playing }}", "volume": "5", "label": "Paused"])
+        XCTAssertTrue(try firstButton(widget("{ type: button, label: Go, action: { run_script: ./s.sh } }")).optimistic.isEmpty)
+    }
+
+    func testOptimisticErrors() {
+        XCTAssertTrue(error(widget("{ type: button, label: Go, action: { refresh: true }, optimistic: { a: 1 } }"))?
+            .contains("only applies to a run_script action") == true)
+        XCTAssertTrue(error(widget("{ type: button, label: Go, action: { open_app: X }, optimistic: { a: 1 } }"))?
+            .contains("only applies to a run_script action") == true)
+        XCTAssertTrue(error(widget("{ type: button, label: Go, action: { run_script: ./s.sh }, optimistic: [a] }"))?
+            .contains("must be a mapping") == true)
+        XCTAssertTrue(error(widget("{ type: button, label: Go, action: { run_script: ./s.sh }, optimistic: { \"a.b\": 1 } }"))?
+            .contains("must be a data name") == true)
+        XCTAssertTrue(error(widget("{ type: button, label: Go, action: { run_script: ./s.sh }, optimistic: { a: \"{{ 1 + 2 }}\" } }"))?
+            .contains("invalid template") == true)
+    }
+
+    func testOptimisticValueTypes() {
+        let data = TemplateValue.object(["playing": .bool(true), "n": .number(3), "name": .string("x")])
+        XCTAssertEqual(OptimisticValue.evaluate("{{ !playing }}", in: data), .bool(false))
+        XCTAssertEqual(OptimisticValue.evaluate("{{ playing }}", in: data), .bool(true))
+        XCTAssertEqual(OptimisticValue.evaluate("{{ n > 2 }}", in: data), .bool(true))
+        XCTAssertEqual(OptimisticValue.evaluate("{{ playing ? 'on' : 'off' }}", in: data), .string("on"))
+        XCTAssertEqual(OptimisticValue.evaluate("a {{ name }} b", in: data), .string("a x b"), "mixed text stays text")
+        XCTAssertEqual(OptimisticValue.evaluate("true", in: data), .bool(true))
+        XCTAssertEqual(OptimisticValue.evaluate("false", in: data), .bool(false))
+        XCTAssertEqual(OptimisticValue.evaluate("42", in: data), .number(42))
+        XCTAssertEqual(OptimisticValue.evaluate("Paused", in: data), .string("Paused"))
+        XCTAssertEqual(OptimisticValue.evaluate("{{ missing }}", in: data), .null)
+    }
 }
