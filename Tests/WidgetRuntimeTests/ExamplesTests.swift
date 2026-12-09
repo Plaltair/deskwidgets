@@ -102,6 +102,8 @@ final class ExamplesTests: XCTestCase {
     func testCalendarGridForKnownMonths() async throws {
         // month: (weekday of the 1st, 1 = Monday; number of days)
         let months = ["2026-12": (2, 31), "2027-02": (1, 28), "2027-08": (7, 31), "2024-02": (4, 29)]
+        let now = Calendar.current.dateComponents([.year, .month], from: Date())
+        let current = String(format: "%04d-%02d", now.year ?? 0, now.month ?? 0)
         for (month, expected) in months {
             let v = try await run("calendar", arguments: [month])
             let grid = (0..<6).flatMap { cells(v, week: $0) }
@@ -109,7 +111,9 @@ final class ExamplesTests: XCTestCase {
             let days = grid.filter { !$0.isEmpty }
             XCTAssertEqual(days, (1...expected.1).map(String.init), "\(month): days must be 1...N in order")
             XCTAssertEqual(grid.firstIndex(of: "1"), expected.0 - 1, "\(month): wrong column for the 1st")
-            XCTAssertEqual(v.lookup([.key("today")]).displayString, "", "\(month) is not the current month")
+            if month != current {
+                XCTAssertEqual(v.lookup([.key("today")]).displayString, "", "\(month) is not the current month")
+            }
         }
     }
 
