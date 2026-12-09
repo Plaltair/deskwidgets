@@ -1,0 +1,238 @@
+import Foundation
+
+/// A fully parsed and validated widget file.
+public struct WidgetDefinition: Equatable, Sendable {
+    public var name: String
+    public var position: WidgetAnchor
+    public var offset: Offset
+    public var display: DisplaySelector
+    public var clickThrough: Bool
+    public var source: SourceSpec?
+    public var layout: LayoutNode
+
+    public init(name: String, position: WidgetAnchor = .topLeft, offset: Offset = .zero,
+                display: DisplaySelector = .main, clickThrough: Bool = false,
+                source: SourceSpec? = nil, layout: LayoutNode) {
+        self.name = name
+        self.position = position
+        self.offset = offset
+        self.display = display
+        self.clickThrough = clickThrough
+        self.source = source
+        self.layout = layout
+    }
+}
+
+public struct Offset: Equatable, Sendable {
+    public var x: Double
+    public var y: Double
+    public static let zero = Offset(x: 0, y: 0)
+    public init(x: Double, y: Double) { self.x = x; self.y = y }
+}
+
+/// Which display a widget is placed on.
+public enum DisplaySelector: Equatable, Sendable {
+    case main
+    /// Zero-based index into the connected displays.
+    case index(Int)
+    /// Localized display name, as shown in System Settings.
+    case named(String)
+}
+
+public enum SourceFormat: String, CaseIterable, Sendable { case json, text, lines }
+
+/// Where a widget gets its data from.
+public struct SourceSpec: Equatable, Sendable {
+    public static let minimumInterval: TimeInterval = 0.5
+    public var script: String
+    public var interval: TimeInterval
+    public var timeout: TimeInterval
+    public var format: SourceFormat
+
+    public init(script: String, interval: TimeInterval = 5, timeout: TimeInterval = 5,
+                format: SourceFormat = .json) {
+        self.script = script
+        self.interval = interval
+        self.timeout = timeout
+        self.format = format
+    }
+}
+
+// MARK: - Layout tree
+
+/// One node of the layout tree: what it is, plus style shared by every node.
+public struct LayoutNode: Equatable, Sendable {
+    public indirect enum Kind: Equatable, Sendable {
+        case vstack(StackSpec)
+        case hstack(StackSpec)
+        case text(TextSpec)
+        case icon(IconSpec)
+        case bar(BarSpec)
+        case spacer(minLength: Double?)
+    }
+
+    public var kind: Kind
+    public var style: Style
+
+    public init(_ kind: Kind, style: Style = Style()) {
+        self.kind = kind
+        self.style = style
+    }
+}
+
+public enum StackAlignment: String, Sendable { case leading, center, trailing, top, bottom }
+
+public struct StackSpec: Equatable, Sendable {
+    public var spacing: Double?
+    public var alignment: StackAlignment
+    public var children: [LayoutNode]
+    public init(spacing: Double? = nil, alignment: StackAlignment = .center, children: [LayoutNode]) {
+        self.spacing = spacing
+        self.alignment = alignment
+        self.children = children
+    }
+}
+
+public struct TextSpec: Equatable, Sendable {
+    /// Raw string, may contain `{{ }}` templates (resolved in milestone 3).
+    public var value: String
+    public var font: FontSpec
+    public var color: ColorValue?
+    public var lineLimit: Int?
+    public init(value: String, font: FontSpec = FontSpec(), color: ColorValue? = nil, lineLimit: Int? = nil) {
+        self.value = value
+        self.font = font
+        self.color = color
+        self.lineLimit = lineLimit
+    }
+}
+
+public struct IconSpec: Equatable, Sendable {
+    /// SF Symbol name.
+    public var name: String
+    public var size: Double
+    public var weight: FontWeight
+    public var color: ColorValue?
+    public init(name: String, size: Double = 16, weight: FontWeight = .regular, color: ColorValue? = nil) {
+        self.name = name
+        self.size = size
+        self.weight = weight
+        self.color = color
+    }
+}
+
+public struct BarSpec: Equatable, Sendable {
+    /// Raw string, may contain `{{ }}` templates.
+    public var value: String
+    public var max: Double
+    public var height: Double
+    public var color: ColorValue?
+    public init(value: String, max: Double = 100, height: Double = 6, color: ColorValue? = nil) {
+        self.value = value
+        self.max = max
+        self.height = height
+        self.color = color
+    }
+}
+
+// MARK: - Style
+
+public struct Style: Equatable, Sendable {
+    public var padding: Insets
+    public var background: BackgroundSpec?
+    public var width: Double?
+    public var height: Double?
+    public var opacity: Double
+    public init(padding: Insets = .zero, background: BackgroundSpec? = nil,
+                width: Double? = nil, height: Double? = nil, opacity: Double = 1) {
+        self.padding = padding
+        self.background = background
+        self.width = width
+        self.height = height
+        self.opacity = opacity
+    }
+}
+
+public struct Insets: Equatable, Sendable {
+    public var top: Double, leading: Double, bottom: Double, trailing: Double
+    public static let zero = Insets(top: 0, leading: 0, bottom: 0, trailing: 0)
+    public init(top: Double, leading: Double, bottom: Double, trailing: Double) {
+        self.top = top; self.leading = leading; self.bottom = bottom; self.trailing = trailing
+    }
+    public init(all value: Double) { self.init(top: value, leading: value, bottom: value, trailing: value) }
+}
+
+public enum FontWeight: String, CaseIterable, Sendable {
+    case ultraLight, thin, light, regular, medium, semibold, bold, heavy, black
+}
+
+public enum FontDesign: String, CaseIterable, Sendable { case `default`, rounded, monospaced, serif }
+
+public struct FontSpec: Equatable, Sendable {
+    public var size: Double
+    public var weight: FontWeight
+    public var design: FontDesign
+    public init(size: Double = 13, weight: FontWeight = .regular, design: FontDesign = .default) {
+        self.size = size; self.weight = weight; self.design = design
+    }
+}
+
+/// Window materials, named after `NSVisualEffectView.Material`.
+public enum BackgroundMaterial: String, CaseIterable, Sendable {
+    case hudWindow, popover, menu, sidebar, headerView, sheet, windowBackground
+    case titlebar, selection, contentBackground, underWindowBackground, underPageBackground, toolTip
+    case fullScreenUI
+}
+
+public struct BackgroundSpec: Equatable, Sendable {
+    public var material: BackgroundMaterial?
+    public var color: ColorValue?
+    public var radius: Double
+    public init(material: BackgroundMaterial? = nil, color: ColorValue? = nil, radius: Double = 0) {
+        self.material = material; self.color = color; self.radius = radius
+    }
+}
+
+// MARK: - Colors
+
+/// A concrete color.
+public enum FixedColor: Equatable, Sendable {
+    case rgba(red: Double, green: Double, blue: Double, alpha: Double)
+    case primary, secondary, accent
+
+    /// Parses `#RRGGBB`, `#RRGGBBAA` or one of `primary`, `secondary`, `accent`, `white`, `black`, `clear`.
+    public init?(_ string: String) {
+        let s = string.trimmingCharacters(in: .whitespaces)
+        switch s.lowercased() {
+        case "primary": self = .primary
+        case "secondary": self = .secondary
+        case "accent": self = .accent
+        case "white": self = .rgba(red: 1, green: 1, blue: 1, alpha: 1)
+        case "black": self = .rgba(red: 0, green: 0, blue: 0, alpha: 1)
+        case "clear": self = .rgba(red: 0, green: 0, blue: 0, alpha: 0)
+        default:
+            guard s.hasPrefix("#"), s.count == 7 || s.count == 9,
+                  let value = UInt64(s.dropFirst(), radix: 16) else { return nil }
+            let hasAlpha = s.count == 9
+            let r = Double((value >> (hasAlpha ? 24 : 16)) & 0xFF) / 255
+            let g = Double((value >> (hasAlpha ? 16 : 8)) & 0xFF) / 255
+            let b = Double((value >> (hasAlpha ? 8 : 0)) & 0xFF) / 255
+            let a = hasAlpha ? Double(value & 0xFF) / 255 : 1
+            self = .rgba(red: r, green: g, blue: b, alpha: a)
+        }
+    }
+}
+
+/// A color given in a widget file: either a fixed value, or a template resolved at render time.
+public enum ColorValue: Equatable, Sendable {
+    case fixed(FixedColor)
+    case template(String)
+
+    /// Resolves to a concrete color, expanding templates with `resolve`.
+    public func resolved(using resolve: (String) -> String) -> FixedColor? {
+        switch self {
+        case .fixed(let c): return c
+        case .template(let t): return FixedColor(resolve(t))
+        }
+    }
+}

@@ -1,6 +1,6 @@
 # DeskWidgets
 
-Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 1 (prototype)**.
+Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 2 (config and layout)**.
 
 ## Getting started in 2 minutes
 
@@ -8,14 +8,29 @@ Open `deskwidgets.xcodeproj` in Xcode and press Run (⌘R). A clock appears at t
 
 The libraries (`WidgetCore`, `WidgetUI`) live in the Swift package at the repository root; the menu bar app is the Xcode target in `deskwidgets/`. The app is **not sandboxed** on purpose: widget scripts must run with the user's permissions (see the upcoming `SECURITY.md`).
 
+### Command line
+
 ```bash
-swift test   # unit tests for the core library
+swift run deskwidgets new hello                     # scaffold ~/.config/deskwidgets/widgets/hello.yaml
+swift run deskwidgets validate path/to/widget.yaml  # errors as file:line:col, warnings for risky scripts
+swift run deskwidgets run path/to/widget.yaml       # preview one widget (Ctrl-C to quit)
+swift run deskwidgets list
+swift test                                          # unit tests
 ```
+
+`run` renders layout only for now: scripts and `{{ templates }}` arrive in milestone 3.
+See [configuration](docs/configuration.md) and [components](docs/components.md).
+
+## Dependencies
+
+- [Yams](https://github.com/jpsim/Yams) (MIT): YAML parser that keeps line/column marks, used for precise error messages. No other dependencies.
+
+`validate` warns about risky patterns such as `curl | sh`. This is a heuristic, **not a sandbox**: widget scripts run with your permissions.
 
 ## Roadmap
 
 1. Prototype (done): menu bar app + hardcoded clock panel
-2. Config and layout (YAML, SwiftUI renderer, CLI)
+2. Config and layout (done): YAML parser, validation, SwiftUI renderer, CLI
 3. Scripts and templates
 4. Hot reload and error handling
 5. Multi-monitor and polish

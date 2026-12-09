@@ -38,6 +38,15 @@ public final class DesktopWindowManager {
         panel.orderFrontRegardless()
     }
 
+    /// Shows a parsed widget at the position it asks for.
+    public func show(id: String, definition: WidgetDefinition, resolve: @escaping (String) -> String = { $0 }) {
+        show(id: id, anchor: definition.position,
+             offset: CGPoint(x: definition.offset.x, y: definition.offset.y),
+             clickThrough: definition.clickThrough) {
+            WidgetView(definition: definition, resolve: resolve)
+        }
+    }
+
     public func hide(id: String) {
         entries.removeValue(forKey: id)?.panel.close()
     }
