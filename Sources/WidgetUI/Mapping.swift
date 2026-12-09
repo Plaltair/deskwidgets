@@ -36,26 +36,29 @@ extension FontWeight {
     }
 }
 
-extension FontSpec {
-    var swiftUI: Font {
-        let d: Font.Design
-        switch design {
-        case .default: d = .default
-        case .rounded: d = .rounded
-        case .monospaced: d = .monospaced
-        case .serif: d = .serif
+extension FontDesign {
+    var swiftUI: Font.Design {
+        switch self {
+        case .default: return .default
+        case .rounded: return .rounded
+        case .monospaced: return .monospaced
+        case .serif: return .serif
         }
-        return .system(size: size, weight: weight.swiftUI, design: d)
     }
 }
 
-extension FixedColor {
-    var swiftUI: Color {
+extension ZStackAlignment {
+    var swiftUI: Alignment {
         switch self {
-        case .rgba(let r, let g, let b, let a): return Color(.sRGB, red: r, green: g, blue: b, opacity: a)
-        case .primary: return .primary
-        case .secondary: return .secondary
-        case .accent: return .accentColor
+        case .center: return .center
+        case .top: return .top
+        case .bottom: return .bottom
+        case .leading: return .leading
+        case .trailing: return .trailing
+        case .topLeading: return .topLeading
+        case .topTrailing: return .topTrailing
+        case .bottomLeading: return .bottomLeading
+        case .bottomTrailing: return .bottomTrailing
         }
     }
 }

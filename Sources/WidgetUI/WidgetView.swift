@@ -6,15 +6,24 @@ import WidgetRuntime
 /// Renders a widget's layout tree, re-rendering when its data changes.
 public struct WidgetView: View {
     private let definition: WidgetDefinition
+    private let theme: WidgetTheme
+    private let widgetFile: URL?
     @ObservedObject private var store: WidgetStateStore
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
     ///   - definition: The parsed widget.
     ///   - store: Holds the script data that `{{ }}` templates read.
+    ///   - theme: Appearance, accent and font settings.
+    ///   - widgetFile: The widget's YAML file; images are looked up next to it.
     @MainActor
-    public init(definition: WidgetDefinition, store: WidgetStateStore) {
+    public init(definition: WidgetDefinition, store: WidgetStateStore,
+                theme: WidgetTheme = WidgetTheme(), widgetFile: URL? = nil) {
         self.definition = definition
         self.store = store
+        self.theme = theme
+        self.widgetFile = widgetFile
     }
 
     /// Renders without live data: templates see an empty object.
@@ -24,76 +33,141 @@ public struct WidgetView: View {
     }
 
     public var body: some View {
-        LayoutView(node: definition.layout, resolve: { store.resolve($0) })
+        let context = RenderContext(theme: theme, increasedContrast: contrast == .increased,
+                                    reduceMotion: reduceMotion, widgetFile: widgetFile,
+                                    resolve: { store.resolve($0) })
+        LayoutView(node: definition.layout, context: context)
             .fixedSize()
     }
 }
 
 struct LayoutView: View {
     let node: LayoutNode
-    let resolve: (String) -> String
+    let context: RenderContext
 
     var body: some View {
-        content.modifier(StyleModifier(style: node.style, resolve: resolve))
+        content.modifier(StyleModifier(style: node.style, context: context))
     }
 
     @ViewBuilder private var content: some View {
         switch node.kind {
         case .vstack(let spec):
-            VStack(alignment: spec.alignment.horizontal, spacing: spec.spacing.map { CGFloat($0) }) { children(spec) }
+            VStack(alignment: spec.alignment.horizontal, spacing: spec.spacing.map { CGFloat($0) }) { children(spec.children) }
         case .hstack(let spec):
-            HStack(alignment: spec.alignment.vertical, spacing: spec.spacing.map { CGFloat($0) }) { children(spec) }
+            HStack(alignment: spec.alignment.vertical, spacing: spec.spacing.map { CGFloat($0) }) { children(spec.children) }
+        case .zstack(let spec):
+            ZStack(alignment: spec.alignment.swiftUI) { children(spec.children) }
         case .text(let spec):
-            Text(resolve(spec.value))
-                .font(spec.font.swiftUI)
-                .foregroundStyle(spec.color?.resolved(using: resolve)?.swiftUI ?? Color.primary)
+            Text(context.resolve(spec.value))
+                .font(context.font(spec.font))
+                .foregroundStyle(context.color(spec.color, fallback: .primary))
                 .lineLimit(spec.lineLimit)
         case .icon(let spec):
-            Image(systemName: resolve(spec.name))
-                .font(.system(size: spec.size, weight: spec.weight.swiftUI))
-                .foregroundStyle(spec.color?.resolved(using: resolve)?.swiftUI ?? Color.primary)
+            Image(systemName: context.resolve(spec.name))
+                .font(.system(size: spec.size * context.theme.fontScale, weight: spec.weight.swiftUI))
+                .foregroundStyle(context.color(spec.color, fallback: .primary))
                 .accessibilityHidden(true)
+        case .image(let spec):
+            ImageNodeView(spec: spec, style: node.style, context: context)
         case .bar(let spec):
-            BarView(spec: spec, resolve: resolve)
+            BarView(spec: spec, context: context)
+        case .gauge(let spec):
+            GaugeView(spec: spec, context: context)
         case .spacer(let minLength):
             Spacer(minLength: minLength.map { CGFloat($0) })
         }
     }
 
-    private func children(_ spec: StackSpec) -> some View {
-        ForEach(Array(spec.children.enumerated()), id: \.offset) { _, child in
-            LayoutView(node: child, resolve: resolve)
+    private func children(_ nodes: [LayoutNode]) -> some View {
+        ForEach(Array(nodes.enumerated()), id: \.offset) { _, child in
+            LayoutView(node: child, context: context)
         }
     }
 }
 
 struct BarView: View {
     let spec: BarSpec
-    let resolve: (String) -> String
-
-    private var fraction: Double {
-        let value = Double(resolve(spec.value).trimmingCharacters(in: .whitespaces)) ?? 0
-        return min(max(value / spec.max, 0), 1)
-    }
+    let context: RenderContext
 
     var body: some View {
-        let tint = spec.color?.resolved(using: resolve)?.swiftUI ?? Color.accentColor
+        let fraction = context.fraction(value: spec.value, max: spec.max)
+        let tint = context.color(spec.color, fallback: context.accent)
         Capsule()
-            .fill(Color.primary.opacity(0.15))
+            .fill(context.track)
             .overlay(alignment: .leading) {
                 GeometryReader { proxy in
                     Capsule().fill(tint).frame(width: proxy.size.width * fraction)
                 }
             }
             .frame(minWidth: 60, minHeight: spec.height, maxHeight: spec.height)
+            .animation(context.animation, value: fraction)
             .accessibilityElement()
             .accessibilityValue(Text("\(Int((fraction * 100).rounded())) percent"))
     }
 }
 
+struct GaugeView: View {
+    let spec: GaugeSpec
+    let context: RenderContext
+
+    var body: some View {
+        let fraction = context.fraction(value: spec.value, max: spec.max)
+        let tint = context.color(spec.color, fallback: context.accent)
+        ZStack {
+            Circle().stroke(context.track, lineWidth: spec.lineWidth)
+            Circle()
+                .trim(from: 0, to: fraction)
+                .stroke(tint, style: StrokeStyle(lineWidth: spec.lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            if let label = spec.label {
+                Text(context.resolve(label))
+                    .font(.system(size: spec.size * 0.26 * context.theme.fontScale, weight: .semibold,
+                                  design: (context.theme.fontDesign ?? .rounded).swiftUI))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                    .padding(spec.lineWidth + 2)
+            }
+        }
+        .padding(spec.lineWidth / 2)
+        .frame(width: spec.size, height: spec.size)
+        .animation(context.animation, value: fraction)
+        .accessibilityElement()
+        .accessibilityValue(Text("\(Int((fraction * 100).rounded())) percent"))
+    }
+}
+
+struct ImageNodeView: View {
+    let spec: ImageSpec
+    let style: Style
+    let context: RenderContext
+
+    var body: some View {
+        if let image = loadImage() {
+            let natural = image.size
+            Image(nsImage: image)
+                .resizable()
+                .aspectRatio(contentMode: spec.fit == .fill ? .fill : .fit)
+                .frame(width: style.width == nil && style.height == nil ? natural.width : nil,
+                       height: style.width == nil && style.height == nil ? natural.height : nil)
+                .clipShape(RoundedRectangle(cornerRadius: spec.radius, style: .continuous))
+        } else {
+            // Missing file, or a path outside the widget's folder.
+            Image(systemName: "photo")
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("Image not found"))
+        }
+    }
+
+    private func loadImage() -> NSImage? {
+        guard let widgetFile = context.widgetFile,
+              let url = ScriptPath.resolve(context.resolve(spec.path), widgetFile: widgetFile) else { return nil }
+        return ImageCache.image(at: url)
+    }
+}
+
 struct StyleModifier: ViewModifier {
     let style: Style
-    let resolve: (String) -> String
+    let context: RenderContext
 
     func body(content: Content) -> some View {
         content
@@ -108,7 +182,7 @@ struct StyleModifier: ViewModifier {
         if let bg = style.background {
             ZStack {
                 if let material = bg.material { VisualEffectView(material: material.appKit) }
-                if let color = bg.color?.resolved(using: resolve) { color.swiftUI }
+                if let fixed = bg.color?.resolved(using: context.resolve) { context.color(fixed) }
             }
             .clipShape(RoundedRectangle(cornerRadius: bg.radius, style: .continuous))
         }

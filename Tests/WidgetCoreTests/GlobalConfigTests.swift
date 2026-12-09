@@ -16,13 +16,38 @@ final class GlobalConfigTests: XCTestCase {
         XCTAssertEqual(c, GlobalConfig(refreshFloor: 2, allowScriptsOutsideWidgetFolder: true, batteryIntervalMultiplier: 3))
     }
 
+    func testThemeAccentAndFont() throws {
+        let c = try GlobalConfigParser.parse(yaml: """
+        theme: dark
+        accent: "#FF8800"
+        font: { design: rounded, scale: 1.25 }
+        """)
+        XCTAssertEqual(c.theme, .dark)
+        XCTAssertEqual(c.accent, FixedColor("#FF8800"))
+        XCTAssertEqual(c.fontDesign, .rounded)
+        XCTAssertEqual(c.fontScale, 1.25)
+        XCTAssertEqual(try GlobalConfigParser.parse(yaml: "").theme, .system)
+    }
+
+    func testThemeErrors() {
+        func failure(_ yaml: String) -> String? {
+            do { _ = try GlobalConfigParser.parse(yaml: yaml); return nil } catch { return (error as? WidgetError)?.message }
+        }
+        XCTAssertTrue(failure("theme: sepia")?.contains("invalid theme") == true)
+        XCTAssertTrue(failure("accent: accent")?.contains("invalid accent") == true)
+        XCTAssertTrue(failure("accent: \"{{ x }}\"")?.contains("invalid accent") == true)
+        XCTAssertNotNil(failure("font: { scale: 9 }"))
+        XCTAssertNotNil(failure("font: { design: comic }"))
+        XCTAssertNotNil(failure("font: { size: 3 }"))
+    }
+
     func testErrorsCarryLines() {
         func failure(_ yaml: String) -> WidgetError? {
             do { _ = try GlobalConfigParser.parse(yaml: yaml, file: "config.yaml"); return nil } catch { return error as? WidgetError }
         }
-        let unknown = failure("refresh_floor: 1s\ntheme: dark")
+        let unknown = failure("refresh_floor: 1s\ncolour: dark")
         XCTAssertEqual(unknown?.line, 2)
-        XCTAssertTrue(unknown?.message.contains("unknown key 'theme'") == true)
+        XCTAssertTrue(unknown?.message.contains("unknown key 'colour'") == true)
         XCTAssertEqual(failure("refresh_floor: 100ms")?.message, "refresh_floor must be at least 500ms")
         XCTAssertNotNil(failure("battery_interval_multiplier: 0"))
         XCTAssertNotNil(failure("allow_scripts_outside_widget_folder: maybe"))

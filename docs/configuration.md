@@ -8,10 +8,20 @@ Unknown keys are errors, so typos are caught by `deskwidgets validate`.
 | `name` | text | required | Letters, numbers, `-`, `_` |
 | `position` | `top-left` `top-right` `bottom-left` `bottom-right` `center` | `top-left` | Relative to the display's visible frame |
 | `offset` | `{ x, y }` | `0, 0` | Points. Positive `y` moves down |
-| `display` | `main`, index (`0`, `1`…) or display name | `main` | Applied in milestone 5 |
+| `display` | `main`, index (`0`, `1`…) or display name | `main` | See [Displays](#displays) |
+| `theme` | `system` `light` `dark` | global `theme` | Appearance of this widget |
+| `accent` | `#RRGGBB` | global `accent` | Color for `accent`, default bar/gauge tint |
 | `click_through` | bool | `false` | Mouse events pass through the widget |
 | `source` | mapping | none | See below and [writing scripts](writing-scripts.md) |
 | `layout` | node | required | See [components](components.md) |
+
+## Displays
+
+`display: main` is the display with the menu bar. `display: 1` is the second display in the system's list (`0` is the main one). `display: "LG UltraFine"` matches the display's name from System Settings, ignoring case.
+
+Placement uses the display's visible area (below the menu bar, beside the Dock), so `position: top-right` with `offset: { x: -24, y: 24 }` leaves 24 points from the corner of the usable area.
+
+If the display you asked for is **not connected**, the widget moves to the main display instead of disappearing, and moves back as soon as that display returns. Widgets follow size changes too: when a text grows, the widget stays anchored to its corner.
 
 ## `source`
 
@@ -49,6 +59,9 @@ Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors;
 | `refresh_floor` | `500ms` | No widget refreshes faster than this |
 | `allow_scripts_outside_widget_folder` | `false` | Lets `source.script` point outside the widget's folder. Leave off unless you know why you need it |
 | `battery_interval_multiplier` | `1` | On battery, scripts run only every Nth tick (`3` = three times less often) |
+| `theme` | `system` | `system` follows light/dark live; or force `light` / `dark` for all widgets |
+| `accent` | system accent | `#RRGGBB` used for `accent` colors and as the default tint of bars and gauges |
+| `font` | none | `{ design: default\|rounded\|monospaced\|serif, scale: 0.5–3 }`. `design` applies to text that sets none; `scale` multiplies all font and icon sizes |
 
 ## Menu bar app
 

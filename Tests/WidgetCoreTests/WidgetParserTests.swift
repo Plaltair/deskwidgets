@@ -204,6 +204,51 @@ final class WidgetParserTests: XCTestCase {
         XCTAssertTrue(failure("name: a\nlayout: { type: text, value: x, color: \"{{ 1 + }}\" }")?.message.contains("invalid template") == true)
     }
 
+    func testZStackGaugeImage() throws {
+        let yaml = """
+        name: a
+        theme: light
+        accent: "#112233"
+        layout:
+          type: zstack
+          alignment: bottom-trailing
+          children:
+            - { type: gauge, value: "{{ cpu }}", max: 200, size: 80, line_width: 8, color: accent, label: "{{ cpu }}%" }
+            - { type: image, path: "icons/{{ name }}.png", fit: fill, radius: 6, width: 24 }
+        """
+        let w = try WidgetParser.parse(yaml: yaml)
+        XCTAssertEqual(w.theme, .light)
+        XCTAssertEqual(w.accent, FixedColor("#112233"))
+        guard case .zstack(let z) = w.layout.kind else { return XCTFail() }
+        XCTAssertEqual(z.alignment, .bottomTrailing)
+        XCTAssertEqual(z.children[0].kind, .gauge(GaugeSpec(value: "{{ cpu }}", max: 200, size: 80, lineWidth: 8,
+                                                          color: .fixed(.accent), label: "{{ cpu }}%")))
+        XCTAssertEqual(z.children[1].kind, .image(ImageSpec(path: "icons/{{ name }}.png", fit: .fill, radius: 6)))
+        XCTAssertEqual(z.children[1].style.width, 24)
+    }
+
+    func testNewComponentDefaultsAndFontDesignInherit() throws {
+        let w = try WidgetParser.parse(yaml: "name: a\nlayout: { type: gauge, value: \"5\" }")
+        XCTAssertEqual(w.layout.kind, .gauge(GaugeSpec(value: "5")))
+        let t = try WidgetParser.parse(yaml: "name: a\nlayout: { type: text, value: x, font: { size: 20 } }")
+        guard case .text(let text) = t.layout.kind else { return XCTFail() }
+        XCTAssertNil(text.font.design, "no design in the file means: use the global one")
+        XCTAssertNil(t.theme)
+        XCTAssertNil(t.accent)
+    }
+
+    func testNewComponentErrors() {
+        XCTAssertEqual(failure("name: a\nlayout: { type: gauge }")?.message, "gauge is missing required key 'value'")
+        XCTAssertEqual(failure("name: a\nlayout: { type: image }")?.message, "image is missing required key 'path'")
+        XCTAssertTrue(failure("name: a\nlayout: { type: gauge, value: \"1\", size: 20, line_width: 15 }")?.message.contains("too large") == true)
+        XCTAssertNotNil(failure("name: a\nlayout: { type: gauge, value: \"1\", max: 0 }"))
+        XCTAssertTrue(failure("name: a\nlayout: { type: zstack, alignment: middle }")?.message.contains("invalid alignment") == true)
+        XCTAssertTrue(failure("name: a\nlayout: { type: image, path: x.png, fit: stretch }")?.message.contains("invalid fit") == true)
+        XCTAssertTrue(failure("name: a\ntheme: sepia\nlayout: { type: spacer }")?.message.contains("invalid theme") == true)
+        XCTAssertTrue(failure("name: a\naccent: red\nlayout: { type: spacer }")?.message.contains("invalid accent") == true)
+        XCTAssertTrue(failure("name: a\nlayout: { type: gauge, value: \"{{ x\" }")?.message.contains("invalid template") == true)
+    }
+
     func testParseFileMissing() {
         let url = URL(fileURLWithPath: "/nonexistent/x.yaml")
         XCTAssertThrowsError(try WidgetParser.parse(file: url))

@@ -8,11 +8,18 @@ public struct WidgetDefinition: Equatable, Sendable {
     public var display: DisplaySelector
     public var clickThrough: Bool
     public var source: SourceSpec?
+    /// Overrides the global `theme` for this widget.
+    public var theme: ThemeMode?
+    /// Overrides the global `accent` for this widget.
+    public var accent: FixedColor?
     public var layout: LayoutNode
 
     public init(name: String, position: WidgetAnchor = .topLeft, offset: Offset = .zero,
                 display: DisplaySelector = .main, clickThrough: Bool = false,
-                source: SourceSpec? = nil, layout: LayoutNode) {
+                source: SourceSpec? = nil, theme: ThemeMode? = nil, accent: FixedColor? = nil,
+                layout: LayoutNode) {
+        self.theme = theme
+        self.accent = accent
         self.name = name
         self.position = position
         self.offset = offset
@@ -38,6 +45,9 @@ public enum DisplaySelector: Equatable, Sendable {
     /// Localized display name, as shown in System Settings.
     case named(String)
 }
+
+/// Light/dark appearance of a widget.
+public enum ThemeMode: String, CaseIterable, Sendable { case system, light, dark }
 
 public enum SourceFormat: String, CaseIterable, Sendable { case json, text, lines }
 
@@ -65,7 +75,10 @@ public struct LayoutNode: Equatable, Sendable {
     public indirect enum Kind: Equatable, Sendable {
         case vstack(StackSpec)
         case hstack(StackSpec)
+        case zstack(ZStackSpec)
         case text(TextSpec)
+        case gauge(GaugeSpec)
+        case image(ImageSpec)
         case icon(IconSpec)
         case bar(BarSpec)
         case spacer(minLength: Double?)
@@ -90,6 +103,53 @@ public struct StackSpec: Equatable, Sendable {
         self.spacing = spacing
         self.alignment = alignment
         self.children = children
+    }
+}
+
+/// Where children sit inside a `zstack`. Written in files as `top-leading`, `center`, …
+public enum ZStackAlignment: String, CaseIterable, Sendable {
+    case center, top, bottom, leading, trailing
+    case topLeading = "top-leading", topTrailing = "top-trailing"
+    case bottomLeading = "bottom-leading", bottomTrailing = "bottom-trailing"
+}
+
+public struct ZStackSpec: Equatable, Sendable {
+    public var alignment: ZStackAlignment
+    /// Drawn back to front: the first child is at the back.
+    public var children: [LayoutNode]
+    public init(alignment: ZStackAlignment = .center, children: [LayoutNode]) {
+        self.alignment = alignment
+        self.children = children
+    }
+}
+
+/// A circular progress indicator.
+public struct GaugeSpec: Equatable, Sendable {
+    public var value: String
+    public var max: Double
+    /// Diameter in points.
+    public var size: Double
+    public var lineWidth: Double
+    public var color: ColorValue?
+    /// Optional text in the middle (may contain templates).
+    public var label: String?
+    public init(value: String, max: Double = 100, size: Double = 56, lineWidth: Double = 6,
+                color: ColorValue? = nil, label: String? = nil) {
+        self.value = value; self.max = max; self.size = size
+        self.lineWidth = lineWidth; self.color = color; self.label = label
+    }
+}
+
+public enum ImageFit: String, CaseIterable, Sendable { case fit, fill }
+
+/// A picture from a file inside the widget's folder.
+public struct ImageSpec: Equatable, Sendable {
+    /// Path relative to the widget file (may contain templates). Must stay inside the widget's folder.
+    public var path: String
+    public var fit: ImageFit
+    public var radius: Double
+    public init(path: String, fit: ImageFit = .fit, radius: Double = 0) {
+        self.path = path; self.fit = fit; self.radius = radius
     }
 }
 
@@ -171,8 +231,9 @@ public enum FontDesign: String, CaseIterable, Sendable { case `default`, rounded
 public struct FontSpec: Equatable, Sendable {
     public var size: Double
     public var weight: FontWeight
-    public var design: FontDesign
-    public init(size: Double = 13, weight: FontWeight = .regular, design: FontDesign = .default) {
+    /// `nil` means "use the global font design".
+    public var design: FontDesign?
+    public init(size: Double = 13, weight: FontWeight = .regular, design: FontDesign? = nil) {
         self.size = size; self.weight = weight; self.design = design
     }
 }

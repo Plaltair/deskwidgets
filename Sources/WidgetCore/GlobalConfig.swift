@@ -9,10 +9,24 @@ public struct GlobalConfig: Equatable, Sendable {
     public var allowScriptsOutsideWidgetFolder: Bool
     /// On battery power, scripts run only every Nth tick (`1` = no reduction).
     public var batteryIntervalMultiplier: Int
+    /// Appearance for all widgets (a widget's own `theme` wins).
+    public var theme: ThemeMode
+    /// Accent color for all widgets (a widget's own `accent` wins). `nil` = the system accent color.
+    public var accent: FixedColor?
+    /// Font design for text that does not set its own.
+    public var fontDesign: FontDesign?
+    /// Multiplies every font and icon size (for readability).
+    public var fontScale: Double
 
     public init(refreshFloor: TimeInterval = SourceSpec.minimumInterval,
                 allowScriptsOutsideWidgetFolder: Bool = false,
-                batteryIntervalMultiplier: Int = 1) {
+                batteryIntervalMultiplier: Int = 1,
+                theme: ThemeMode = .system, accent: FixedColor? = nil,
+                fontDesign: FontDesign? = nil, fontScale: Double = 1) {
+        self.theme = theme
+        self.accent = accent
+        self.fontDesign = fontDesign
+        self.fontScale = fontScale
         self.refreshFloor = refreshFloor
         self.allowScriptsOutsideWidgetFolder = allowScriptsOutsideWidgetFolder
         self.batteryIntervalMultiplier = batteryIntervalMultiplier
@@ -31,7 +45,7 @@ public enum GlobalConfigParser {
             throw reader.yamlError(error)
         }
         let keys = try reader.mapping(root, "config", allowed: ["refresh_floor", "allow_scripts_outside_widget_folder",
-                                                                "battery_interval_multiplier"])
+                                                                "battery_interval_multiplier", "theme", "accent", "font"])
         var config = GlobalConfig()
         if let n = keys["refresh_floor"] {
             config.refreshFloor = try reader.duration(n, "refresh_floor")
@@ -44,6 +58,13 @@ public enum GlobalConfigParser {
         }
         if let n = keys["battery_interval_multiplier"] {
             config.batteryIntervalMultiplier = try reader.int(n, "battery_interval_multiplier", min: 1)
+        }
+        if let n = keys["theme"] { config.theme = try reader.enumValue(n, "theme", as: ThemeMode.self) }
+        if let n = keys["accent"] { config.accent = try reader.accent(n) }
+        if let n = keys["font"] {
+            let font = try reader.mapping(n, "font", allowed: ["design", "scale"])
+            if let d = font["design"] { config.fontDesign = try reader.enumValue(d, "font.design", as: FontDesign.self) }
+            if let sc = font["scale"] { config.fontScale = try reader.double(sc, "font.scale", min: 0.5, max: 3) }
         }
         return config
     }

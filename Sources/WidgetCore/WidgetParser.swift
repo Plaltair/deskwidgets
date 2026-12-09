@@ -147,7 +147,7 @@ struct Reader {
 
     func definition(_ root: Node) throws -> WidgetDefinition {
         let keys = try mapping(root, "widget", allowed: ["name", "position", "offset", "display",
-                                                         "click_through", "source", "layout"])
+                                                         "click_through", "source", "theme", "accent", "layout"])
         guard let nameNode = keys["name"] else { throw error("missing required key 'name'", at: root) }
         let name = try string(nameNode, "name")
         let validName = !name.isEmpty && name.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }
@@ -163,8 +163,19 @@ struct Reader {
             display: try keys["display"].map(display) ?? .main,
             clickThrough: try keys["click_through"].map { try bool($0, "click_through") } ?? false,
             source: try keys["source"].map(source),
+            theme: try keys["theme"].map { try enumValue($0, "theme", as: ThemeMode.self) },
+            accent: try keys["accent"].map(accent),
             layout: try layout(layoutNode)
         )
+    }
+
+    /// A plain `#RRGGBB` / `#RRGGBBAA` color (no templates, no semantic names).
+    func accent(_ node: Node) throws -> FixedColor {
+        let s = try string(node, "accent")
+        guard let c = FixedColor(s), case .rgba = c else {
+            throw error("invalid accent '\(s)' (use #RRGGBB or #RRGGBBAA)", at: node)
+        }
+        return c
     }
 
     func offset(_ node: Node) throws -> Offset {
@@ -235,6 +246,39 @@ struct Reader {
             }
             return LayoutNode(isV ? .vstack(spec) : .hstack(spec), style: try styleSpec(m))
 
+        case "zstack":
+            let m = try mapping(node, type, allowed: ["type", "alignment", "children"] + style)
+            var spec = ZStackSpec(children: [])
+            if let a = m["alignment"] { spec.alignment = try enumValue(a, "alignment", as: ZStackAlignment.self) }
+            if let c = m["children"] {
+                guard let seq = c.sequence else { throw error("children must be a list", at: c) }
+                spec.children = try seq.map(layout)
+            }
+            return LayoutNode(.zstack(spec), style: try styleSpec(m))
+
+        case "gauge":
+            let m = try mapping(node, type, allowed: ["type", "value", "max", "size", "line_width", "color", "label"] + style)
+            guard let v = m["value"] else { throw error("gauge is missing required key 'value'", at: node) }
+            let maxValue = try m["max"].map { try double($0, "max") } ?? 100
+            if let mn = m["max"], maxValue <= 0 { throw error("max must be greater than 0", at: mn) }
+            let size = try m["size"].map { try double($0, "size", min: 8) } ?? 56
+            let lineWidth = try m["line_width"].map { try double($0, "line_width", min: 1) } ?? 6
+            if let ln = m["line_width"], lineWidth * 2 > size { throw error("line_width is too large for a gauge of size \(Int(size))", at: ln) }
+            return LayoutNode(.gauge(GaugeSpec(
+                value: try templated(v, "value"), max: maxValue, size: size, lineWidth: lineWidth,
+                color: try m["color"].map { try color($0, "color") },
+                label: try m["label"].map { try templated($0, "label") }
+            )), style: try styleSpec(m))
+
+        case "image":
+            let m = try mapping(node, type, allowed: ["type", "path", "fit", "radius"] + style)
+            guard let p = m["path"] else { throw error("image is missing required key 'path'", at: node) }
+            return LayoutNode(.image(ImageSpec(
+                path: try templated(p, "path"),
+                fit: try m["fit"].map { try enumValue($0, "fit", as: ImageFit.self) } ?? .fit,
+                radius: try m["radius"].map { try double($0, "radius", min: 0) } ?? 0
+            )), style: try styleSpec(m))
+
         case "text":
             let m = try mapping(node, type, allowed: ["type", "value", "font", "color", "line_limit"] + style)
             guard let v = m["value"] else { throw error("text is missing required key 'value'", at: node) }
@@ -273,7 +317,7 @@ struct Reader {
                               style: try styleSpec(m))
 
         default:
-            let known = "vstack, hstack, text, icon, bar, spacer"
+            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, spacer"
             throw error("unknown component type '\(type)' (available: \(known))", at: typeNode)
         }
     }
@@ -283,7 +327,7 @@ struct Reader {
         return FontSpec(
             size: try m["size"].map { try double($0, "font.size", min: 1) } ?? 13,
             weight: try m["weight"].map { try enumValue($0, "font.weight", as: FontWeight.self) } ?? .regular,
-            design: try m["design"].map { try enumValue($0, "font.design", as: FontDesign.self) } ?? .default
+            design: try m["design"].map { try enumValue($0, "font.design", as: FontDesign.self) }
         )
     }
 

@@ -1,6 +1,6 @@
 # DeskWidgets
 
-Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 4 (hot reload and error handling)**.
+Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 5 (multi-monitor and polish)**.
 
 ## Getting started in 2 minutes
 
@@ -33,7 +33,7 @@ See [configuration](docs/configuration.md), [components](docs/components.md) and
 2. Config and layout (done): YAML parser, validation, SwiftUI renderer, CLI
 3. Scripts and templates (done): script runner with timeout and process-group kill, template engine, live updates
 4. Hot reload and error handling (done): FSEvents watcher, last-valid fallback, error list in the menu, `config.yaml`
-5. Multi-monitor and polish
+5. Multi-monitor and polish (done): display selection with fallback, light/dark and accent themes, `gauge`, `zstack`, `image`, Reduce Motion / Increase Contrast
 6. Examples and docs
 7. Distribution
 
