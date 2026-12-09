@@ -36,4 +36,33 @@ public enum Placement {
         }
         return CGRect(x: x + offset.x, y: y - offset.y, width: size.width, height: size.height)
     }
+
+    /// The share (0...1) of `frame` that lies inside `visibleFrame`.
+    public static func visibleFraction(of frame: CGRect, in visibleFrame: CGRect) -> Double {
+        let area = frame.width * frame.height
+        guard area > 0 else { return 1 }
+        let overlap = frame.intersection(visibleFrame)
+        guard !overlap.isNull else { return 0 }
+        return Double((overlap.width * overlap.height) / area)
+    }
+
+    /// A message when a widget is mostly or entirely off the display, otherwise `nil`.
+    ///
+    /// The hint names the usual cause: offsets are measured from the anchor, with positive `y`
+    /// moving down and positive `x` moving right, so a bottom or right anchor needs negative values.
+    public static func offScreenWarning(name: String, anchor: WidgetAnchor, offset: CGPoint,
+                                        frame: CGRect, in visibleFrame: CGRect) -> String? {
+        let visible = visibleFraction(of: frame, in: visibleFrame)
+        guard visible < 0.5 else { return nil }
+        let state = visible == 0 ? "is outside the screen" : "is only \(Int((visible * 100).rounded()))% on screen"
+        var hint = "Offsets are measured from the anchor: positive x moves right, positive y moves down."
+        switch anchor {
+        case .bottomLeft where offset.y > 0, .bottomRight where offset.y > 0:
+            hint = "On a bottom anchor, a positive y moves down, off the screen: use a negative y."
+        case .topRight where offset.x > 0, .bottomRight where offset.x > 0:
+            hint = "On a right anchor, a positive x moves right, off the screen: use a negative x."
+        default: break
+        }
+        return "\(name): the widget \(state) (position \(anchor.rawValue), offset x \(Int(offset.x)), y \(Int(offset.y))). \(hint)"
+    }
 }

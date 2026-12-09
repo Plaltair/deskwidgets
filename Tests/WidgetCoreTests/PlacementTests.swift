@@ -28,4 +28,41 @@ final class PlacementTests: XCTestCase {
         XCTAssertEqual(f.origin.x, 1000)
         XCTAssertEqual(f.origin.y, 550)
     }
+
+    // MARK: Off-screen detection
+
+    func testVisibleFraction() {
+        XCTAssertEqual(Placement.visibleFraction(of: CGRect(x: 10, y: 10, width: 100, height: 50), in: screen), 1)
+        XCTAssertEqual(Placement.visibleFraction(of: CGRect(x: 950, y: 10, width: 100, height: 50), in: screen), 0.5, accuracy: 0.001)
+        XCTAssertEqual(Placement.visibleFraction(of: CGRect(x: 0, y: -500, width: 100, height: 50), in: screen), 0)
+        XCTAssertEqual(Placement.visibleFraction(of: .zero, in: screen), 1, "an empty frame is not reported")
+    }
+
+    func testNoWarningWhenOnScreen() {
+        let f = Placement.frame(anchor: .topRight, offset: CGPoint(x: -24, y: 24), size: size, in: screen)
+        XCTAssertNil(Placement.offScreenWarning(name: "w", anchor: .topRight, offset: CGPoint(x: -24, y: 24), frame: f, in: screen))
+    }
+
+    func testBottomAnchorWithPositiveYWarnsAboutTheSign() throws {
+        let offset = CGPoint(x: -24, y: 256)
+        let f = Placement.frame(anchor: .bottomRight, offset: offset, size: size, in: screen)
+        let message = try XCTUnwrap(Placement.offScreenWarning(name: "battery", anchor: .bottomRight, offset: offset, frame: f, in: screen))
+        XCTAssertTrue(message.hasPrefix("battery: the widget is outside the screen"))
+        XCTAssertTrue(message.contains("bottom-right"))
+        XCTAssertTrue(message.contains("use a negative y"))
+    }
+
+    func testRightAnchorWithPositiveXWarnsAboutTheSign() throws {
+        let offset = CGPoint(x: 400, y: 24)
+        let f = Placement.frame(anchor: .topRight, offset: offset, size: size, in: screen)
+        let message = try XCTUnwrap(Placement.offScreenWarning(name: "w", anchor: .topRight, offset: offset, frame: f, in: screen))
+        XCTAssertTrue(message.contains("use a negative x"))
+    }
+
+    func testPartiallyHiddenReportsThePercentage() throws {
+        let offset = CGPoint(x: 80, y: 0)  // 80 of 100 points past the right edge
+        let f = Placement.frame(anchor: .topRight, offset: offset, size: size, in: screen)
+        let message = try XCTUnwrap(Placement.offScreenWarning(name: "w", anchor: .topRight, offset: offset, frame: f, in: screen))
+        XCTAssertTrue(message.contains("only 20% on screen"), message)
+    }
 }

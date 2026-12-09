@@ -14,7 +14,7 @@ public struct LoadedWidget: Identifiable {
 
 /// A problem the user should know about.
 public struct Issue: Equatable, Identifiable, Sendable {
-    public enum Kind: Sendable { case config, script }
+    public enum Kind: Sendable { case config, script, placement }
     public let kind: Kind
     /// File to open to fix it.
     public let file: URL
@@ -60,6 +60,7 @@ public final class WidgetManager {
     private var fileIssues: [String: Issue] = [:]
     private var scriptIssues: [String: Issue] = [:]
     private var configIssue: Issue?
+    private var placementWarnings: [String: String] = [:]
     private var disabled: Set<String>
     private var watcher: FileWatcher?
     private static let disabledKey = "DeskWidgets.disabledWidgets"
@@ -86,10 +87,26 @@ public final class WidgetManager {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    /// Everything currently wrong: config errors first, then script errors.
+    /// Everything currently wrong: config errors first, then script errors, then widgets placed off screen.
     public var issues: [Issue] {
         let config = ([configIssue].compactMap { $0 } + fileIssues.values.sorted { $0.text < $1.text })
-        return config + scriptIssues.values.sorted { $0.text < $1.text }
+        let placement = entries.values
+            .filter { isEnabled($0.definition.name) }
+            .compactMap { entry in
+                placementWarnings[entry.definition.name].map {
+                    Issue(kind: .placement, file: entry.file, line: nil, text: $0)
+                }
+            }
+            .sorted { $0.text < $1.text }
+        return config + scriptIssues.values.sorted { $0.text < $1.text } + placement
+    }
+
+    /// Records that a widget is (or no longer is) outside its display. Called by the UI layer,
+    /// which is the one that knows the real window size and screens.
+    public func setPlacementWarning(_ message: String?, forWidgetNamed name: String) {
+        guard placementWarnings[name] != message else { return }
+        placementWarnings[name] = message
+        delegate?.widgetManagerDidUpdate(self)
     }
 
     public func isEnabled(_ name: String) -> Bool { !disabled.contains(name) }

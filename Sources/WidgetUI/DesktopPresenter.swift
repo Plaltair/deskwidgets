@@ -12,6 +12,9 @@ public final class DesktopPresenter: WidgetManagerDelegate {
     public init() {}
 
     public func widgetManager(_ manager: WidgetManager, show widget: LoadedWidget) {
+        windows.onPlacementWarning = { [weak manager] name, message in
+            manager?.setPlacementWarning(message, forWidgetNamed: name)
+        }
         windows.show(id: widget.name, definition: widget.definition, store: widget.controller.store,
                      theme: WidgetTheme(global: manager.globalConfig, definition: widget.definition),
                      widgetFile: widget.file)

@@ -28,6 +28,9 @@ public final class DesktopWindowManager {
     private var entries: [String: Entry] = [:]
     private var pendingRepositions = Set<String>()
     private var observer: NSObjectProtocol?
+    /// Called with a message when a widget is mostly off its display, and with `nil` when it is back.
+    public var onPlacementWarning: ((_ id: String, _ message: String?) -> Void)?
+    private var lastWarnings: [String: String] = [:]
 
     public init() {
         observer = NotificationCenter.default.addObserver(
@@ -70,6 +73,7 @@ public final class DesktopWindowManager {
     public func hide(id: String) {
         pendingRepositions.remove(id)
         entries.removeValue(forKey: id)?.panel.close()
+        if lastWarnings.removeValue(forKey: id) != nil { onPlacementWarning?(id, nil) }
     }
 
     public func isVisible(id: String) -> Bool { entries[id] != nil }
@@ -103,5 +107,12 @@ public final class DesktopWindowManager {
         let frame = Placement.frame(anchor: entry.anchor, offset: entry.offset, size: size,
                                     in: infos[resolution.index].visibleFrame)
         if entry.panel.frame != frame { entry.panel.setFrame(frame, display: true) }
+
+        let warning = Placement.offScreenWarning(name: id, anchor: entry.anchor, offset: entry.offset,
+                                                 frame: frame, in: infos[resolution.index].visibleFrame)
+        if lastWarnings[id] != warning {
+            lastWarnings[id] = warning
+            onPlacementWarning?(id, warning)
+        }
     }
 }

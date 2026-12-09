@@ -129,6 +129,31 @@ final class WidgetManagerTests: XCTestCase {
         m.stop()
     }
 
+    func testPlacementWarningsAreListedAndClear() throws {
+        try write("a.yaml", yaml("alpha"))
+        let (m, d) = makeManager()
+        m.reload()
+        XCTAssertTrue(m.issues.isEmpty)
+        let updates = d.updates
+
+        m.setPlacementWarning("alpha: the widget is outside the screen", forWidgetNamed: "alpha")
+        XCTAssertEqual(m.issues.map(\.kind), [.placement])
+        XCTAssertEqual(m.issues.first?.file.lastPathComponent, "a.yaml", "clicking it opens the widget file")
+        XCTAssertEqual(d.updates, updates + 1)
+
+        m.setPlacementWarning("alpha: the widget is outside the screen", forWidgetNamed: "alpha")
+        XCTAssertEqual(d.updates, updates + 1, "an unchanged warning must not refresh the menu again")
+
+        m.setEnabled(false, widgetNamed: "alpha")
+        XCTAssertTrue(m.issues.isEmpty, "a disabled widget has nothing to warn about")
+        m.setEnabled(true, widgetNamed: "alpha")
+        XCTAssertEqual(m.issues.count, 1)
+
+        m.setPlacementWarning(nil, forWidgetNamed: "alpha")
+        XCTAssertTrue(m.issues.isEmpty)
+        m.stop()
+    }
+
     func testDisablingHidesAndIsRemembered() throws {
         try write("a.yaml", yaml("alpha"))
         let (m, d) = makeManager()
