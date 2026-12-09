@@ -1,0 +1,45 @@
+# Download and upload speed with the free space on your disk. Everything comes from macOS tools.
+name: network
+position: top-left
+offset: { x: 24, y: 130 }
+
+source:
+  script: ./scripts/network.sh
+  interval: 3s
+  timeout: 5s
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 8
+  padding: 14
+  width: 240
+  background: { material: hudWindow, radius: 16 }
+  children:
+    - type: hstack
+      spacing: 6
+      children:
+        - type: icon
+          name: arrow.down.circle.fill
+          size: 16
+          color: "#4ADE80"
+        - type: text
+          value: "{{ error ? 'offline' : down | default('--') }}"
+          font: { size: 15, weight: semibold, design: rounded }
+        - type: spacer
+        - type: icon
+          name: arrow.up.circle.fill
+          size: 16
+          color: "#60A5FA"
+        - type: text
+          value: "{{ error ? '' : up | default('--') }}"
+          font: { size: 15, weight: semibold, design: rounded }
+    - type: bar
+      value: "{{ disk.percent | default(0) }}"
+      max: 100
+      color: "{{ disk.percent > 90 ? '#FF6B6B' : 'accent' }}"
+    - type: text
+      value: "{{ disk.free_gb | default('--') }} GB free on disk"
+      font: { size: 11 }
+      color: secondary

@@ -1,6 +1,6 @@
 # Examples
 
-Eleven widgets, each driven by a small script you can read in `widgets/scripts/`.
+Thirteen widgets, each driven by a small script you can read in `widgets/scripts/`.
 
 | Widget | Shows | Needs |
 | --- | --- | --- |
@@ -11,6 +11,8 @@ Eleven widgets, each driven by a small script you can read in `widgets/scripts/`
 | `slideshow` | A square photo frame: six landscapes that change by themselves, with caption, dots and < > buttons | nothing (photos included, CC0) |
 | `pomodoro` | A 25/5 minute timer with a progress ring, play/pause, skip and reset buttons, and a notification when a phase ends | nothing (macOS asks to allow notifications) |
 | `notes` | A to-do list read from a plain text file (`~/.config/deskwidgets/notes.txt`), with buttons to tick off the first task and to open the file | nothing (your own file; a sample is created on first run) |
+| `network` | Download and upload speed, and free disk space with a bar | nothing |
+| `photo-of-the-day` | Wikipedia's featured picture of the day, with description and photo credit | **network**: contacts en.wikipedia.org and saves the photo in `images/potd/` |
 | `battery` | Level, charging state, time left | nothing |
 | `now-playing` | Track in Music or Spotify | macOS asks to allow automation |
 | `weather` | Temperature and conditions | **network**: edit `LOCATION` in `weather.sh`; contacts wttr.in |
@@ -32,6 +34,8 @@ This copies files into `~/.config/deskwidgets/widgets/` and never overwrites. Th
 ![The pomodoro widget](../docs/images/pomodoro.png)
 
 ![The notes widget](../docs/images/notes.png)
+
+![The network widget](../docs/images/network.png)
 
 <!-- TODO: screenshot / GIF of all the examples together: docs/images/examples.png -->
 

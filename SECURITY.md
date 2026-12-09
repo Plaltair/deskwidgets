@@ -6,7 +6,7 @@ DeskWidgets runs **scripts you or someone else wrote, with your user's permissio
 
 ## What DeskWidgets does and does not do
 
-- It makes **no network requests** and has **no telemetry**. If a widget talks to the network (the `weather` example does), that is the widget's script, and it is documented in the script.
+- It makes **no network requests** and has **no telemetry**. If a widget talks to the network (the `weather` and `photo-of-the-day` examples do), that is the widget's script, and it is documented in the script.
 - Scripts run with a clean environment (`PATH`, `HOME`, `USER`, `LANG`, `TMPDIR`, `TZ` and two `DESKWIDGETS_*` variables), no stdin, a timeout, a 1 MB output cap, and in their own process group that is killed on timeout or when the widget is removed.
 - Scripts must live **inside the widget's folder**. A `script:` path that escapes it (`../`, absolute paths, symlinks out) is rejected unless you set `allow_scripts_outside_widget_folder: true` in `config.yaml`.
 - Template expressions (`{{ ... }}`) are a closed language: they cannot run code or read files.

@@ -4,3 +4,6 @@ xcuserdata/
 .DS_Store
 DerivedData/
 *.profraw
+
+# Downloaded at run time by the photo-of-the-day example
+Examples/widgets/images/potd/

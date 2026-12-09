@@ -381,6 +381,64 @@ final class ExamplesTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(output).lookup([.key("open")]).asNumber, 1)
     }
 
+    // MARK: Network and disk
+
+    func testNetworkReportsSpeedsAndDiskAndSecondRunHasRates() async throws {
+        let state = try tempState()
+        var env = ScriptEnvironment.make(widgetName: "network", configDirectory: Self.widgets)
+        env["TMPDIR"] = state.path
+        func run() async throws -> TemplateValue {
+            let result = try await ScriptRunner.run(ScriptRequest(
+                executable: Self.widgets.appendingPathComponent("scripts/network.sh"), arguments: [],
+                workingDirectory: Self.widgets, environment: env))
+            return try OutputParser.parse(result.stdout, format: .json)
+        }
+        let first = try await run()
+        if first.lookup([.key("error")]) != .null { return }   // no network on this machine: the script says so
+        XCTAssertEqual(first.lookup([.key("down")]).displayString, "0 B/s", "the first reading has nothing to compare with")
+        try await Task.sleep(nanoseconds: 1_200_000_000)
+        let second = try await run()
+        XCTAssertFalse(second.lookup([.key("interface")]).displayString.isEmpty)
+        XCTAssertTrue(second.lookup([.key("down")]).displayString.hasSuffix("/s"))
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(second.lookup([.key("down_bytes")]).asNumber), 0)
+        let percent = try XCTUnwrap(second.lookup([.key("disk"), .key("percent")]).asNumber)
+        XCTAssertTrue((0...100).contains(percent))
+        XCTAssertGreaterThan(try XCTUnwrap(second.lookup([.key("disk"), .key("free_gb")]).asNumber), 0)
+    }
+
+    // MARK: Photo of the day (parsing only: no network in tests)
+
+    private func photoOfTheDay(stdin: String, in dir: URL) throws -> TemplateValue {
+        let process = Process()
+        process.executableURL = Self.widgets.appendingPathComponent("scripts/photo-of-the-day.sh")
+        process.arguments = ["--stdin"]
+        process.currentDirectoryURL = dir
+        process.environment = ["PATH": "/usr/bin:/bin", "POTD_NO_DOWNLOAD": "1", "DAY": "2026-01-02"]
+        let input = Pipe(), output = Pipe()
+        process.standardInput = input
+        process.standardOutput = output
+        try process.run()
+        input.fileHandleForWriting.write(Data(stdin.utf8))
+        try input.fileHandleForWriting.close()
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return try OutputParser.parse(data, format: .json)
+    }
+
+    func testPhotoOfTheDayReadsTheFeedAndCreditsTheAuthor() throws {
+        let dir = try tempState()
+        let feed = #"{"image":{"title":"File:x.jpg","thumbnail":{"source":"https://example.org/x.jpg"},"description":{"text":"A \"quoted\" kingfisher"},"artist":{"text":"Jane Roe"},"license":{"type":"CC BY-SA 4.0"}}}"#
+        let v = try photoOfTheDay(stdin: feed, in: dir)
+        XCTAssertEqual(v.lookup([.key("image")]).displayString, "images/potd/2026-01-02.jpg")
+        XCTAssertEqual(v.lookup([.key("title")]).displayString, "A \"quoted\" kingfisher")
+        XCTAssertEqual(v.lookup([.key("credit")]).displayString, "Photo: Jane Roe, CC BY-SA 4.0")
+    }
+
+    func testPhotoOfTheDayWithoutAnImageSaysSo() throws {
+        let v = try photoOfTheDay(stdin: #"{"tfa":{}}"#, in: try tempState())
+        XCTAssertEqual(v.lookup([.key("error")]).displayString, "no picture today")
+    }
+
     // MARK: Weather (parsing only: no network in tests)
 
     private func weather(stdin: String) throws -> TemplateValue {

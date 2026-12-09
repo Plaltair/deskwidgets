@@ -1,0 +1,50 @@
+# Wikipedia's picture of the day, with its description and credit. It combines a script that downloads the
+# photo (once a day), `image` with a templated path, and a caption over a tinted background.
+# Privacy: the script contacts en.wikipedia.org (see the comments at the top of the script).
+name: photo-of-the-day
+position: bottom-right
+offset: { x: -24, y: -24 }
+
+source:
+  script: ./scripts/photo-of-the-day.sh
+  interval: 1h
+  timeout: 40s
+  format: json
+
+layout:
+  type: zstack
+  alignment: bottom
+  width: 320
+  height: 220
+  children:
+    - type: image
+      path: "{{ image | default('') }}"
+      fit: fill
+      width: 320
+      height: 220
+      radius: 20
+      transition: fade
+      duration: 1
+    - type: vstack
+      alignment: leading
+      spacing: 2
+      padding: 10
+      width: 320
+      children:
+        - type: vstack
+          alignment: leading
+          spacing: 2
+          padding: { horizontal: 10, vertical: 8 }
+          width: 300
+          background: { material: hudWindow, color: "#00000033", radius: 14 }
+          children:
+            - type: text
+              value: "{{ error ? error : title | default('Loading…') }}"
+              font: { size: 12, weight: semibold }
+              color: white
+              line_limit: 2
+            - type: text
+              value: "{{ credit | default('') }}"
+              font: { size: 10 }
+              color: "#FFFFFFCC"
+              line_limit: 1
