@@ -45,6 +45,10 @@ This copies files into `~/.config/deskwidgets/widgets/` and never overwrites. Th
 
 <!-- TODO: screenshot / GIF of all the examples together: docs/images/examples.png -->
 
+## Setups: a whole desktop
+
+A *setup* is several widgets designed together. Install one with `./Examples/install.sh --setup calm`: a big thin clock with a greeting, a photo frame, CPU and memory rings on frosted glass, and the music that is playing. See [`setups/calm`](setups/calm/README.md) for what makes it look like one design and how to change it. It uses `shadow` and `gradient` backgrounds, and the scripts of the example widgets.
+
 ## Photos
 
 The `slideshow` photos are CC0 (public domain) pictures from Wikimedia Commons; the credits are in [`widgets/images/slideshow/CREDITS.md`](widgets/images/slideshow/CREDITS.md). Put your own `.jpg` or `.png` files in that folder, with an optional `captions.txt`, and they join the show.

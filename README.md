@@ -25,7 +25,7 @@ See [configuration](docs/configuration.md), [components](docs/components.md) and
 
 ## Examples
 
-Fifteen ready-made widgets live in [`Examples/`](Examples/README.md): clock, month calendar, photo slideshow, pomodoro timer, to-do notes, network speed, picture of the day, CPU/memory (bars, gauges and line charts), busiest apps, battery, now playing, weather and next calendar event.
+A ready-made desktop (`./Examples/install.sh --setup calm`) and fifteen example widgets live in [`Examples/`](Examples/README.md): clock, month calendar, photo slideshow, pomodoro timer, to-do notes, network speed, picture of the day, CPU/memory (bars, gauges and line charts), busiest apps, battery, now playing, weather and next calendar event.
 
 ```bash
 ./Examples/install.sh            # copies them into ~/.config/deskwidgets/widgets
@@ -45,7 +45,7 @@ Fifteen ready-made widgets live in [`Examples/`](Examples/README.md): clock, mon
 2. Config and layout (done): YAML parser, validation, SwiftUI renderer, CLI
 3. Scripts and templates (done): script runner with timeout and process-group kill, template engine, live updates
 4. Hot reload and error handling (done): FSEvents watcher, last-valid fallback, error list in the menu, `config.yaml`
-5. Multi-monitor and polish (done): display selection with fallback, light/dark and accent themes, `gauge`, `sparkline`, `list`, `zstack`, `image` (with fade/slide/scale transitions), `button`, Reduce Motion / Increase Contrast
+5. Multi-monitor and polish (done): display selection with fallback, light/dark and accent themes, `gauge`, `sparkline`, `list`, `zstack`, `image`, text `shadow` and gradient backgrounds (with fade/slide/scale transitions), `button`, Reduce Motion / Increase Contrast
 6. Examples and docs (done): fifteen tested example widgets with scripts, installer, `SECURITY.md`, `CONTRIBUTING.md`
 7. Distribution
 

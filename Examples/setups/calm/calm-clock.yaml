@@ -1,0 +1,34 @@
+# Part of the "calm" setup: a big thin clock and a greeting straight on the wallpaper, no box around it.
+# The shadows keep the white text readable on light pictures too.
+name: calm-clock
+position: top-left
+offset: { x: 36, y: 36 }
+theme: dark
+click_through: true
+
+source:
+  script: ./scripts/clock.sh
+  interval: 2s
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 0
+  padding: 24
+  children:
+    - type: text
+      value: "{{ hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening' }}"
+      font: { size: 20, weight: medium, design: rounded }
+      color: "#FFFFFFD9"
+      shadow: { color: "#00000066", radius: 6, y: 1 }
+    - type: text
+      value: "{{ time | date('HH:mm') | default('--:--') }}"
+      font: { size: 104, weight: thin, design: rounded }
+      color: white
+      shadow: { color: "#00000055", radius: 14, y: 4 }
+    - type: text
+      value: "{{ time | date('EEEE d MMMM') }}"
+      font: { size: 22, weight: light, design: rounded }
+      color: "#FFFFFFE6"
+      shadow: { color: "#00000066", radius: 6, y: 1 }

@@ -51,6 +51,8 @@ final class ExamplesTests: XCTestCase {
         let v = try await run("clock")
         let time = try XCTUnwrap(v.lookup([.key("time")]).asNumber)
         XCTAssertLessThan(abs(time - Date().timeIntervalSince1970), 10)
+        let hour = try XCTUnwrap(v.lookup([.key("hour")]).asNumber)
+        XCTAssertEqual(hour, Double(Calendar.current.component(.hour, from: Date())), accuracy: 1)
     }
 
     func testSystemScript() async throws {
@@ -521,5 +523,83 @@ final class ExamplesTests: XCTestCase {
         _ = try install([])  // everything
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: widgets.path).filter { $0.hasSuffix(".yaml") }.count,
                        try exampleFiles().count)
+    }
+
+    // MARK: Setups (several widgets that look good together)
+
+    private static let setups = root.appendingPathComponent("Examples/setups")
+
+    private func setupFolders() throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: Self.setups, includingPropertiesForKeys: nil)
+            .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+    }
+
+    func testEverySetupIsValidAndUsesScriptsThatShip() throws {
+        let folders = try setupFolders()
+        XCTAssertFalse(folders.isEmpty)
+        let exampleNames = Set(try exampleFiles().map { $0.deletingPathExtension().lastPathComponent })
+        var names = Set<String>()
+        for folder in folders {
+            let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+                .filter { $0.pathExtension == "yaml" }
+            XCTAssertGreaterThanOrEqual(files.count, 3, "\(folder.lastPathComponent) is a set of widgets")
+            XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("README.md").path))
+            for file in files {
+                let definition = try WidgetParser.parse(file: file)
+                let name = file.deletingPathExtension().lastPathComponent
+                XCTAssertEqual(definition.name, name)
+                XCTAssertTrue(names.insert(name).inserted, "duplicate \(name)")
+                XCTAssertFalse(exampleNames.contains(name), "\(name) would clash with an example widget")
+                let text = try String(contentsOf: file, encoding: .utf8)
+                XCTAssertEqual(SuspiciousPatternScanner.scan(text).count, 0)
+                // every script it mentions is one of the shipped example scripts, and is executable
+                let scripts = text.components(separatedBy: "./scripts/").dropFirst().map {
+                    String($0.prefix { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" || $0 == "_" })
+                }
+                XCTAssertFalse(scripts.isEmpty, name)
+                for script in scripts {
+                    XCTAssertTrue(FileManager.default.isExecutableFile(atPath: Self.widgets.appendingPathComponent("scripts/\(script)").path), script)
+                }
+            }
+        }
+    }
+
+    func testInstallingASetupCopiesItsWidgetsScriptsAndPhotos() throws {
+        let config = FileManager.default.temporaryDirectory.appendingPathComponent("dw-setup-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: config) }
+        func install(_ arguments: [String]) throws -> (status: Int32, output: String) {
+            let process = Process()
+            process.executableURL = Self.root.appendingPathComponent("Examples/install.sh")
+            process.arguments = arguments
+            process.environment = ["XDG_CONFIG_HOME": config.path, "PATH": "/usr/bin:/bin"]
+            let out = Pipe(), err = Pipe()
+            process.standardOutput = out
+            process.standardError = err
+            try process.run()
+            let data = out.fileHandleForReading.readDataToEndOfFile() + err.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            return (process.terminationStatus, String(decoding: data, as: UTF8.self))
+        }
+        let unknown = try install(["--setup", "nope"])
+        XCTAssertEqual(unknown.status, 1)
+        XCTAssertTrue(unknown.output.contains("available: calm"), unknown.output)
+
+        let result = try install(["--setup", "calm"])
+        XCTAssertEqual(result.status, 0)
+        let widgets = config.appendingPathComponent("deskwidgets/widgets")
+        for name in ["calm-clock", "calm-photo", "calm-vitals", "calm-music"] {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("\(name).yaml").path), name)
+            XCTAssertNoThrow(try WidgetParser.parse(file: widgets.appendingPathComponent("\(name).yaml")))
+        }
+        for script in ["clock.sh", "slideshow.sh", "slideshow-step.sh", "system.sh", "now-playing.sh", "music-control.sh"] {
+            XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("scripts/\(script)").path), script)
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("images/slideshow/marmolada.jpg").path),
+                      "the photos of slideshow.sh come along")
+
+        try "# mine\n".write(to: widgets.appendingPathComponent("calm-clock.yaml"), atomically: true, encoding: .utf8)
+        let again = try install(["--setup", "calm"])
+        XCTAssertTrue(again.output.contains("skip   calm-clock (already installed)"))
+        XCTAssertEqual(try String(contentsOf: widgets.appendingPathComponent("calm-clock.yaml"), encoding: .utf8), "# mine\n")
     }
 }
