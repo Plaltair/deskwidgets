@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import WidgetCore
+import WidgetRuntime
 
 /// Owns the desktop panels and keeps them positioned as displays change.
 @MainActor
@@ -39,11 +40,12 @@ public final class DesktopWindowManager {
     }
 
     /// Shows a parsed widget at the position it asks for.
-    public func show(id: String, definition: WidgetDefinition, resolve: @escaping (String) -> String = { $0 }) {
+    public func show(id: String, definition: WidgetDefinition, store: WidgetStateStore? = nil) {
+        let store = store ?? WidgetStateStore()
         show(id: id, anchor: definition.position,
              offset: CGPoint(x: definition.offset.x, y: definition.offset.y),
              clickThrough: definition.clickThrough) {
-            WidgetView(definition: definition, resolve: resolve)
+            WidgetView(definition: definition, store: store)
         }
     }
 

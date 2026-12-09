@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import WidgetCore
+import WidgetRuntime
 import WidgetUI
 
 let usage = """
@@ -112,7 +113,7 @@ layout:
   background: { material: hudWindow, radius: 14 }
   children:
     - type: text
-      value: "Hello from %NAME%"
+      value: "Value: {{ value | default(\"n/a\") }}"
       font: { size: 16, weight: semibold }
     - type: bar
       value: "{{ value }}"
@@ -159,14 +160,19 @@ func run(_ args: [String]) -> Int32 {
     let (definition, errors, _) = check(fileURL(path))
     guard let definition, errors == 0 else { return 1 }
     print("Previewing '\(definition.name)'. Press Ctrl-C to quit.")
-    print("Note: scripts and {{ templates }} are not evaluated yet; text is shown as written.")
+    let widgetFile = fileURL(path)
     signal(SIGINT) { _ in exit(0) }
     MainActor.assumeIsolated {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
+        let controller = WidgetController(definition: definition, widgetFile: widgetFile,
+                                          configDirectory: ConfigPaths.configDirectory())
+        controller.onError = { printErr("\(definition.name): \($0)") }
         let windows = DesktopWindowManager()
-        windows.show(id: definition.name, definition: definition)
+        windows.show(id: definition.name, definition: definition, store: controller.store)
+        controller.start()
         app.run()
+        controller.stop()
         _ = windows
     }
     return 0

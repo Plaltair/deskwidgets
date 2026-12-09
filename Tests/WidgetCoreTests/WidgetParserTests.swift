@@ -190,6 +190,20 @@ final class WidgetParserTests: XCTestCase {
         XCTAssertEqual(failure("name: a\nsource: {}\nlayout: { type: spacer }")?.message, "source is missing required key 'script'")
     }
 
+    func testInvalidTemplateIsReportedWithLine() {
+        let yaml = """
+        name: a
+        layout:
+          type: text
+          value: "CPU {{ cpu.percent | wobble }}"
+        """
+        let e = failure(yaml)
+        XCTAssertEqual(e?.line, 4)
+        XCTAssertTrue(e?.message.contains("unknown filter 'wobble'") == true)
+        XCTAssertTrue(failure("name: a\nlayout: { type: bar, value: \"{{ a\" }")?.message.contains("invalid template") == true)
+        XCTAssertTrue(failure("name: a\nlayout: { type: text, value: x, color: \"{{ 1 + }}\" }")?.message.contains("invalid template") == true)
+    }
+
     func testParseFileMissing() {
         let url = URL(fileURLWithPath: "/nonexistent/x.yaml")
         XCTAssertThrowsError(try WidgetParser.parse(file: url))

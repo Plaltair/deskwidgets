@@ -1,22 +1,30 @@
 import AppKit
 import SwiftUI
 import WidgetCore
+import WidgetRuntime
 
-/// Renders a widget's layout tree.
+/// Renders a widget's layout tree, re-rendering when its data changes.
 public struct WidgetView: View {
     private let definition: WidgetDefinition
-    private let resolve: (String) -> String
+    @ObservedObject private var store: WidgetStateStore
 
     /// - Parameters:
     ///   - definition: The parsed widget.
-    ///   - resolve: Expands `{{ }}` templates in strings. Identity until milestone 3.
-    public init(definition: WidgetDefinition, resolve: @escaping (String) -> String = { $0 }) {
+    ///   - store: Holds the script data that `{{ }}` templates read.
+    @MainActor
+    public init(definition: WidgetDefinition, store: WidgetStateStore) {
         self.definition = definition
-        self.resolve = resolve
+        self.store = store
+    }
+
+    /// Renders without live data: templates see an empty object.
+    @MainActor
+    public init(definition: WidgetDefinition) {
+        self.init(definition: definition, store: WidgetStateStore())
     }
 
     public var body: some View {
-        LayoutView(node: definition.layout, resolve: resolve)
+        LayoutView(node: definition.layout, resolve: { store.resolve($0) })
             .fixedSize()
     }
 }

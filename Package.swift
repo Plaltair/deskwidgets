@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "WidgetCore", targets: ["WidgetCore"]),
+        .library(name: "WidgetRuntime", targets: ["WidgetRuntime"]),
         .library(name: "WidgetUI", targets: ["WidgetUI"]),
         .executable(name: "deskwidgets", targets: ["deskwidgets-cli"]),
     ],
@@ -15,8 +16,10 @@ let package = Package(
     ],
     targets: [
         .target(name: "WidgetCore", dependencies: [.product(name: "Yams", package: "Yams")]),
-        .target(name: "WidgetUI", dependencies: ["WidgetCore"]),
-        .executableTarget(name: "deskwidgets-cli", dependencies: ["WidgetCore", "WidgetUI"]),
+        .target(name: "WidgetRuntime", dependencies: ["WidgetCore"]),
+        .target(name: "WidgetUI", dependencies: ["WidgetCore", "WidgetRuntime"]),
+        .executableTarget(name: "deskwidgets-cli", dependencies: ["WidgetCore", "WidgetRuntime", "WidgetUI"]),
         .testTarget(name: "WidgetCoreTests", dependencies: ["WidgetCore"]),
+        .testTarget(name: "WidgetRuntimeTests", dependencies: ["WidgetCore", "WidgetRuntime"]),
     ]
 )

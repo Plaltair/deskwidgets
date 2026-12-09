@@ -1,0 +1,156 @@
+import AppKit
+import Foundation
+import IOKit.ps
+import WidgetCore
+
+/// Runtime options shared by all widgets.
+public struct RuntimeSettings: Equatable, Sendable {
+    /// Allow `source.script` paths outside the widget's folder. Off by default for safety.
+    public var allowScriptsOutsideWidgetFolder: Bool
+    /// On battery power, run a script only every Nth tick. `1` disables the reduction.
+    public var batteryIntervalMultiplier: Int
+    public var maxOutputBytes: Int
+
+    public init(allowScriptsOutsideWidgetFolder: Bool = false, batteryIntervalMultiplier: Int = 1,
+                maxOutputBytes: Int = 1_048_576) {
+        self.allowScriptsOutsideWidgetFolder = allowScriptsOutsideWidgetFolder
+        self.batteryIntervalMultiplier = max(1, batteryIntervalMultiplier)
+        self.maxOutputBytes = maxOutputBytes
+    }
+}
+
+/// Runs one widget's script on a timer and publishes the result to its ``WidgetStateStore``.
+///
+/// - A tick is skipped when the previous run is still going, so runs never overlap.
+/// - Nothing runs while stopped, while the Mac or its display is asleep, or (optionally) on most
+///   ticks when on battery. There is no polling loop: only a coalescing timer.
+@MainActor
+public final class WidgetController {
+    public let definition: WidgetDefinition
+    public let store: WidgetStateStore
+    /// Called when a new error message appears (repeats of the same message are not reported).
+    public var onError: ((String) -> Void)?
+
+    private let widgetFile: URL
+    private let configDirectory: URL
+    private let settings: RuntimeSettings
+    private var timer: DispatchSourceTimer?
+    private var runTask: Task<Void, Never>?
+    private var isRunning = false
+    private var tickCount = 0
+    private var asleep = false
+    private var lastReportedError: String?
+    private var observers: [NSObjectProtocol] = []
+
+    public init(definition: WidgetDefinition, widgetFile: URL, configDirectory: URL,
+                settings: RuntimeSettings = RuntimeSettings(), store: WidgetStateStore? = nil) {
+        self.definition = definition
+        self.widgetFile = widgetFile
+        self.configDirectory = configDirectory
+        self.settings = settings
+        self.store = store ?? WidgetStateStore()
+    }
+
+    public var isStarted: Bool { timer != nil }
+
+    /// Starts refreshing. Widgets without a `source` need no controller activity.
+    public func start() {
+        guard timer == nil, let source = definition.source else { return }
+        observeSleep()
+        refresh()
+        let timer = DispatchSource.makeTimerSource(queue: .main)
+        let leeway = DispatchTimeInterval.milliseconds(Int(max(50, source.interval * 100)))
+        timer.schedule(deadline: .now() + source.interval, repeating: source.interval, leeway: leeway)
+        timer.setEventHandler { [weak self] in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        timer.resume()
+        self.timer = timer
+    }
+
+    /// Stops the timer and cancels a run in progress (its processes are killed).
+    public func stop() {
+        timer?.cancel()
+        timer = nil
+        runTask?.cancel()
+        runTask = nil
+        isRunning = false
+        observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        observers = []
+    }
+
+    /// Runs the script now, unless a run is already in progress.
+    public func refresh() {
+        guard definition.source != nil, !isRunning else { return }
+        isRunning = true
+        runTask = Task { [weak self] in
+            await self?.execute()
+        }
+    }
+
+    private func tick() {
+        guard !asleep else { return }
+        tickCount += 1
+        if settings.batteryIntervalMultiplier > 1, PowerSource.isOnBattery,
+           tickCount % settings.batteryIntervalMultiplier != 0 { return }
+        refresh()
+    }
+
+    private func execute() async {
+        defer { isRunning = false }
+        guard let source = definition.source else { return }
+        guard let script = ScriptPath.resolve(source.script, widgetFile: widgetFile,
+                                              allowOutside: settings.allowScriptsOutsideWidgetFolder) else {
+            report("script '\(source.script)' is outside the widget's folder; scripts must live next to the widget file")
+            return
+        }
+        let request = ScriptRequest(
+            executable: script,
+            workingDirectory: widgetFile.deletingLastPathComponent(),
+            environment: ScriptEnvironment.make(widgetName: definition.name, configDirectory: configDirectory),
+            timeout: source.timeout,
+            maxOutputBytes: settings.maxOutputBytes
+        )
+        do {
+            let result = try await ScriptRunner.run(request)
+            let value = try OutputParser.parse(result.stdout, format: source.format)
+            lastReportedError = nil
+            store.update(value)
+        } catch ScriptError.cancelled {
+            return
+        } catch is CancellationError {
+            return
+        } catch {
+            report(error.localizedDescription)
+        }
+    }
+
+    private func report(_ message: String) {
+        store.fail(message)
+        if message != lastReportedError {
+            lastReportedError = message
+            onError?(message)
+        }
+    }
+
+    private func observeSleep() {
+        let center = NSWorkspace.shared.notificationCenter
+        func watch(_ name: Notification.Name, _ body: @escaping @MainActor (WidgetController) -> Void) {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { if let self { body(self) } }
+            })
+        }
+        watch(NSWorkspace.willSleepNotification) { $0.asleep = true }
+        watch(NSWorkspace.screensDidSleepNotification) { $0.asleep = true }
+        watch(NSWorkspace.didWakeNotification) { $0.asleep = false; $0.refresh() }
+        watch(NSWorkspace.screensDidWakeNotification) { $0.asleep = false; $0.refresh() }
+    }
+}
+
+enum PowerSource {
+    static var isOnBattery: Bool {
+        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let type = IOPSGetProvidingPowerSourceType(info)?.takeRetainedValue() as String? else { return false }
+        return type == kIOPSBatteryPowerValue
+    }
+}

@@ -1,0 +1,107 @@
+# Writing scripts and templates
+
+A widget can get data from a script. The engine runs it on a timer, reads what it prints, and fills the `{{ }}` placeholders in the layout.
+
+```yaml
+source:
+  script: ./scripts/cpu.sh   # relative to the widget file, must stay in the widget's folder
+  interval: 2s               # 500ms minimum
+  timeout: 5s
+  format: json               # json | text | lines
+```
+
+## What the script must do
+
+- Be executable (`chmod +x`) and start with a shebang (`#!/bin/sh`, `#!/usr/bin/env python3`, …).
+- Print the data on **stdout** and exit with status 0. Anything on stderr is shown in the error message if the script fails.
+- Finish before `timeout`, print at most **1 MB**, and not read stdin (it is closed).
+- Not start background daemons: every process the script started is killed when it exits.
+
+If a run fails (non-zero exit, timeout, invalid output), the widget **keeps showing the last good data** and the error is reported (CLI: on stderr; menu bar app: in the errors list, from milestone 4). Runs never overlap: if one is still going when the next tick arrives, that tick is skipped.
+
+## Formats
+
+| `format` | Data your templates see |
+|---|---|
+| `json` | The printed JSON object. A non-object root becomes `{ "value": <root> }` |
+| `text` | `{ "text": "<output, trimmed>" }` |
+| `lines` | `{ "lines": ["…", "…"], "text": "<output, trimmed>" }` |
+
+Numbers printed as text (`"37"`) work like numbers in comparisons, `round` and `bar`.
+
+## Environment
+
+Scripts run with your permissions, in the widget's folder, with a **clean environment**:
+
+| Variable | Value |
+|---|---|
+| `PATH` | `/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin` |
+| `HOME`, `USER`, `LANG`, `TMPDIR`, `TZ` | copied from the engine |
+| `DESKWIDGETS_WIDGET_NAME` | the widget's `name` |
+| `DESKWIDGETS_CONFIG_DIR` | the config folder |
+
+Nothing else is inherited (tokens in your shell environment are not passed on).
+
+## Templates
+
+`{{ path.to.value }}` reads from the data. Missing values render as empty text.
+
+| Syntax | Example |
+|---|---|
+| Path | `{{ cpu.percent }}`, `{{ items[0] }}`, `{{ cpu['name'] }}` |
+| Literals | `42`, `'text'`, `"text"`, `true`, `false`, `null` |
+| Comparison | `==  !=  <  <=  >  >=` |
+| Logic | `&&  \|\|  !` (`a \|\| 'x'` gives `'x'` when `a` is empty) |
+| Ternary | `{{ cpu.percent > 80 ? '#F87171' : '#4ADE80' }}` |
+| Filters | `{{ value \| round(1) }}`, chain with more `\|` |
+| Grouping | `{{ (value \| round(0)) == 37 }}` |
+
+Filters:
+
+| Filter | Result |
+|---|---|
+| `round(n)` | Rounds to `n` decimals (default 0), always printed with `n` decimals |
+| `int` | Drops the decimals |
+| `default(x)` | `x` when the value is missing or empty text |
+| `date("HH:mm")` | Formats a Unix timestamp (seconds or milliseconds) or an ISO 8601 string. Pattern letters as in [Unicode date patterns](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table) |
+| `upper`, `lower`, `trim` | Text case and whitespace |
+| `truncate(n)` | Cuts to `n` characters and adds `…` |
+
+Templates are a closed language: there is no arithmetic, assignment, function call or loop, so they cannot run code. Syntax errors are found by `deskwidgets validate`, with the line number.
+
+Templates work in `text.value`, `icon.name`, `bar.value`, and in color values (`color: "{{ … }}"` must produce a color such as `#RRGGBB`).
+
+## Example
+
+`~/.config/deskwidgets/widgets/cpu.yaml`
+
+```yaml
+name: cpu
+position: top-right
+offset: { x: -24, y: 24 }
+source: { script: ./scripts/cpu.sh, interval: 2s }
+layout:
+  type: vstack
+  spacing: 6
+  padding: 12
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: text
+      value: "CPU {{ percent | round(0) }}%"
+      font: { size: 16, weight: semibold }
+    - type: bar
+      value: "{{ percent }}"
+      color: "{{ percent > 80 ? '#F87171' : '#4ADE80' }}"
+```
+
+`~/.config/deskwidgets/widgets/scripts/cpu.sh`
+
+```sh
+#!/bin/sh
+# Total CPU use in percent, from the sum of per-process usage.
+top -l 1 -n 0 | awk '/CPU usage/ { gsub("%", "", $3); gsub("%", "", $5); printf "{\"percent\": %.1f}\n", $3 + $5 }'
+```
+
+## Trust
+
+Widgets and their scripts run with **your permissions**. Only install widgets you trust, and read their scripts first. `deskwidgets validate` flags a few risky patterns, but it is a heuristic, not a sandbox.

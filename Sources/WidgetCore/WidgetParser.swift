@@ -80,6 +80,15 @@ private struct Reader {
         return s
     }
 
+    /// Like `string`, but also checks that any `{{ }}` templates are well formed.
+    func templated(_ node: Node, _ what: String) throws -> String {
+        let s = try string(node, what)
+        do { _ = try Template.parse(s) } catch let e as TemplateError {
+            throw error("invalid template in \(what): \(e.message)", at: node)
+        }
+        return s
+    }
+
     func double(_ node: Node, _ what: String, min: Double? = nil, max: Double? = nil) throws -> Double {
         guard let s = node.scalar?.string, let n = Double(s), n.isFinite else {
             throw error("\(what) must be a number", at: node)
@@ -114,7 +123,7 @@ private struct Reader {
     }
 
     func color(_ node: Node, _ what: String) throws -> ColorValue {
-        let s = try string(node, what)
+        let s = try templated(node, what)
         if s.contains("{{") { return .template(s) }
         guard let c = FixedColor(s) else {
             throw error("invalid \(what) '\(s)' (use #RRGGBB, #RRGGBBAA, primary, secondary, accent, white, black or clear)", at: node)
@@ -230,7 +239,7 @@ private struct Reader {
             let m = try mapping(node, type, allowed: ["type", "value", "font", "color", "line_limit"] + style)
             guard let v = m["value"] else { throw error("text is missing required key 'value'", at: node) }
             return LayoutNode(.text(TextSpec(
-                value: try string(v, "value"),
+                value: try templated(v, "value"),
                 font: try m["font"].map(font) ?? FontSpec(),
                 color: try m["color"].map { try color($0, "color") },
                 lineLimit: try m["line_limit"].map { try int($0, "line_limit", min: 1) }
@@ -240,7 +249,7 @@ private struct Reader {
             let m = try mapping(node, type, allowed: ["type", "name", "size", "weight", "color"] + style)
             guard let n = m["name"] else { throw error("icon is missing required key 'name'", at: node) }
             return LayoutNode(.icon(IconSpec(
-                name: try string(n, "name"),
+                name: try templated(n, "name"),
                 size: try m["size"].map { try double($0, "size", min: 1) } ?? 16,
                 weight: try m["weight"].map { try enumValue($0, "weight", as: FontWeight.self) } ?? .regular,
                 color: try m["color"].map { try color($0, "color") }
@@ -252,7 +261,7 @@ private struct Reader {
             let maxValue = try m["max"].map { try double($0, "max") } ?? 100
             if let mn = m["max"], maxValue <= 0 { throw error("max must be greater than 0", at: mn) }
             return LayoutNode(.bar(BarSpec(
-                value: try string(v, "value"),
+                value: try templated(v, "value"),
                 max: maxValue,
                 height: try m["bar_height"].map { try double($0, "bar_height", min: 1) } ?? 6,
                 color: try m["color"].map { try color($0, "color") }

@@ -10,7 +10,7 @@ Unknown keys are errors, so typos are caught by `deskwidgets validate`.
 | `offset` | `{ x, y }` | `0, 0` | Points. Positive `y` moves down |
 | `display` | `main`, index (`0`, `1`…) or display name | `main` | Applied in milestone 5 |
 | `click_through` | bool | `false` | Mouse events pass through the widget |
-| `source` | mapping | none | See below. Run in milestone 3 |
+| `source` | mapping | none | See below and [writing scripts](writing-scripts.md) |
 | `layout` | node | required | See [components](components.md) |
 
 ## `source`
@@ -25,3 +25,5 @@ Unknown keys are errors, so typos are caught by `deskwidgets validate`.
 ## Colors
 
 `#RRGGBB`, `#RRGGBBAA`, `primary`, `secondary`, `accent`, `white`, `black`, `clear`, or a `{{ template }}` that resolves to one of these.
+
+Templates (`{{ }}`) are described in [writing scripts](writing-scripts.md).
