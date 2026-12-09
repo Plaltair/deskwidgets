@@ -14,6 +14,11 @@ Download it, try it, then press **Publish**. Nothing is public before that.
 
 Tags look like `v1.2.3` (or `v1.2.3-beta.1`). The number becomes the app's version.
 
+## Before you release: the changelog
+
+In [CHANGELOG.md](../CHANGELOG.md), rename **Unreleased** to the new version with today's date, add an empty **Unreleased** above it, and commit.
+`Tools/publish.sh` uses that section as the release notes.
+
 ## From your Mac, without GitHub Actions
 
 ```bash

@@ -46,7 +46,18 @@ done
 [ ${#files[@]} -gt 0 ] || die "release.sh did not produce a disk image"
 
 echo "==> Creating the draft release $tag"
-options=(--draft --target "$commit" --title "DeskWidgets $version" --generate-notes)
+options=(--draft --target "$commit" --title "DeskWidgets $version")
+# The release notes are this version's section of CHANGELOG.md; without one, GitHub writes them.
+notes=$(awk -v start="## [$version]" '
+  index($0, "## [") == 1 { printing = (index($0, start) == 1); next }
+  printing { print }
+' CHANGELOG.md 2>/dev/null || true)
+if [ -n "${notes//[[:space:]]/}" ]; then
+  options+=(--notes "$notes")
+else
+  echo "note: CHANGELOG.md has no section for $version, GitHub will write the notes"
+  options+=(--generate-notes)
+fi
 if [[ $version == *-* ]]; then options+=(--prerelease); fi
 gh release create "$tag" "${files[@]}" "${options[@]}"
 

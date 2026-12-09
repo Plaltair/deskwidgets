@@ -198,7 +198,7 @@ swift build && swift test     # libraries, command line tool and tests
 
 ## Project status
 
-Young but usable. New versions are published on the [releases page](https://github.com/Plaltair/deskwidgets/releases) ([how they are made](docs/releasing.md)). A Homebrew cask may come later.
+Young but usable. New versions are published on the [releases page](https://github.com/Plaltair/deskwidgets/releases); what changed in each one is in the [changelog](CHANGELOG.md). A Homebrew cask may come later.
 
 ## Contributing
 

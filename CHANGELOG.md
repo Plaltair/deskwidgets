@@ -1,0 +1,28 @@
+# Changelog
+
+What changed in each version of DeskWidgets, written for the people who use it.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-09
+
+The first release.
+
+### Added
+
+- **Widgets on your desktop**, described in a YAML file, on every Space and below your windows. A menu bar app turns each one on or off.
+- **Data from your own scripts**, in any language: JSON, text or lines, refreshed on a timer, with a timeout and a clean environment.
+- **Live reload**: save a file and the widget updates. A mistake keeps the last good version running and shows the line that is wrong.
+- **Building blocks**: text, SF Symbols icons, images with transitions, bars, gauges, line charts, lists, buttons and stacks.
+- **Styling**: system materials, colors, gradients, shadows, light and dark themes.
+- **Placement** on nine anchor points of any display.
+- **Buttons** that open a link, an app or a file, run one of your scripts, or refresh the widget.
+- **Command line tool** to create, check, preview and list widgets.
+- **Fifteen example widgets** and a ready-made desktop called *Calm*.
+- **A guide for AI assistants**, so they can write widgets for you.
+
+### Known limitations
+
+- The app is not signed by Apple: the first time, you have to allow it in **System Settings > Privacy & Security**.
+- Widget scripts run with your permissions. Only install widgets you trust.

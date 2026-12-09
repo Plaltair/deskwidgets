@@ -24,6 +24,8 @@ Requires Xcode 15+ and macOS 14+. To run the app, open `deskwidgets.xcodeproj` a
 
 GitHub Actions runs the build, the tests and the app build on every pull request. Releases are described in [docs/releasing.md](docs/releasing.md).
 
+If your change is one users will notice, add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
+
 ## Layout
 
 | Path | What lives there |
