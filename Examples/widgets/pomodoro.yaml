@@ -1,0 +1,57 @@
+# A pomodoro timer: 25 minutes of focus, 5 of break, with play/pause, skip and reset buttons.
+# The scripts keep the state in a small file; a notification appears when a phase ends
+# (macOS may ask permission the first time). Buttons need click_through: false.
+name: pomodoro
+position: top-left
+offset: { x: 24, y: 24 }
+click_through: false
+
+source:
+  script: ./scripts/pomodoro.sh
+  interval: 1s
+  timeout: 5s
+  format: json
+
+layout:
+  type: hstack
+  spacing: 14
+  padding: 14
+  background: { material: hudWindow, radius: 16 }
+  children:
+    - type: gauge
+      value: "{{ percent | default(0) }}"
+      max: 100
+      size: 64
+      line_width: 7
+      color: "{{ phase == 'focus' ? '#FF6B6B' : '#4ADE80' }}"
+      label: "{{ time | default('--:--') }}"
+    - type: vstack
+      alignment: leading
+      spacing: 6
+      children:
+        - type: text
+          value: "{{ phase == 'focus' ? 'Focus' : 'Break' }}"
+          font: { size: 15, weight: semibold }
+        - type: text
+          value: "{{ sessions | default(0) }} rounds done"
+          font: { size: 11 }
+          color: secondary
+        - type: hstack
+          spacing: 10
+          children:
+            - type: button
+              icon: "{{ running ? 'pause.fill' : 'play.fill' }}"   # shows what a click will do
+              help: Start or pause
+              look: plain
+              action: { run_script: ./scripts/pomodoro-control.sh, args: [toggle] }
+              optimistic: { running: "{{ !running }}" }
+            - type: button
+              icon: forward.end.fill
+              help: Skip to the next phase
+              look: plain
+              action: { run_script: ./scripts/pomodoro-control.sh, args: [skip] }
+            - type: button
+              icon: arrow.counterclockwise
+              help: Reset
+              look: plain
+              action: { run_script: ./scripts/pomodoro-control.sh, args: [reset] }

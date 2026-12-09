@@ -251,6 +251,79 @@ final class ExamplesTests: XCTestCase {
         XCTAssertLessThan(total, 2_000_000, "the repository should not carry big photos")
     }
 
+    // MARK: Pomodoro
+
+    private func pomodoro(_ script: String, arguments: [String] = [], state: URL) async throws -> TemplateValue? {
+        var env = ScriptEnvironment.make(widgetName: "pomodoro", configDirectory: Self.widgets)
+        env["TMPDIR"] = state.path
+        env["POMODORO_QUIET"] = "1"
+        let result = try await ScriptRunner.run(ScriptRequest(
+            executable: Self.widgets.appendingPathComponent("scripts/\(script).sh"), arguments: arguments,
+            workingDirectory: Self.widgets, environment: env))
+        return result.stdout.isEmpty ? nil : try OutputParser.parse(result.stdout, format: .json)
+    }
+
+    func testPomodoroStartsPausedAndTogglesSkipsAndResets() async throws {
+        let state = try tempState()
+        func read() async throws -> TemplateValue {
+            let output = try await pomodoro("pomodoro", state: state)
+            return try XCTUnwrap(output)
+        }
+        var v = try await read()
+        XCTAssertEqual(v.lookup([.key("phase")]).displayString, "focus")
+        XCTAssertEqual(v.lookup([.key("time")]).displayString, "25:00")
+        XCTAssertEqual(v.lookup([.key("running")]).displayString, "false")
+
+        _ = try await pomodoro("pomodoro-control", arguments: ["toggle"], state: state)
+        v = try await read()
+        XCTAssertEqual(v.lookup([.key("running")]).displayString, "true")
+
+        _ = try await pomodoro("pomodoro-control", arguments: ["toggle"], state: state)
+        v = try await read()
+        XCTAssertEqual(v.lookup([.key("running")]).displayString, "false")
+
+        _ = try await pomodoro("pomodoro-control", arguments: ["skip"], state: state)
+        v = try await read()
+        XCTAssertEqual(v.lookup([.key("phase")]).displayString, "break")
+        XCTAssertEqual(v.lookup([.key("time")]).displayString, "05:00")
+
+        _ = try await pomodoro("pomodoro-control", arguments: ["reset"], state: state)
+        v = try await read()
+        XCTAssertEqual(v.lookup([.key("phase")]).displayString, "focus")
+        XCTAssertEqual(v.lookup([.key("time")]).displayString, "25:00")
+    }
+
+    func testPomodoroMovesToTheBreakWhenTimeIsUp() async throws {
+        let state = try tempState()
+        let past = Int(Date().timeIntervalSince1970) - 5
+        try "focus 1 \(past) 3 2\n".write(to: state.appendingPathComponent("deskwidgets-pomodoro"), atomically: true, encoding: .utf8)
+        let output = try await pomodoro("pomodoro", state: state)
+        let v = try XCTUnwrap(output)
+        XCTAssertEqual(v.lookup([.key("phase")]).displayString, "break")
+        XCTAssertEqual(v.lookup([.key("running")]).displayString, "false", "it waits for you to press play")
+        XCTAssertEqual(v.lookup([.key("sessions")]).asNumber, 3, "the finished round is counted")
+        XCTAssertEqual(v.lookup([.key("time")]).displayString, "05:00")
+    }
+
+    func testPomodoroRunningShowsRemainingTimeAndProgress() async throws {
+        let state = try tempState()
+        let end = Int(Date().timeIntervalSince1970) + 750   // half of a 25 minute round left
+        try "focus 1 \(end) 750 0\n".write(to: state.appendingPathComponent("deskwidgets-pomodoro"), atomically: true, encoding: .utf8)
+        let output = try await pomodoro("pomodoro", state: state)
+        let v = try XCTUnwrap(output)
+        XCTAssertEqual(v.lookup([.key("percent")]).asNumber, 50)
+        XCTAssertTrue(["12:30", "12:29"].contains(v.lookup([.key("time")]).displayString), v.lookup([.key("time")]).displayString)
+    }
+
+    func testPomodoroControlRejectsUnknownCommands() async throws {
+        do {
+            _ = try await pomodoro("pomodoro-control", arguments: ["sideways"], state: try tempState())
+            XCTFail("must fail")
+        } catch ScriptError.failed(let code, _) {
+            XCTAssertEqual(code, 2)
+        }
+    }
+
     // MARK: Weather (parsing only: no network in tests)
 
     private func weather(stdin: String) throws -> TemplateValue {

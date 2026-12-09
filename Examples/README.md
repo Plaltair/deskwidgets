@@ -1,6 +1,6 @@
 # Examples
 
-Nine widgets, each driven by a small script you can read in `widgets/scripts/`.
+Ten widgets, each driven by a small script you can read in `widgets/scripts/`.
 
 | Widget | Shows | Needs |
 | --- | --- | --- |
@@ -9,6 +9,7 @@ Nine widgets, each driven by a small script you can read in `widgets/scripts/`.
 | `system-gauges` | CPU and memory as circular gauges | nothing |
 | `calendar` | The current month as a grid, today highlighted | nothing |
 | `slideshow` | A square photo frame: six landscapes that change by themselves, with caption, dots and < > buttons | nothing (photos included, CC0) |
+| `pomodoro` | A 25/5 minute timer with a progress ring, play/pause, skip and reset buttons, and a notification when a phase ends | nothing (macOS asks to allow notifications) |
 | `battery` | Level, charging state, time left | nothing |
 | `now-playing` | Track in Music or Spotify | macOS asks to allow automation |
 | `weather` | Temperature and conditions | **network**: edit `LOCATION` in `weather.sh`; contacts wttr.in |
@@ -26,6 +27,8 @@ This copies files into `~/.config/deskwidgets/widgets/` and never overwrites. Th
 ## Screenshots
 
 ![The slideshow widget](../docs/images/slideshow.png)
+
+![The pomodoro widget](../docs/images/pomodoro.png)
 
 <!-- TODO: screenshot / GIF of all the examples together: docs/images/examples.png -->
 

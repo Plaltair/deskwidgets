@@ -282,7 +282,7 @@ layout:
   background: { material: hudWindow, radius: 14 }
 ```
 
-Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `slideshow`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`). `slideshow` shows a square photo frame: a script chooses the file, `image` shows `"{{ image }}"` with `fit: fill`, and `button`s step through. `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
+Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `slideshow`, `pomodoro`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`). `slideshow` shows a square photo frame: a script chooses the file, `image` shows `"{{ image }}"` with `fit: fill`, and `button`s step through. `pomodoro` shows state kept between runs: a small file in `$TMPDIR` that the button script writes and the data script reads, with an optimistic play/pause icon. `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
 
 ## 7. Validator messages and what they mean
 
