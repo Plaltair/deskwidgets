@@ -43,4 +43,4 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 ## Status
 
-Milestones 1–6 are done, plus the agent guide. Next is 7 (distribution): GitHub Actions build/test, signed and notarized release workflow, Homebrew cask draft. Buttons exist, and `image` supports templated paths with a configurable transition (`fade`, `slide`, `scale`, `none`) shown by the `slideshow` example (closed set of actions, see `ActionPolicy`; never add a free command-line action). Still missing: `sparkline` and `list` components, screenshots/GIF for the README.
+Milestones 1–6 are done, plus the agent guide. Next is 7 (distribution): GitHub Actions build/test, signed and notarized release workflow, Homebrew cask draft. Buttons exist, and `image` supports templated paths with a configurable transition (`fade`, `slide`, `scale`, `none`) shown by the `slideshow` example (closed set of actions, see `ActionPolicy`; never add a free command-line action). Still missing: screenshots/GIF of all examples together for the README. `sparkline` (engine-side history via `value`, or `values` from the data) and `list` (`item` scoped with `item`, `index`, `number`) exist.

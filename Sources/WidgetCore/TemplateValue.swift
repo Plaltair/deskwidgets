@@ -71,6 +71,27 @@ public enum TemplateValue: Equatable, Sendable {
         return s
     }
 
+    /// This object with extra names added (an entry of a `list` sees `item`, `index` and `number`).
+    /// Anything that is not an object has no names to keep.
+    public func adding(_ extra: [String: TemplateValue]) -> TemplateValue {
+        var merged: [String: TemplateValue] = [:]
+        if case .object(let o) = self { merged = o }
+        for (key, value) in extra { merged[key] = value }
+        return .object(merged)
+    }
+
+    /// What a `list` shows: the first `limit` entries when this is a list, nothing otherwise.
+    public func listEntries(limit: Int) -> [TemplateValue] {
+        guard case .array(let all) = self else { return [] }
+        return Array(all.prefix(limit))
+    }
+
+    /// The numbers in a list, skipping anything that is not a number (what a `sparkline` draws).
+    public var numbers: [Double] {
+        guard case .array(let all) = self else { return [] }
+        return all.compactMap(\.asNumber)
+    }
+
     enum PathComponent: Equatable, Sendable {
         case key(String)
         case index(Int)

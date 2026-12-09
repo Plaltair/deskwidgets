@@ -1,0 +1,41 @@
+# The processes using the most CPU right now, one row each. This is a `list`: it repeats the `item`
+# layout for every entry of `processes` in the data. Inside `item`, `{{ item.name }}` is the entry
+# and `{{ number }}` counts 1, 2, 3...
+name: top-processes
+position: top-right
+offset: { x: -24, y: 130 }
+click_through: true
+
+source:
+  script: ./scripts/top-processes.sh
+  interval: 4s
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 8
+  padding: 14
+  width: 240
+  background: { material: hudWindow, radius: 16 }
+  children:
+    - type: hstack
+      spacing: 6
+      children:
+        - { type: icon, name: flame.fill, size: 14, color: "#FBBF24" }
+        - { type: text, value: Busiest apps, font: { size: 14, weight: semibold } }
+    - type: list
+      items: "{{ processes }}"
+      limit: 5
+      spacing: 5
+      item:
+        type: hstack
+        spacing: 8
+        children:
+          - { type: text, value: "{{ number }}", font: { size: 11, design: rounded }, color: secondary, width: 12 }
+          - { type: text, value: "{{ item.name }}", font: { size: 12 }, line_limit: 1 }
+          - { type: spacer }
+          - type: text
+            value: "{{ item.cpu | round(1) }}%"
+            font: { size: 12, weight: semibold, design: rounded }
+            color: "{{ item.cpu > 50 ? '#F87171' : item.cpu > 20 ? '#FBBF24' : 'secondary' }}"

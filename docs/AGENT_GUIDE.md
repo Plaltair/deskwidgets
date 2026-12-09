@@ -81,6 +81,8 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 | `bar` | `value`, `max` (default 100), `color`, `bar_height` (default 6) |
 | `gauge` | `value`, `max` (default 100), `size` (default 56), `line_width` (default 6), `color`, `label` |
 | `image` | `path` (file inside the widget's folder), `fit` (`fit` `fill`), `radius`, `transition` (`fade` default, `none`, `slide`, `scale`: how a new picture replaces the old one when `path` changes), `duration` (seconds, default 0.6) |
+| `sparkline` | `values` (list of numbers from the data) **or** `value` (one number the engine remembers at each refresh, with `points`, default 30), `min`, `max`, `color`, `line_width`, `fill`. Default size 120×28: set `width`/`height` |
+| `list` | `items` (template giving a list), `item` (layout of one entry), `limit` (default 10), `spacing` |
 | `button` | `label`, `icon`, `help`, `size`, `color`, `look` (`filled` `plain`), `action` (see below) |
 | `spacer` | `min_length` |
 
@@ -91,7 +93,8 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 - `max` on `bar`/`gauge` is a plain number, never a template.
 - `bar.value` and `gauge.value` are templates; `bar` and `gauge` animate unless the user turned on Reduce Motion.
 - Font `weight` and `design`, like every number, are literals: a template cannot choose them. Vary the **color** instead.
-- Not available yet: `sparkline`, `list`. Do not use them. Say so to the user and suggest a `text` or `bar` instead.
+- `sparkline` has two ways to get numbers: `value: "{{ cpu.percent }}"` (the engine remembers one reading per refresh, `points` of them: no script history needed) or `values: "{{ history }}"` (the script prints a list). Use `min`/`max` for a steady scale (`0`–`100` for percentages).
+- `list` repeats `item` for each entry of a list in the data: `items: "{{ processes }}"`, with `{{ item.name }}`, `{{ index }}` (from 0) and `{{ number }}` (from 1) inside `item`. A text-lines source (`format: lines`) gives `{{ lines }}`. Use a `list` instead of writing the same row six times by hand; use `limit` to cap the rows.
 - A widget with a `button` must have `click_through: false` (or leave the key out). With `true`, the validator reports an error.
 - Put a `spacer` between items in an `hstack` to push them apart. Text next to a spacer keeps the room it needs.
 
@@ -111,7 +114,7 @@ Optional `optimistic: { name: value }` on a `run_script` button changes data val
 
 A button needs a `label` or an `icon`; an icon-only button also needs `help` (tooltip and VoiceOver text). There is **no** action that runs a command line or `shell:`: if the user wants something done, put it in a script in the widget's folder and call it with `run_script`. A button script is a script like any other (section 5), and the same safety rules apply (section 9). Only one runs at a time.
 
-**Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `image.path`, `button.label`, `button.icon`, `open_url`, and any color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
+**Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `sparkline.value`, `sparkline.values`, `list.items`, `image.path`, `button.label`, `button.icon`, `open_url`, and any color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
 
 ## 4. Templates
 
@@ -282,7 +285,7 @@ layout:
   background: { material: hudWindow, radius: 14 }
 ```
 
-Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `slideshow`, `pomodoro`, `notes`, `network`, `photo-of-the-day`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`). `slideshow` shows a square photo frame: a script chooses the file, `image` shows `"{{ image }}"` with `fit: fill`, and `button`s step through. `pomodoro` shows state kept between runs: a small file in `$TMPDIR` that the button script writes and the data script reads, with an optimistic play/pause icon. `notes` shows a widget over the user's own text file: the data script reads it, a button script edits it (`open_path` opens it in an editor), and the list is one multi-line string so the widget shrinks when it is short. `network` computes a rate from the change of counters between two runs (previous values kept in `$TMPDIR`). `photo-of-the-day` downloads a photo next to the widget (a script may write inside the widget's folder) and shows it with `image`; it keeps a cache, works offline with the last photo, and prints the photo credit. `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
+Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `slideshow`, `pomodoro`, `notes`, `system-history`, `top-processes`, `network`, `photo-of-the-day`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`). `slideshow` shows a square photo frame: a script chooses the file, `image` shows `"{{ image }}"` with `fit: fill`, and `button`s step through. `pomodoro` shows state kept between runs: a small file in `$TMPDIR` that the button script writes and the data script reads, with an optimistic play/pause icon. `notes` shows a widget over the user's own text file: the data script reads it, a button script edits it (`open_path` opens it in an editor), and the list is one multi-line string so the widget shrinks when it is short. `network` computes a rate from the change of counters between two runs (previous values kept in `$TMPDIR`). `photo-of-the-day` downloads a photo next to the widget (a script may write inside the widget's folder) and shows it with `image`; it keeps a cache, works offline with the last photo, and prints the photo credit. `system-history` draws sparklines from numbers the engine remembers; `top-processes` is a `list` over an array the script prints. `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
 
 ## 7. Validator messages and what they mean
 
@@ -322,7 +325,7 @@ Working, tested widgets with their scripts are in `Examples/widgets/`: copy thei
 
 ## 10. Do not
 
-- Invent keys, components (`list`, `sparkline`, `html`), actions (`shell`, `command`), filters or template syntax.
+- Invent keys, components (`html`, `chart`, `table`), actions (`shell`, `command`), filters or template syntax.
 - Use arithmetic, string `+`, or functions in `{{ }}`.
 - Put a `{{ }}` in `max`, `width`, `font.size`, `spacing` or `position`.
 - Use CSS color names or `rgb()`.

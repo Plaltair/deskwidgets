@@ -28,6 +28,7 @@ public struct WidgetView: View {
         self.store = store
         self.theme = theme
         self.widgetFile = widgetFile
+        store.trackSeries(definition.layout.sparklineSeries)
     }
 
     /// Renders without live data: templates see an empty object.
@@ -40,7 +41,8 @@ public struct WidgetView: View {
         let context = RenderContext(theme: theme, increasedContrast: contrast == .increased,
                                     reduceMotion: reduceMotion, widgetFile: widgetFile,
                                     resolve: { store.resolve($0) }, perform: performAction,
-                                    evaluate: { store.evaluate($0) })
+                                    evaluate: { store.evaluate($0) },
+                                    data: store.data, series: store.series)
         LayoutView(node: definition.layout, context: context)
             .fixedSize()
     }
@@ -112,6 +114,10 @@ struct LayoutView: View {
             GaugeView(spec: spec, context: context)
         case .button(let spec):
             ButtonNodeView(spec: spec, context: context)
+        case .sparkline(let spec):
+            SparklineView(spec: spec, style: node.style, context: context)
+        case .list(let spec):
+            ListView(spec: spec, context: context)
         case .spacer(let minLength):
             Spacer(minLength: minLength.map { CGFloat($0) })
         }
@@ -317,4 +323,89 @@ struct VisualEffectView: NSViewRepresentable {
     }
 
     func updateNSView(_ view: NSVisualEffectView, context: Context) { view.material = material }
+}
+
+
+/// One copy of the `item` layout per entry of the list in the data.
+struct ListView: View {
+    let spec: ListSpec
+    let context: RenderContext
+
+    private var entries: [TemplateValue] {
+        context.evaluate(spec.items).listEntries(limit: spec.limit)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: spec.spacing.map { CGFloat($0) }) {
+            ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+                LayoutView(node: spec.item,
+                           context: context.scoped(["item": entry, "index": .number(Double(index)),
+                                                    "number": .number(Double(index + 1))]))
+            }
+        }
+    }
+}
+
+/// A line through the numbers, scaled to the box (or to `min`/`max` when given).
+struct SparklineView: View {
+    let spec: SparklineSpec
+    let style: Style
+    let context: RenderContext
+
+    private var numbers: [Double] {
+        if let values = spec.values {
+            return context.evaluate(values).numbers
+        }
+        return spec.value.flatMap { context.series[$0] } ?? []
+    }
+
+    var body: some View {
+        let numbers = numbers
+        let tint = context.color(spec.color, fallback: context.accent)
+        let width = style.width ?? SparklineSpec.defaultSize.width
+        let height = style.height ?? SparklineSpec.defaultSize.height
+        ZStack {
+            if spec.fill {
+                SparklinePath(numbers: numbers, min: spec.min, max: spec.max, closed: true)
+                    .fill(LinearGradient(colors: [tint.opacity(0.35), tint.opacity(0)], startPoint: .top, endPoint: .bottom))
+            }
+            SparklinePath(numbers: numbers, min: spec.min, max: spec.max, closed: false)
+                .stroke(tint, style: StrokeStyle(lineWidth: spec.lineWidth, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: width, height: height)
+        .accessibilityElement()
+        .accessibilityLabel("Trend")
+        .accessibilityValue(numbers.last.map { TemplateValue.number($0).displayString } ?? "no data")
+    }
+}
+
+struct SparklinePath: Shape {
+    let numbers: [Double]
+    let min: Double?
+    let max: Double?
+    let closed: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        guard numbers.count >= 2 else { return path }
+        let low = min ?? numbers.min() ?? 0
+        var high = max ?? numbers.max() ?? 1
+        if high <= low { high = low + 1 }
+        // Keep the line's thickness inside the box.
+        let inset: CGFloat = 1.5
+        let h = rect.height - inset * 2
+        func point(_ i: Int) -> CGPoint {
+            let x = rect.minX + rect.width * CGFloat(i) / CGFloat(numbers.count - 1)
+            let fraction = Swift.min(Swift.max((numbers[i] - low) / (high - low), 0), 1)
+            return CGPoint(x: x, y: rect.maxY - inset - h * CGFloat(fraction))
+        }
+        path.move(to: point(0))
+        for i in 1..<numbers.count { path.addLine(to: point(i)) }
+        if closed {
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
+        }
+        return path
+    }
 }

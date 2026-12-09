@@ -61,6 +61,7 @@ public final class WidgetController {
         self.configDirectory = configDirectory
         self.settings = settings
         self.store = store ?? WidgetStateStore()
+        self.store.trackSeries(definition.layout.sparklineSeries)
     }
 
     public var isStarted: Bool { timer != nil }

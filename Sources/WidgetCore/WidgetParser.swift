@@ -329,6 +329,48 @@ struct Reader {
                 color: try m["color"].map { try color($0, "color") }
             )), style: try styleSpec(m))
 
+        case "sparkline":
+            let m = try mapping(node, type, allowed: ["type", "values", "value", "points", "min", "max", "color",
+                                                      "line_width", "fill"] + style)
+            if m["values"] != nil && m["value"] != nil {
+                throw error("sparkline takes either 'values' (a list from the data) or 'value' (one number to remember), not both", at: node)
+            }
+            if m["values"] == nil && m["value"] == nil {
+                throw error("sparkline needs 'values' (a list from the data) or 'value' (one number to remember)", at: node)
+            }
+            let lowest = try m["min"].map { try double($0, "min") }
+            let highest = try m["max"].map { try double($0, "max") }
+            if let lowest, let highest, let n = m["max"], highest <= lowest {
+                throw error("max must be greater than min", at: n)
+            }
+            if m["points"] != nil && m["value"] == nil, let n = m["points"] {
+                throw error("points only applies with 'value' (with 'values' the list decides how many points there are)", at: n)
+            }
+            var points = 30
+            if let n = m["points"] {
+                points = try int(n, "points", min: 2)
+                if points > 500 { throw error("points must be at most 500", at: n) }
+            }
+            return LayoutNode(.sparkline(SparklineSpec(
+                values: try m["values"].map { try templated($0, "values") },
+                value: try m["value"].map { try templated($0, "value") },
+                points: points, min: lowest, max: highest,
+                color: try m["color"].map { try color($0, "color") },
+                lineWidth: try m["line_width"].map { try double($0, "line_width", min: 0.5) } ?? 1.5,
+                fill: try m["fill"].map { try bool($0, "fill") } ?? false
+            )), style: try styleSpec(m))
+
+        case "list":
+            let m = try mapping(node, type, allowed: ["type", "items", "limit", "spacing", "item"] + style)
+            guard let itemsNode = m["items"] else { throw error("list is missing required key 'items'", at: node) }
+            guard let itemNode = m["item"] else { throw error("list is missing required key 'item' (the layout of one entry)", at: node) }
+            return LayoutNode(.list(ListSpec(
+                items: try templated(itemsNode, "items"),
+                limit: try m["limit"].map { try int($0, "limit", min: 1) } ?? 10,
+                spacing: try m["spacing"].map { try double($0, "spacing", min: 0) },
+                item: try layout(itemNode)
+            )), style: try styleSpec(m))
+
         case "button":
             let m = try mapping(node, type, allowed: ["type", "label", "icon", "help", "size", "color", "look", "action", "optimistic"] + style)
             guard let actionNode = m["action"] else { throw error("button is missing required key 'action'", at: node) }
@@ -368,7 +410,7 @@ struct Reader {
                               style: try styleSpec(m))
 
         default:
-            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, button, spacer"
+            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, sparkline, list, button, spacer"
             throw error("unknown component type '\(type)' (available: \(known))", at: typeNode)
         }
     }

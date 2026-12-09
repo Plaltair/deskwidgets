@@ -45,7 +45,7 @@ final class AgentGuideTests: XCTestCase {
 
     func testGuideCoversEveryAnchorComponentAndFilter() {
         for anchor in WidgetAnchor.allCases { XCTAssertTrue(guide.contains("`\(anchor.rawValue)`"), anchor.rawValue) }
-        for type in ["vstack", "hstack", "zstack", "text", "icon", "bar", "gauge", "image", "button", "spacer"] {
+        for type in ["vstack", "hstack", "zstack", "text", "icon", "bar", "gauge", "image", "sparkline", "list", "button", "spacer"] {
             XCTAssertTrue(guide.contains("| `\(type)` |"), "component \(type) missing")
         }
         for filter in ["round", "int", "default", "date", "upper", "lower", "trim", "truncate"] {
@@ -57,7 +57,7 @@ final class AgentGuideTests: XCTestCase {
         let layouts = [
             "{ type: vstack, children: [] }", "{ type: hstack, children: [] }", "{ type: zstack, children: [] }",
             "{ type: text, value: x }", "{ type: icon, name: sun.max }", "{ type: bar, value: 5 }",
-            "{ type: gauge, value: 5 }", "{ type: image, path: a.png }", "{ type: button, label: Go, action: { refresh: true } }", "{ type: spacer }",
+            "{ type: gauge, value: 5 }", "{ type: image, path: a.png }", "{ type: sparkline, value: \"{{ a }}\" }", "{ type: list, items: \"{{ a }}\", item: { type: text, value: x } }", "{ type: button, label: Go, action: { refresh: true } }", "{ type: spacer }",
         ]
         for layout in layouts { XCTAssertNil(error(for: widget(layout: layout)), layout) }
     }

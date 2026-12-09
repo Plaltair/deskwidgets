@@ -13,6 +13,9 @@ public final class WidgetStateStore: ObservableObject {
     /// Message about the most recent failure, cleared by the next success. The last good `data` is kept.
     @Published public private(set) var lastError: String?
     public private(set) var lastUpdate: Date?
+    /// Numbers remembered for `sparkline`s that have a `value`, oldest first, by the expression they come from.
+    @Published public private(set) var series: [String: [Double]] = [:]
+    private var seriesCapacity: [String: Int] = [:]
 
     private let resolver = TemplateResolver()
     /// The data as it was before the first optimistic change, until real data replaces it.
@@ -24,8 +27,16 @@ public final class WidgetStateStore: ObservableObject {
         self.data = data
     }
 
+    /// Starts remembering the numbers the layout's sparklines ask for (see ``LayoutNode/sparklineSeries``).
+    public func trackSeries(_ wanted: [String: Int]) {
+        guard wanted != seriesCapacity else { return }
+        seriesCapacity = wanted
+        series = series.filter { wanted[$0.key] != nil }
+    }
+
     /// Stores new data. Does nothing visible when it equals the current data.
     public func update(_ value: TemplateValue) {
+        remember(value)
         dataBeforeOptimistic = nil
         if value != data { data = value }
         if lastError != nil { lastError = nil }
@@ -39,6 +50,19 @@ public final class WidgetStateStore: ObservableObject {
         for (key, value) in patch { object[key] = value }
         optimisticEpoch += 1
         data = .object(object)
+    }
+
+    private func remember(_ value: TemplateValue) {
+        guard !seriesCapacity.isEmpty else { return }
+        var next = series
+        for (expression, capacity) in seriesCapacity {
+            guard let number = OptimisticValue.evaluate(expression, in: value).asNumber else { continue }
+            var values = next[expression] ?? []
+            values.append(number)
+            if values.count > capacity { values.removeFirst(values.count - capacity) }
+            next[expression] = values
+        }
+        series = next
     }
 
     /// Takes the optimistic changes back, when the action they anticipated failed.

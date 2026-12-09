@@ -374,3 +374,42 @@ final class ButtonActionTests: XCTestCase {
         XCTAssertEqual(store.data, .object(["a": .number(9)]), "real data replaced the guess: nothing to revert")
     }
 }
+
+
+@MainActor
+final class SeriesTests: XCTestCase {
+    func testStoreRemembersTheLastPointsOfATrackedValue() {
+        let store = WidgetStateStore()
+        store.trackSeries(["{{ cpu }}": 3])
+        for n in 1...5 { store.update(.object(["cpu": .number(Double(n))])) }
+        XCTAssertEqual(store.series["{{ cpu }}"], [3, 4, 5], "only the last 3 points are kept")
+    }
+
+    func testStoreSkipsValuesThatAreNotNumbersAndAcceptsNumbersAsText() {
+        let store = WidgetStateStore()
+        store.trackSeries(["{{ cpu.percent }}": 10])
+        store.update(.object(["cpu": .object(["percent": .string("12.5")])]))
+        store.update(.object(["cpu": .object([:])]))
+        store.update(.object(["other": .number(1)]))
+        XCTAssertEqual(store.series["{{ cpu.percent }}"], [12.5])
+    }
+
+    func testStoreRemembersNothingUntilAskedAndForgetsWhatIsNoLongerWanted() {
+        let store = WidgetStateStore()
+        store.update(.object(["cpu": .number(1)]))
+        XCTAssertTrue(store.series.isEmpty)
+        store.trackSeries(["{{ cpu }}": 5, "{{ mem }}": 5])
+        store.update(.object(["cpu": .number(2), "mem": .number(3)]))
+        store.trackSeries(["{{ cpu }}": 5])
+        XCTAssertEqual(store.series["{{ cpu }}"], [2])
+        XCTAssertNil(store.series["{{ mem }}"])
+    }
+
+    func testControllerTracksTheSparklinesOfItsWidget() throws {
+        let definition = try WidgetParser.parse(yaml: "name: t\nlayout: { type: sparkline, value: \"{{ n }}\", points: 4 }")
+        let controller = WidgetController(definition: definition, widgetFile: URL(fileURLWithPath: "/tmp/t.yaml"),
+                                          configDirectory: URL(fileURLWithPath: "/tmp"))
+        controller.store.update(.object(["n": .number(7)]))
+        XCTAssertEqual(controller.store.series["{{ n }}"], [7])
+    }
+}

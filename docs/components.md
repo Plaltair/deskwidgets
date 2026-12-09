@@ -13,6 +13,8 @@ Every component accepts these style keys: `padding` (number, or `{ top, bottom, 
 | `zstack` | `alignment` (`center` `top` `bottom` `leading` `trailing` `top-leading` `top-trailing` `bottom-leading` `bottom-trailing`), `children` (first child is at the back) |
 | `gauge` | `value`, `max` (default 100), `size` (diameter, default 56), `line_width` (default 6), `color`, `label` (text in the middle) |
 | `image` | `path` (a file in the widget's folder, relative to the widget file; may be a `{{ template }}`), `fit` (`fit` or `fill`), `radius`. Give it `width`/`height`, or it uses the picture's own size. With `fill` the picture covers the box and the excess is cropped. When the path changes the new picture replaces the old one with `transition`: `fade` (default), `slide`, `scale` or `none`, lasting `duration` seconds (default 0.6, at least 0.05). No animation with Reduce Motion. A missing file, or a path outside the widget's folder, shows a placeholder |
+| `sparkline` | `values` (a list of numbers from the data) **or** `value` (one number that is remembered at every refresh) with `points` (how many, default 30, 2–500), `min`, `max` (fixed ends of the scale; default: follow the data), `color`, `line_width` (default 1.5), `fill` (shade under the line). Default size 120×28; set `width`/`height` |
+| `list` | `items` (a template that gives a list), `item` (the layout of one entry), `limit` (default 10), `spacing` |
 | `button` | `label`, `icon` (SF Symbol), `help`, `size` (default 13), `color`, `look` (`filled` or `plain`), `action` |
 | `spacer` | `min_length` |
 
@@ -60,4 +62,40 @@ At the click, `playing` is set to the opposite of its current value, the icon fl
 - Button scripts follow the same rules as data scripts: they must live in the widget's folder, run with a clean environment and are stopped at the timeout. `validate` checks them too.
 - There is no way to run a command line: only these actions.
 
-Coming later: `sparkline`, `list`.
+## Sparkline
+
+A small line chart. Two ways to feed it:
+
+```yaml
+# 1. DeskWidgets remembers the number: the last 40 readings, one per refresh
+- { type: sparkline, value: "{{ cpu.percent }}", points: 40, min: 0, max: 100, fill: true, width: 200, height: 36 }
+
+# 2. The script prints the history itself, as a list: {"history": [3, 5, 4, 9]}
+- { type: sparkline, values: "{{ history }}", width: 200, height: 36 }
+```
+
+With `value`, the history starts empty when the widget (re)loads and fills up as the data refreshes, so a 3 s interval with
+40 points shows the last 2 minutes. Entries that are not numbers are skipped. Without `min` and `max` the line is scaled to its own
+lowest and highest value, so a flat line sits in the middle; fix both to keep the scale steady. `color` may be a template.
+
+## Lists
+
+A `list` repeats its `item` layout for each entry of a list in the data:
+
+```yaml
+# data: {"events": [{"title": "Standup", "time": "10:00"}, {"title": "Lunch", "time": "13:00"}]}
+- type: list
+  items: "{{ events }}"
+  limit: 5
+  spacing: 4
+  item:
+    type: hstack
+    children:
+      - { type: text, value: "{{ item.time }}" }
+      - { type: text, value: "{{ item.title }}" }
+```
+
+Inside `item`, templates see the widget's data plus three names: `item` (the entry: an object, or a plain text or number),
+`index` (0, 1, 2…) and `number` (1, 2, 3…). A `source` with `format: lines` gives `{{ lines }}`, a list of text lines, ready for `items`.
+If `items` is not a list, nothing is shown. `item` can hold any component, buttons included; a button in a list that uses `item`
+in its `open_url` opens a different address for each row. The list takes only as many rows as there are entries, up to `limit`.

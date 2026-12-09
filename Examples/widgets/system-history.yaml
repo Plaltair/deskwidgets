@@ -1,0 +1,57 @@
+# CPU and memory as small line charts of the last 2 minutes. Each `sparkline` has a `value`: DeskWidgets
+# remembers that number every time the data refreshes (here every 3 seconds, 40 points) and draws the line.
+# Fixed `min` and `max` keep the scale steady; leave them out to follow the data.
+name: system-history
+position: top-right
+offset: { x: -24, y: 130 }
+click_through: true
+
+source:
+  script: ./scripts/system.sh
+  interval: 3s
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 12
+  padding: 14
+  width: 236
+  background: { material: hudWindow, radius: 16 }
+  children:
+    - type: vstack
+      alignment: leading
+      spacing: 4
+      children:
+        - type: hstack
+          children:
+            - { type: text, value: CPU, font: { size: 12, weight: medium }, color: secondary }
+            - { type: spacer }
+            - { type: text, value: "{{ cpu.percent | round(0) }}%", font: { size: 13, weight: semibold, design: rounded } }
+        - type: sparkline
+          value: "{{ cpu.percent }}"
+          points: 40
+          min: 0
+          max: 100
+          color: "{{ cpu.percent > 85 ? '#F87171' : cpu.percent > 60 ? '#FBBF24' : '#4ADE80' }}"
+          fill: true
+          width: 208
+          height: 36
+    - type: vstack
+      alignment: leading
+      spacing: 4
+      children:
+        - type: hstack
+          children:
+            - { type: text, value: Memory, font: { size: 12, weight: medium }, color: secondary }
+            - { type: spacer }
+            - { type: text, value: "{{ mem.used_gb | round(1) }} GB", font: { size: 13, weight: semibold, design: rounded } }
+        - type: sparkline
+          value: "{{ mem.percent }}"
+          points: 40
+          min: 0
+          max: 100
+          color: "#60A5FA"
+          fill: true
+          width: 208
+          height: 36

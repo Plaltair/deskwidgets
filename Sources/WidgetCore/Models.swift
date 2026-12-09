@@ -82,6 +82,8 @@ public struct LayoutNode: Equatable, Sendable {
         case icon(IconSpec)
         case bar(BarSpec)
         case button(ButtonSpec)
+        case sparkline(SparklineSpec)
+        case list(ListSpec)
         case spacer(minLength: Double?)
     }
 
@@ -138,6 +140,44 @@ public struct GaugeSpec: Equatable, Sendable {
                 color: ColorValue? = nil, label: String? = nil) {
         self.value = value; self.max = max; self.size = size
         self.lineWidth = lineWidth; self.color = color; self.label = label
+    }
+}
+
+/// A small line chart.
+///
+/// The numbers come from one of two places: `values` is a template that gives a list of numbers
+/// (the script keeps the history), or `value` is a single number that DeskWidgets remembers each time
+/// the data refreshes, keeping the last `points`.
+public struct SparklineSpec: Equatable, Sendable {
+    public var values: String?
+    public var value: String?
+    public var points: Int
+    /// Fixed ends of the vertical range; `nil` follows the data.
+    public var min: Double?
+    public var max: Double?
+    public var color: ColorValue?
+    public var lineWidth: Double
+    /// Shades the area under the line.
+    public var fill: Bool
+    public static let defaultSize = (width: 120.0, height: 28.0)
+    public init(values: String? = nil, value: String? = nil, points: Int = 30, min: Double? = nil, max: Double? = nil,
+                color: ColorValue? = nil, lineWidth: Double = 1.5, fill: Bool = false) {
+        self.values = values; self.value = value; self.points = points; self.min = min; self.max = max
+        self.color = color; self.lineWidth = lineWidth; self.fill = fill
+    }
+}
+
+/// One copy of `item` for each entry of a list in the data. Inside `item`, templates can use
+/// `item` (the entry), `index` (0, 1, 2…) and `number` (1, 2, 3…).
+public struct ListSpec: Equatable, Sendable {
+    /// Template that gives a list (`"{{ events }}"`).
+    public var items: String
+    /// How many entries at most are shown.
+    public var limit: Int
+    public var spacing: Double?
+    public var item: LayoutNode
+    public init(items: String, limit: Int = 10, spacing: Double? = nil, item: LayoutNode) {
+        self.items = items; self.limit = limit; self.spacing = spacing; self.item = item
     }
 }
 
@@ -395,7 +435,25 @@ extension LayoutNode {
         case .button(let spec): return [spec]
         case .vstack(let s), .hstack(let s): return s.children.flatMap(\.buttons)
         case .zstack(let s): return s.children.flatMap(\.buttons)
+        case .list(let s): return s.item.buttons
         default: return []
         }
+    }
+
+    /// The numbers the engine must remember between refreshes: every `sparkline` that has a `value`.
+    public var sparklineSeries: [String: Int] {
+        var series: [String: Int] = [:]
+        func visit(_ node: LayoutNode) {
+            switch node.kind {
+            case .sparkline(let s):
+                if let value = s.value { series[value] = Swift.max(series[value] ?? 0, s.points) }
+            case .vstack(let s), .hstack(let s): s.children.forEach(visit)
+            case .zstack(let s): s.children.forEach(visit)
+            case .list(let s): visit(s.item)
+            default: break
+            }
+        }
+        visit(self)
+        return series
     }
 }

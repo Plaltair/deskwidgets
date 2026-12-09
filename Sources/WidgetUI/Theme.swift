@@ -40,11 +40,25 @@ struct RenderContext {
     let increasedContrast: Bool
     let reduceMotion: Bool
     let widgetFile: URL?
-    let resolve: (String) -> String
+    var resolve: (String) -> String
     /// Carries out a button's action (templates already filled in). `nil` when nothing handles clicks, e.g. previews.
     var perform: ((ButtonInvocation) -> Void)? = nil
     /// Evaluates a template against the current data, keeping its type (for optimistic values).
     var evaluate: (String) -> TemplateValue = { .string($0) }
+    /// The widget's current data, and the numbers remembered for sparklines (see ``WidgetStateStore/series``).
+    var data: TemplateValue = .object([:])
+    var series: [String: [Double]] = [:]
+
+    /// The same context with extra names in the data (`item`, `index`), for one entry of a `list`.
+    func scoped(_ extra: [String: TemplateValue]) -> RenderContext {
+        let scopedData = data.adding(extra)
+        let resolver = TemplateResolver()
+        var copy = self
+        copy.data = scopedData
+        copy.resolve = { resolver.resolve($0, context: scopedData) }
+        copy.evaluate = { OptimisticValue.evaluate($0, in: scopedData) }
+        return copy
+    }
 
     /// The accent color: the theme's, or the system's.
     var accent: Color {
