@@ -69,7 +69,7 @@ What templates see:
 
 ## 3. Components
 
-Every component accepts: `padding` (number or `{ top, bottom, leading, trailing, horizontal, vertical }`), `background` (`{ material, color, radius }`), `width`, `height`, `opacity` (0–1).
+Every component accepts: `padding` (number or `{ top, bottom, leading, trailing, horizontal, vertical }`), `background` (`{ material, color, gradient, radius }`), `width`, `height`, `opacity` (0–1), `shadow` (`{ color, radius, x, y }`).
 
 | `type` | Keys |
 |---|---|
@@ -89,6 +89,7 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 - Weights: `ultraLight thin light regular medium semibold bold heavy black`. Designs: `default rounded monospaced serif`.
 - Colors: `#RRGGBB`, `#RRGGBBAA`, `primary`, `secondary`, `accent`, `white`, `black`, `clear`. Not CSS names: `red` is an error.
 - `background.material`: `hudWindow popover menu sidebar headerView sheet windowBackground titlebar selection contentBackground underWindowBackground underPageBackground toolTip fullScreenUI`. **`hudWindow` is always dark.** For a light widget use `popover`, `sidebar` or `windowBackground`.
+- `shadow` (all four keys optional; `shadow: {}` is a soft dark shadow one point down) works on any component: use it on `text` placed straight on the wallpaper so it stays readable. `background.gradient` is `{ colors: [2 to 6 colors], angle }` (CSS-like degrees: `180` top to bottom, the default; `90` left to right) and is drawn over `material`/`color`, so use translucent colors (`#RRGGBBAA`) to blend with them. A shadow is cut at the widget's edge: give the outermost component `padding` of at least the shadow's `radius`.
 - `children` is a list of components. `layout` itself is one component, so wrap several in a `vstack`.
 - `max` on `bar`/`gauge` is a plain number, never a template.
 - `bar.value` and `gauge.value` are templates; `bar` and `gauge` animate unless the user turned on Reduce Motion.
@@ -114,7 +115,7 @@ Optional `optimistic: { name: value }` on a `run_script` button changes data val
 
 A button needs a `label` or an `icon`; an icon-only button also needs `help` (tooltip and VoiceOver text). There is **no** action that runs a command line or `shell:`: if the user wants something done, put it in a script in the widget's folder and call it with `run_script`. A button script is a script like any other (section 5), and the same safety rules apply (section 9). Only one runs at a time.
 
-**Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `sparkline.value`, `sparkline.values`, `list.items`, `image.path`, `button.label`, `button.icon`, `open_url`, and any color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
+**Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `sparkline.value`, `sparkline.values`, `list.items`, `image.path`, `button.label`, `button.icon`, `open_url`, `shadow.color`, `gradient` colors and any other color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
 
 ## 4. Templates
 

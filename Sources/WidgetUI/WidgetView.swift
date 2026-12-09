@@ -298,6 +298,7 @@ struct StyleModifier: ViewModifier {
             .frame(width: style.width.map { CGFloat($0) }, height: style.height.map { CGFloat($0) }, alignment: alignment)
             .background { backgroundView }
             .opacity(style.opacity)
+            .modifier(ShadowModifier(shadow: style.shadow, context: context))
     }
 
     @ViewBuilder private var backgroundView: some View {
@@ -305,8 +306,36 @@ struct StyleModifier: ViewModifier {
             ZStack {
                 if let material = bg.material { VisualEffectView(material: material.appKit) }
                 if let fixed = bg.color?.resolved(using: context.resolve) { context.color(fixed) }
+                if let gradient = bg.gradient { gradientView(gradient) }
             }
             .clipShape(RoundedRectangle(cornerRadius: bg.radius, style: .continuous))
+        }
+    }
+}
+
+extension StyleModifier {
+    /// Colors that are not valid after templates are filled in are skipped, so the rest still shows.
+    @ViewBuilder func gradientView(_ spec: GradientSpec) -> some View {
+        let colors = spec.colors.compactMap { $0.resolved(using: context.resolve) }.map { context.color($0) }
+        if colors.count >= 2 {
+            let points = spec.unitPoints
+            LinearGradient(colors: colors,
+                           startPoint: UnitPoint(x: points.start.x, y: points.start.y),
+                           endPoint: UnitPoint(x: points.end.x, y: points.end.y))
+        }
+    }
+}
+
+struct ShadowModifier: ViewModifier {
+    let shadow: ShadowSpec?
+    let context: RenderContext
+
+    func body(content: Content) -> some View {
+        if let shadow {
+            content.shadow(color: context.color(shadow.color, fallback: .black.opacity(0.5)),
+                           radius: shadow.radius, x: shadow.x, y: shadow.y)
+        } else {
+            content
         }
     }
 }

@@ -234,7 +234,7 @@ struct Reader {
 
     // MARK: Layout
 
-    private static let styleKeys = ["padding", "background", "width", "height", "opacity"]
+    private static let styleKeys = ["padding", "background", "width", "height", "opacity", "shadow"]
 
     func layout(_ node: Node) throws -> LayoutNode {
         guard let map = node.mapping, let typeNode = map["type"] else {
@@ -482,7 +482,8 @@ struct Reader {
             background: try m["background"].map(background),
             width: try m["width"].map { try double($0, "width", min: 0) },
             height: try m["height"].map { try double($0, "height", min: 0) },
-            opacity: try m["opacity"].map { try double($0, "opacity", min: 0, max: 1) } ?? 1
+            opacity: try m["opacity"].map { try double($0, "opacity", min: 0, max: 1) } ?? 1,
+            shadow: try m["shadow"].map(shadow)
         )
     }
 
@@ -495,11 +496,35 @@ struct Reader {
                       bottom: try v("bottom") ?? vert ?? 0, trailing: try v("trailing") ?? h ?? 0)
     }
 
+    func shadow(_ node: Node) throws -> ShadowSpec {
+        let m = try mapping(node, "shadow", allowed: ["color", "radius", "x", "y"])
+        let standard = ShadowSpec()
+        return ShadowSpec(
+            color: try m["color"].map { try color($0, "shadow.color") } ?? standard.color,
+            radius: try m["radius"].map { try double($0, "shadow.radius", min: 0, max: 100) } ?? standard.radius,
+            x: try m["x"].map { try double($0, "shadow.x") } ?? standard.x,
+            y: try m["y"].map { try double($0, "shadow.y") } ?? standard.y
+        )
+    }
+
+    func gradient(_ node: Node) throws -> GradientSpec {
+        let m = try mapping(node, "gradient", allowed: ["colors", "angle"])
+        guard let colorsNode = m["colors"] else { throw error("gradient is missing required key 'colors'", at: node) }
+        guard let list = colorsNode.sequence else { throw error("gradient.colors must be a list of colors", at: colorsNode) }
+        guard list.count >= 2 else { throw error("gradient.colors needs at least 2 colors", at: colorsNode) }
+        guard list.count <= GradientSpec.maxColors else {
+            throw error("gradient.colors takes at most \(GradientSpec.maxColors) colors", at: colorsNode)
+        }
+        return GradientSpec(colors: try list.map { try color($0, "gradient color") },
+                            angle: try m["angle"].map { try double($0, "gradient.angle", min: 0, max: 360) } ?? 180)
+    }
+
     func background(_ node: Node) throws -> BackgroundSpec {
-        let m = try mapping(node, "background", allowed: ["material", "color", "radius"])
+        let m = try mapping(node, "background", allowed: ["material", "color", "gradient", "radius"])
         return BackgroundSpec(
             material: try m["material"].map { try enumValue($0, "background.material", as: BackgroundMaterial.self) },
             color: try m["color"].map { try color($0, "background.color") },
+            gradient: try m["gradient"].map(gradient),
             radius: try m["radius"].map { try double($0, "background.radius", min: 0) } ?? 0
         )
     }

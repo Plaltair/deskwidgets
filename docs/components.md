@@ -1,7 +1,7 @@
 # Components
 
 Every component accepts these style keys: `padding` (number, or `{ top, bottom, leading, trailing, horizontal, vertical }`),
-`background` (`{ material, color, radius }`), `width`, `height`, `opacity` (0–1).
+`background` (`{ material, color, gradient, radius }`), `width`, `height`, `opacity` (0–1), `shadow` (`{ color, radius, x, y }`).
 
 | `type` | Keys |
 |---|---|
@@ -24,6 +24,27 @@ Materials: `hudWindow popover menu sidebar headerView sheet windowBackground tit
 `bar` and `gauge` animate when the value changes, unless **Reduce Motion** is on. With **Increase Contrast** on, tracks are stronger and `secondary` text becomes full-strength.
 
 The `hudWindow` material is always dark: for a light widget use `popover`, `sidebar` or `windowBackground`.
+
+## Shadow and gradient
+
+`shadow` puts a soft shadow behind whatever the component draws: the letters of a `text`, an `icon`, a picture, or the background of a stack.
+All four keys are optional (`shadow: {}` gives a soft dark shadow one point below):
+
+```yaml
+- { type: text, value: "{{ time }}", font: { size: 64, weight: thin }, color: white, shadow: { color: "#00000099", radius: 8, y: 2 } }
+```
+
+A `background` can have a `gradient` of 2 to 6 colors (translucent colors let the `material` or `color` underneath show through):
+
+```yaml
+background:
+  material: hudWindow
+  gradient: { colors: ["#FF6B6B33", "#60A5FA33"], angle: 135 }   # CSS-like angle: 180 top to bottom (default), 90 left to right
+  radius: 20
+```
+
+`angle` is in degrees: 0 runs bottom to top, 90 left to right, 180 top to bottom, 270 right to left, 135 from the top-left corner to the bottom-right one.
+Colors can be templates. A shadow is drawn inside the widget's window, so give the outermost component some `padding` (at least the shadow's `radius`) or the edge of the shadow is cut off.
 
 ## Buttons
 

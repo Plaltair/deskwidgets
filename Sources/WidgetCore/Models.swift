@@ -252,8 +252,11 @@ public struct Style: Equatable, Sendable {
     public var width: Double?
     public var height: Double?
     public var opacity: Double
+    /// A soft shadow behind whatever the component draws (the letters of a `text`, a picture, a background).
+    public var shadow: ShadowSpec?
     public init(padding: Insets = .zero, background: BackgroundSpec? = nil,
-                width: Double? = nil, height: Double? = nil, opacity: Double = 1) {
+                width: Double? = nil, height: Double? = nil, opacity: Double = 1, shadow: ShadowSpec? = nil) {
+        self.shadow = shadow
         self.padding = padding
         self.background = background
         self.width = width
@@ -297,9 +300,41 @@ public enum BackgroundMaterial: String, CaseIterable, Sendable {
 public struct BackgroundSpec: Equatable, Sendable {
     public var material: BackgroundMaterial?
     public var color: ColorValue?
+    /// Drawn on top of `material` and `color`; use translucent colors to let them show through.
+    public var gradient: GradientSpec?
     public var radius: Double
-    public init(material: BackgroundMaterial? = nil, color: ColorValue? = nil, radius: Double = 0) {
-        self.material = material; self.color = color; self.radius = radius
+    public init(material: BackgroundMaterial? = nil, color: ColorValue? = nil, gradient: GradientSpec? = nil, radius: Double = 0) {
+        self.material = material; self.color = color; self.gradient = gradient; self.radius = radius
+    }
+}
+
+/// Two or more colors blending along a line. `angle` is in degrees like CSS: 0 runs bottom to top,
+/// 90 left to right, 180 (the default) top to bottom, 270 right to left.
+public struct GradientSpec: Equatable, Sendable {
+    public static let maxColors = 6
+    public var colors: [ColorValue]
+    public var angle: Double
+    public init(colors: [ColorValue], angle: Double = 180) { self.colors = colors; self.angle = angle }
+
+    /// Start and end of the gradient line as fractions of the box (0...1), reaching the edges or corners.
+    public var unitPoints: (start: (x: Double, y: Double), end: (x: Double, y: Double)) {
+        let radians = angle * .pi / 180
+        var dx = sin(radians), dy = -cos(radians)
+        let longest = max(abs(dx), abs(dy))
+        if longest > 0 { dx /= longest; dy /= longest }
+        return ((0.5 - dx / 2, 0.5 - dy / 2), (0.5 + dx / 2, 0.5 + dy / 2))
+    }
+}
+
+public struct ShadowSpec: Equatable, Sendable {
+    public var color: ColorValue
+    public var radius: Double
+    public var x: Double
+    public var y: Double
+    /// A soft dark shadow just below: makes text readable on a busy wallpaper.
+    public init(color: ColorValue = .fixed(.rgba(red: 0, green: 0, blue: 0, alpha: 0.5)),
+                radius: Double = 4, x: Double = 0, y: Double = 1) {
+        self.color = color; self.radius = radius; self.x = x; self.y = y
     }
 }
 
