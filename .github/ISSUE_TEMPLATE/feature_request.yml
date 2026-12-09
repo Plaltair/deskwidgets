@@ -1,0 +1,26 @@
+name: Feature request
+description: An idea for a component, a key, an example or a doc
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        DeskWidgets is small on purpose. A good request says what you want to **build** (a widget you cannot make today), not only a feature name.
+        There is, on purpose, no way to run a free command line from a button, and no network access in the engine.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to build?
+      description: Describe the widget. A sketch or a screenshot of what you have in mind helps.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What do you do today, and what is missing?
+      description: How far did you get with the current components and scripts?
+  - type: textarea
+    id: idea
+    attributes:
+      label: An idea of how it could look in the YAML (optional)
+      render: yaml

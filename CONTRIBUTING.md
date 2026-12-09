@@ -2,6 +2,15 @@
 
 Thanks for helping. DeskWidgets is small on purpose; the goal is a widget engine that stays easy to read.
 
+By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Found a security problem? Do not open an issue: see [SECURITY.md](SECURITY.md).
+
+## How to contribute
+
+1. For anything bigger than a typo or a small fix, open an issue first (use the templates) so we can agree on the idea.
+2. Fork the repository and create a branch for your change (`fix-calendar-offset`, `add-clock-example`). Do not work on `main`.
+3. Make the change with tests and docs (the pull request template has the checklist), then open a pull request against `main`.
+4. A maintainer reviews it; changes are merged with a squash so each pull request is one commit.
+
 ## Setup
 
 ```bash

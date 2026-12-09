@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as the docs say
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Security problems:** do not open an issue, use the Security tab ("Report a vulnerability").
+        Please do not paste anything private (tokens, addresses, personal data): widget files and script output can contain them.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: widget
+    attributes:
+      label: The widget file
+      description: The smallest YAML that shows the problem (remove anything private). If a script is involved, what it prints.
+      render: yaml
+  - type: textarea
+    id: validate
+    attributes:
+      label: Output of `deskwidgets validate your-widget.yaml`
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: DeskWidgets version (or commit)
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and display setup
+      placeholder: "macOS 15.1, one external display"
+    validations:
+      required: true

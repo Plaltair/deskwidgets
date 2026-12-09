@@ -46,7 +46,7 @@ A ready-made desktop (`./Examples/install.sh --setup calm`) and fifteen example 
 3. Scripts and templates (done): script runner with timeout and process-group kill, template engine, live updates
 4. Hot reload and error handling (done): FSEvents watcher, last-valid fallback, error list in the menu, `config.yaml`
 5. Multi-monitor and polish (done): display selection with fallback, light/dark and accent themes, `gauge`, `sparkline`, `list`, `zstack`, `image`, text `shadow` and gradient backgrounds (with fade/slide/scale transitions), `button`, Reduce Motion / Increase Contrast
-6. Examples and docs (done): fifteen tested example widgets with scripts, installer, `SECURITY.md`, `CONTRIBUTING.md`
+6. Examples and docs (done): fifteen tested example widgets with scripts, installer, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates
 7. Distribution
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
