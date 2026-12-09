@@ -158,7 +158,7 @@ struct Reader {
 
         return WidgetDefinition(
             name: name,
-            position: try keys["position"].map { try enumValue($0, "position", as: WidgetAnchor.self) } ?? .topLeft,
+            position: try keys["position"].map { try anchor($0) } ?? .topLeft,
             offset: try keys["offset"].map(offset) ?? .zero,
             display: try keys["display"].map(display) ?? .main,
             clickThrough: try keys["click_through"].map { try bool($0, "click_through") } ?? false,
@@ -170,6 +170,17 @@ struct Reader {
     }
 
     /// A plain `#RRGGBB` / `#RRGGBBAA` color (no templates, no semantic names).
+    /// Reads `position`. The centered edges also accept the words in the other order
+    /// (`center-right` for `right-center`), since both read naturally.
+    func anchor(_ node: Node) throws -> WidgetAnchor {
+        let aliases = ["center-top": "top-center", "center-bottom": "bottom-center",
+                       "center-left": "left-center", "center-right": "right-center"]
+        if let text = node.scalar?.string, let canonical = aliases[text] {
+            return WidgetAnchor(rawValue: canonical) ?? .center
+        }
+        return try enumValue(node, "position", as: WidgetAnchor.self)
+    }
+
     func accent(_ node: Node) throws -> FixedColor {
         let s = try string(node, "accent")
         guard let c = FixedColor(s), case .rgba = c else {

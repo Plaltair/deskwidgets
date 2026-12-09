@@ -6,7 +6,7 @@ Unknown keys are errors, so typos are caught by `deskwidgets validate`.
 | Key | Type | Default | Notes |
 |---|---|---|---|
 | `name` | text | required | Letters, numbers, `-`, `_` |
-| `position` | `top-left` `top-right` `bottom-left` `bottom-right` `center` `top-center` `bottom-center` `left-center` `right-center` | `top-left` | Relative to the display's visible frame. `top-center` is centered horizontally against the top edge, `left-center` centered vertically against the left edge, and so on |
+| `position` | `top-left` `top-right` `bottom-left` `bottom-right` `center` `top-center` `bottom-center` `left-center` `right-center` | `top-left` | Relative to the display's visible frame. `top-center` is centered horizontally against the top edge, `left-center` centered vertically against the left edge, and so on. The words may come in either order: `center-right` is the same as `right-center` |
 | `offset` | `{ x, y }` | `0, 0` | Points. Positive `y` moves down |
 | `display` | `main`, index (`0`, `1`…) or display name | `main` | See [Displays](#displays) |
 | `theme` | `system` `light` `dark` | global `theme` | Appearance of this widget |

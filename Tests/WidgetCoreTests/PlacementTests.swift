@@ -117,4 +117,13 @@ final class PlacementTests: XCTestCase {
         let message = try XCTUnwrap(Placement.offScreenWarning(name: "w", anchor: .bottomCenter, offset: offset, frame: f, in: screen))
         XCTAssertTrue(message.contains("use a negative y"))
     }
+
+    func testCenteredAnchorsAcceptEitherWordOrder() throws {
+        let pairs = ["center-top": WidgetAnchor.topCenter, "center-bottom": .bottomCenter,
+                     "center-left": .leftCenter, "center-right": .rightCenter]
+        for (text, anchor) in pairs {
+            let d = try WidgetParser.parse(yaml: "name: t\nposition: \(text)\nlayout: { type: text, value: x }\n")
+            XCTAssertEqual(d.position, anchor, text)
+        }
+    }
 }
