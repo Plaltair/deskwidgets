@@ -142,6 +142,7 @@ Text that looks like a number (`"37"`) compares and rounds like a number.
 - Finishes before `timeout`. Do not start background processes: all of them are killed when the script exits.
 - Runs with a **clean environment**: only `PATH` (`/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`), `HOME`, `USER`, `LANG`, `TMPDIR`, `TZ`, `DESKWIDGETS_WIDGET_NAME`, `DESKWIDGETS_CONFIG_DIR`. Tokens from the user's shell are not there.
 - **Put `export LC_ALL=C` at the top of any script that prints decimals**: in an Italian or French locale `awk`/`printf` print `12,5`, which is invalid JSON.
+- In `sh` scripts, write `${var}` (with braces) whenever a variable is followed by a non-ASCII character such as `●` or `·`: in a UTF-8 locale `$var●` is read as one long variable name.
 - Print numbers as JSON numbers (`12.5`, not `"12.5 %"`), booleans as `true`/`false`. Escape quotes and backslashes in strings; prefer `jq -n --arg` or Python's `json.dumps` over hand-built JSON when text comes from outside.
 - If a needed tool is missing or the data is unavailable, **still exit 0** and print `{"error": "short human message"}`; the widget then shows the message. A non-zero exit shows the last good data and logs an error.
 - Make as few calls as possible. Avoid heavy tools (`system_profiler`, `top` without `-l 1`) on short intervals.
@@ -281,7 +282,7 @@ layout:
   background: { material: hudWindow, radius: 14 }
 ```
 
-Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`). `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
+Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `slideshow`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`). `slideshow` shows a square photo frame: a script chooses the file, `image` shows `"{{ image }}"` with `fit: fill`, and `button`s step through. `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
 
 ## 7. Validator messages and what they mean
 

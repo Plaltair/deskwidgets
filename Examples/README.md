@@ -1,6 +1,6 @@
 # Examples
 
-Eight widgets, each driven by a small script you can read in `widgets/scripts/`.
+Nine widgets, each driven by a small script you can read in `widgets/scripts/`.
 
 | Widget | Shows | Needs |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Eight widgets, each driven by a small script you can read in `widgets/scripts/`.
 | `system` | CPU and memory bars | nothing |
 | `system-gauges` | CPU and memory as circular gauges | nothing |
 | `calendar` | The current month as a grid, today highlighted | nothing |
+| `slideshow` | A square photo frame: six landscapes that change by themselves, with caption, dots and < > buttons | nothing (photos included, CC0) |
 | `battery` | Level, charging state, time left | nothing |
 | `now-playing` | Track in Music or Spotify | macOS asks to allow automation |
 | `weather` | Temperature and conditions | **network**: edit `LOCATION` in `weather.sh`; contacts wttr.in |
@@ -24,4 +25,10 @@ This copies files into `~/.config/deskwidgets/widgets/` and never overwrites. Th
 
 ## Screenshots
 
-<!-- TODO: add screenshots/GIF: docs/images/examples.png -->
+![The slideshow widget](../docs/images/slideshow.png)
+
+<!-- TODO: screenshot / GIF of all the examples together: docs/images/examples.png -->
+
+## Photos
+
+The `slideshow` photos are CC0 (public domain) pictures from Wikimedia Commons; the credits are in [`widgets/images/slideshow/CREDITS.md`](widgets/images/slideshow/CREDITS.md). Put your own `.jpg` or `.png` files in that folder, with an optional `captions.txt`, and they join the show.

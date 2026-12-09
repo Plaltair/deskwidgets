@@ -30,6 +30,11 @@ for name in "$@"; do
   for script in $(grep -o '\./scripts/[A-Za-z0-9._-]*' "$src" | sed 's|^\./scripts/||' | sort -u); do
     [ -e "$dest/scripts/$script" ] || cp -p "$here/widgets/scripts/$script" "$dest/scripts/$script"
   done
+  # photos and other files a widget ships with live in widgets/images/<name>/
+  if [ -d "$here/widgets/images/$name" ]; then
+    mkdir -p "$dest/images"
+    cp -Rn "$here/widgets/images/$name" "$dest/images/" 2>/dev/null || true
+  fi
   echo "added  $name"
 done
 echo "Done. Widgets appear automatically if the app is running."

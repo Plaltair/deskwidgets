@@ -155,6 +155,102 @@ final class ExamplesTests: XCTestCase {
         }
     }
 
+    // MARK: Slideshow
+
+    private var photoCount: Int {
+        let dir = Self.widgets.appendingPathComponent("images/slideshow")
+        return ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.hasSuffix(".jpg") }.count
+    }
+
+    /// Runs a slideshow script with its own state folder and a UTF-8 locale (where `sh` once mangled the dots).
+    private func slideshow(_ script: String, arguments: [String] = [], state: URL) async throws -> TemplateValue? {
+        var env = ScriptEnvironment.make(widgetName: "slideshow", configDirectory: Self.widgets)
+        env["TMPDIR"] = state.path
+        env["LANG"] = "en_US.UTF-8"
+        let result = try await ScriptRunner.run(ScriptRequest(
+            executable: Self.widgets.appendingPathComponent("scripts/\(script).sh"), arguments: arguments,
+            workingDirectory: Self.widgets, environment: env))
+        return result.stdout.isEmpty ? nil : try OutputParser.parse(result.stdout, format: .json)
+    }
+
+    private func tempState() throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("dw-slide-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+        return url
+    }
+
+    func testSlideshowPicksAnExistingPhotoInsideTheWidgetFolder() async throws {
+        let output = try await slideshow("slideshow", state: try tempState())
+        let v = try XCTUnwrap(output)
+        let count = photoCount
+        XCTAssertGreaterThanOrEqual(count, 5)
+        XCTAssertEqual(v.lookup([.key("count")]).asNumber, Double(count))
+        let image = v.lookup([.key("image")]).displayString
+        let file = Self.widgets.appendingPathComponent("x.yaml")
+        let resolved = try XCTUnwrap(ScriptPath.resolve(image, widgetFile: file), "the photo must stay inside the widget's folder")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: resolved.path), image)
+        XCTAssertFalse(v.lookup([.key("title")]).displayString.isEmpty)
+        let index = try XCTUnwrap(v.lookup([.key("index")]).asNumber)
+        XCTAssertTrue((1...Double(count)).contains(index))
+    }
+
+    func testSlideshowDotsSurviveAUTF8Locale() async throws {
+        let output = try await slideshow("slideshow", state: try tempState())
+        let v = try XCTUnwrap(output)
+        let dots = v.lookup([.key("dots")]).displayString
+        let glyphs = dots.split(separator: " ")
+        XCTAssertEqual(glyphs.count, photoCount, dots)
+        XCTAssertEqual(glyphs.filter { $0 == "●" }.count, 1, "exactly one dot is filled: \(dots)")
+        XCTAssertEqual(glyphs.filter { $0 == "○" }.count, photoCount - 1, dots)
+    }
+
+    func testSlideshowStepsForwardAndBackAndWraps() async throws {
+        let state = try tempState()
+        let count = photoCount
+        func index() async throws -> Int {
+            let output = try await slideshow("slideshow", state: state)
+            return Int(try XCTUnwrap(output?.lookup([.key("index")]).asNumber))
+        }
+        let start = try await index()
+        _ = try await slideshow("slideshow-step", arguments: ["next"], state: state)
+        let afterNext = try await index()
+        XCTAssertEqual(afterNext, start % count + 1)
+        _ = try await slideshow("slideshow-step", arguments: ["previous"], state: state)
+        let back = try await index()
+        XCTAssertEqual(back, start)
+        for _ in 0..<count { _ = try await slideshow("slideshow-step", arguments: ["next"], state: state) }
+        let around = try await index()
+        XCTAssertEqual(around, start, "a full turn comes back to the same photo")
+        _ = try await slideshow("slideshow-step", arguments: ["previous"], state: state)
+        _ = try await slideshow("slideshow-step", arguments: ["previous"], state: state)
+        let wrapped = try await index()
+        XCTAssertTrue((1...count).contains(wrapped))
+    }
+
+    func testSlideshowStepRejectsUnknownCommands() async throws {
+        do {
+            _ = try await slideshow("slideshow-step", arguments: ["sideways"], state: try tempState())
+            XCTFail("must fail")
+        } catch ScriptError.failed(let code, _) {
+            XCTAssertEqual(code, 2)
+        }
+    }
+
+    func testSlideshowPhotosAreCreditedAndSmall() throws {
+        let dir = Self.widgets.appendingPathComponent("images/slideshow")
+        let credits = try String(contentsOf: dir.appendingPathComponent("CREDITS.md"), encoding: .utf8)
+        let captions = try String(contentsOf: dir.appendingPathComponent("captions.txt"), encoding: .utf8)
+        var total = 0
+        for name in try FileManager.default.contentsOfDirectory(atPath: dir.path) where name.hasSuffix(".jpg") {
+            XCTAssertTrue(credits.contains("`\(name)`"), "\(name) needs a credit")
+            XCTAssertTrue(captions.contains("\(name)|"), "\(name) needs a caption")
+            total += (try FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent(name).path)[.size] as? Int) ?? 0
+        }
+        XCTAssertTrue(credits.contains("CC0"))
+        XCTAssertLessThan(total, 2_000_000, "the repository should not carry big photos")
+    }
+
     // MARK: Weather (parsing only: no network in tests)
 
     private func weather(stdin: String) throws -> TemplateValue {
@@ -227,6 +323,12 @@ final class ExamplesTests: XCTestCase {
         let second = try install(["system-gauges"])
         XCTAssertTrue(second.contains("already installed"))
         XCTAssertEqual(try String(contentsOf: widgets.appendingPathComponent("system-gauges.yaml"), encoding: .utf8), "# mine\n")
+
+        _ = try install(["slideshow"])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("images/slideshow/marmolada.jpg").path),
+                      "a widget's photos are installed with it")
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("scripts/slideshow-step.sh").path),
+                      "button scripts are installed too")
 
         _ = try install([])  // everything
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: widgets.path).filter { $0.hasSuffix(".yaml") }.count,

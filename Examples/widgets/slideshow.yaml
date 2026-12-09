@@ -1,0 +1,60 @@
+# A square photo frame: landscapes that change every 8 seconds, with a caption, dots and < > buttons.
+# It combines a script (which picks the photo), `image` with a templated path, `zstack`, `button` and
+# a tinted `background`. Photos live in images/slideshow/ (CC0, see CREDITS.md there): add your own.
+name: slideshow
+position: bottom-right
+offset: { x: -24, y: -24 }
+click_through: false
+
+source:
+  script: ./scripts/slideshow.sh
+  interval: 2s
+  format: json
+
+layout:
+  type: zstack
+  alignment: bottom
+  width: 280
+  height: 280
+  children:
+    - type: image
+      path: "{{ image }}"
+      fit: fill
+      width: 280
+      height: 280
+      radius: 22
+    - type: vstack
+      padding: 10
+      children:
+        - type: hstack
+          spacing: 6
+          padding: { horizontal: 8, vertical: 6 }
+          width: 260
+          background: { material: hudWindow, color: "#00000033", radius: 16 }
+          children:
+            - type: button
+              icon: chevron.left
+              help: Previous photo
+              look: plain
+              color: white
+              action: { run_script: ./scripts/slideshow-step.sh, args: [previous] }
+            - type: spacer
+            - type: vstack
+              spacing: 1
+              children:
+                - type: text
+                  value: "{{ title | default('') }}"
+                  font: { size: 12, weight: semibold }
+                  color: white
+                  line_limit: 1
+                - type: text
+                  value: "{{ dots | default('') }}"
+                  font: { size: 8 }
+                  color: "#FFFFFFCC"
+            - type: spacer
+            - type: button
+              icon: chevron.right
+              help: Next photo
+              look: plain
+              color: white
+              action: { run_script: ./scripts/slideshow-step.sh, args: [next] }

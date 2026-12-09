@@ -239,12 +239,21 @@ struct ImageNodeView: View {
     var body: some View {
         if let image = loadImage() {
             let natural = image.size
-            Image(nsImage: image)
-                .resizable()
-                .aspectRatio(contentMode: spec.fit == .fill ? .fill : .fit)
-                .frame(width: style.width == nil && style.height == nil ? natural.width : nil,
-                       height: style.width == nil && style.height == nil ? natural.height : nil)
-                .clipShape(RoundedRectangle(cornerRadius: spec.radius, style: .continuous))
+            let bothUnset = style.width == nil && style.height == nil
+            // The picture gets its own frame, then is clipped to it: with `fill`, the part that does not
+            // fit is cut off instead of spilling out of the widget.
+            ZStack {
+                Image(nsImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: spec.fit == .fill ? .fill : .fit)
+                    .frame(width: style.width.map { CGFloat($0) } ?? (bothUnset ? natural.width : nil),
+                           height: style.height.map { CGFloat($0) } ?? (bothUnset ? natural.height : nil))
+                    .clipShape(RoundedRectangle(cornerRadius: spec.radius, style: .continuous))
+                    .id(context.resolve(spec.path))
+                    .transition(.opacity)
+            }
+            // A new photo fades in, unless the user asked for reduced motion.
+            .animation(context.reduceMotion ? nil : .easeInOut(duration: 0.6), value: context.resolve(spec.path))
         } else {
             // Missing file, or a path outside the widget's folder.
             Image(systemName: "photo")

@@ -27,6 +27,7 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 - Placement offsets: positive `x` right, positive `y` **down**, measured from the anchor. A bottom or right anchor needs negative values. Widgets partly or fully off screen are reported as a `.placement` issue.
 - Panels sit at `desktopIcon + 1`, join all Spaces, and resize with their content (`FittingHostingView`); `Stack` children get layout priority so text is not squeezed by a `spacer`.
 - The `hudWindow` material is always dark; light widgets need `popover`, `sidebar` or `windowBackground`.
+- In `sh` scripts always write `${var}` before a non-ASCII character (`$dots●` breaks in a UTF-8 locale; the engine passes the user's `LANG`).
 - Example scripts must set `LC_ALL=C` when they print numbers (a comma decimal breaks JSON) and must degrade to a JSON `error` when a tool is missing.
 - `Examples/` is tested by `ExamplesTests`: name equals file name, scripts executable with a shebang, valid JSON out.
 

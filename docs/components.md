@@ -12,7 +12,7 @@ Every component accepts these style keys: `padding` (number, or `{ top, bottom, 
 | `bar` | `value`, `max` (default 100), `color`, `bar_height` (default 6) |
 | `zstack` | `alignment` (`center` `top` `bottom` `leading` `trailing` `top-leading` `top-trailing` `bottom-leading` `bottom-trailing`), `children` (first child is at the back) |
 | `gauge` | `value`, `max` (default 100), `size` (diameter, default 56), `line_width` (default 6), `color`, `label` (text in the middle) |
-| `image` | `path` (a file in the widget's folder, relative to the widget file), `fit` (`fit` or `fill`), `radius`. Give it `width`/`height`, or it uses the picture's own size. A missing file, or a path outside the widget's folder, shows a placeholder |
+| `image` | `path` (a file in the widget's folder, relative to the widget file; may be a `{{ template }}`), `fit` (`fit` or `fill`), `radius`. Give it `width`/`height`, or it uses the picture's own size. With `fill` the picture covers the box and the excess is cropped. When the path changes the new picture fades in (not with Reduce Motion). A missing file, or a path outside the widget's folder, shows a placeholder |
 | `button` | `label`, `icon` (SF Symbol), `help`, `size` (default 13), `color`, `look` (`filled` or `plain`), `action` |
 | `spacer` | `min_length` |
 
