@@ -143,14 +143,22 @@ public struct GaugeSpec: Equatable, Sendable {
 
 public enum ImageFit: String, CaseIterable, Sendable { case fit, fill }
 
+/// How a new picture replaces the old one when `path` changes.
+public enum ImageTransition: String, CaseIterable, Sendable { case none, fade, slide, scale }
+
 /// A picture from a file inside the widget's folder.
 public struct ImageSpec: Equatable, Sendable {
     /// Path relative to the widget file (may contain templates). Must stay inside the widget's folder.
     public var path: String
     public var fit: ImageFit
     public var radius: Double
-    public init(path: String, fit: ImageFit = .fit, radius: Double = 0) {
+    public var transition: ImageTransition
+    /// Seconds the transition takes (ignored for `none`).
+    public var duration: Double
+    public init(path: String, fit: ImageFit = .fit, radius: Double = 0,
+                transition: ImageTransition = .fade, duration: Double = 0.6) {
         self.path = path; self.fit = fit; self.radius = radius
+        self.transition = transition; self.duration = duration
     }
 }
 

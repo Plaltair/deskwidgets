@@ -23,6 +23,8 @@ layout:
       width: 280
       height: 280
       radius: 22
+      transition: fade     # fade | slide | scale | none
+      duration: 0.8
     - type: vstack
       padding: 10
       children:

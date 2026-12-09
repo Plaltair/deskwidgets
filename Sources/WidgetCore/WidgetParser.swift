@@ -287,12 +287,14 @@ struct Reader {
             )), style: try styleSpec(m))
 
         case "image":
-            let m = try mapping(node, type, allowed: ["type", "path", "fit", "radius"] + style)
+            let m = try mapping(node, type, allowed: ["type", "path", "fit", "radius", "transition", "duration"] + style)
             guard let p = m["path"] else { throw error("image is missing required key 'path'", at: node) }
             return LayoutNode(.image(ImageSpec(
                 path: try templated(p, "path"),
                 fit: try m["fit"].map { try enumValue($0, "fit", as: ImageFit.self) } ?? .fit,
-                radius: try m["radius"].map { try double($0, "radius", min: 0) } ?? 0
+                radius: try m["radius"].map { try double($0, "radius", min: 0) } ?? 0,
+                transition: try m["transition"].map { try enumValue($0, "transition", as: ImageTransition.self) } ?? .fade,
+                duration: try m["duration"].map { try double($0, "duration", min: 0.05) } ?? 0.6
             )), style: try styleSpec(m))
 
         case "text":

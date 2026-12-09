@@ -227,6 +227,24 @@ final class WidgetParserTests: XCTestCase {
         XCTAssertEqual(z.children[1].style.width, 24)
     }
 
+    func testImageTransitionAndDuration() throws {
+        func image(_ extra: String) throws -> ImageSpec {
+            let w = try WidgetParser.parse(yaml: "name: a\nlayout: { type: image, path: a.png\(extra) }")
+            guard case .image(let spec) = w.layout.kind else { throw XCTSkip("not an image") }
+            return spec
+        }
+        let d = try image("")
+        XCTAssertEqual(d.transition, .fade)
+        XCTAssertEqual(d.duration, 0.6)
+        let s = try image(", transition: slide, duration: 1.5")
+        XCTAssertEqual(s.transition, .slide)
+        XCTAssertEqual(s.duration, 1.5)
+        XCTAssertEqual(try image(", transition: none").transition, .none)
+        XCTAssertThrowsError(try image(", transition: spin")) { XCTAssertTrue("\($0)".contains("transition")) }
+        XCTAssertThrowsError(try image(", duration: 0")) { XCTAssertTrue("\($0)".contains("duration")) }
+        XCTAssertThrowsError(try image(", duration: fast"))
+    }
+
     func testNewComponentDefaultsAndFontDesignInherit() throws {
         let w = try WidgetParser.parse(yaml: "name: a\nlayout: { type: gauge, value: \"5\" }")
         XCTAssertEqual(w.layout.kind, .gauge(GaugeSpec(value: "5")))

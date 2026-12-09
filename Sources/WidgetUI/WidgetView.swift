@@ -236,6 +236,16 @@ struct ImageNodeView: View {
     let style: Style
     let context: RenderContext
 
+    private var transition: AnyTransition {
+        switch spec.transition {
+        case .none: return .identity
+        case .fade: return .opacity
+        case .slide: return .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                        removal: .move(edge: .leading).combined(with: .opacity))
+        case .scale: return .scale(scale: 0.92).combined(with: .opacity)
+        }
+    }
+
     var body: some View {
         if let image = loadImage() {
             let natural = image.size
@@ -250,10 +260,11 @@ struct ImageNodeView: View {
                            height: style.height.map { CGFloat($0) } ?? (bothUnset ? natural.height : nil))
                     .clipShape(RoundedRectangle(cornerRadius: spec.radius, style: .continuous))
                     .id(context.resolve(spec.path))
-                    .transition(.opacity)
+                    .transition(transition)
             }
-            // A new photo fades in, unless the user asked for reduced motion.
-            .animation(context.reduceMotion ? nil : .easeInOut(duration: 0.6), value: context.resolve(spec.path))
+            // The change is animated as `transition`/`duration` say, unless the user asked for reduced motion.
+            .animation(context.reduceMotion || spec.transition == .none ? nil : .easeInOut(duration: spec.duration),
+                       value: context.resolve(spec.path))
         } else {
             // Missing file, or a path outside the widget's folder.
             Image(systemName: "photo")

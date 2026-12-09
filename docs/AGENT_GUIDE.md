@@ -80,7 +80,7 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 | `icon` | `name` (an SF Symbol), `size`, `weight`, `color` |
 | `bar` | `value`, `max` (default 100), `color`, `bar_height` (default 6) |
 | `gauge` | `value`, `max` (default 100), `size` (default 56), `line_width` (default 6), `color`, `label` |
-| `image` | `path` (file inside the widget's folder), `fit` (`fit` `fill`), `radius` |
+| `image` | `path` (file inside the widget's folder), `fit` (`fit` `fill`), `radius`, `transition` (`fade` default, `none`, `slide`, `scale`: how a new picture replaces the old one when `path` changes), `duration` (seconds, default 0.6) |
 | `button` | `label`, `icon`, `help`, `size`, `color`, `look` (`filled` `plain`), `action` (see below) |
 | `spacer` | `min_length` |
 
