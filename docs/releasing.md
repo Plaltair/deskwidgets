@@ -14,6 +14,16 @@ Download it, try it, then press **Publish**. Nothing is public before that.
 
 Tags look like `v1.2.3` (or `v1.2.3-beta.1`). The number becomes the app's version.
 
+## From your Mac, without GitHub Actions
+
+```bash
+Tools/publish.sh 0.1.0
+```
+
+It checks that everything is committed and pushed, runs the tests, builds the disk image and creates the same **draft** release.
+It needs Xcode and the GitHub CLI (`brew install gh`, `gh auth login`). When you publish the draft, GitHub creates the tag; the
+Release workflow notices the release already exists and does nothing.
+
 ## Signed or unsigned
 
 | What is set up | File | What users see on first launch |
@@ -46,7 +56,7 @@ Pull requests from forks do not receive secrets, and the release workflow only r
 
 ## Building a release on your own Mac
 
-Unsigned, with no setup:
+To build the disk image only, without uploading it. Unsigned, with no setup:
 
 ```bash
 Tools/release.sh 0.1.0

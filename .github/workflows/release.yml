@@ -12,7 +12,26 @@ permissions:
   contents: write
 
 jobs:
+  # Publishing a release made with Tools/publish.sh creates the tag, which starts this workflow.
+  # Stop here then, without waiting for a Mac.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.release.outputs.exists }}
+    steps:
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
+    needs: check
+    if: needs.check.outputs.exists == 'false'
     runs-on: xcode-27
     timeout-minutes: 60
     steps:

@@ -36,7 +36,7 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 - The app icon is generated: edit `Tools/make-icon.swift` and run `swift Tools/make-icon.swift .`; do not hand-edit the PNGs in `AppIcon.appiconset`. The menu bar icon is an SF Symbol, not this artwork.
 
-- Distribution: `.github/workflows/{ci,release}.yml` run on the `xcode-27` runner; `Tools/release.sh <version>` builds the disk image (see `docs/releasing.md`). The hardened runtime needs `packaging/DeskWidgets.entitlements` (Apple events, calendar) plus the usage descriptions in the project, or scripts are refused without a prompt.
+- Distribution: `.github/workflows/{ci,release}.yml` run on the `xcode-27` runner; `Tools/release.sh <version>` builds the disk image, and `Tools/publish.sh <version>` tests, builds and creates the draft release from the Mac (see `docs/releasing.md`). The hardened runtime needs `packaging/DeskWidgets.entitlements` (Apple events, calendar) plus the usage descriptions in the project, or scripts are refused without a prompt.
 
 ## Workflow
 
