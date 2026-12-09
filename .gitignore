@@ -7,3 +7,9 @@ DerivedData/
 
 # Downloaded at run time by the photo-of-the-day example
 Examples/widgets/images/potd/
+
+# Local tooling and build output
+.claude/settings.local.json
+build/
+*.xcarchive
+*.dmg
