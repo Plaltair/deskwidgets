@@ -34,6 +34,8 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 - `docs/AGENT_GUIDE.md` is the guide for agents that write *widgets* for users (not for working on this repo). `AgentGuideTests` validates its YAML examples and its claims about errors: when you add a component, filter, key or change a validator message, update the guide and its tests.
 
+- The app icon is generated: edit `Tools/make-icon.swift` and run `swift Tools/make-icon.swift .`; do not hand-edit the PNGs in `AppIcon.appiconset`. The menu bar icon is an SF Symbol, not this artwork.
+
 ## Workflow
 
 - Work in milestones (see the roadmap in `README.md`): plan, build, test, update docs, commit once per milestone, then summarize what works, what is missing and a recommendation.

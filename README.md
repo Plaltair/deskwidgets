@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo.png" alt="DeskWidgets logo" width="160"></p>
+
 # DeskWidgets
 
 Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 6 (examples and docs)**.

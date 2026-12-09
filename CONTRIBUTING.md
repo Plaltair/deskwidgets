@@ -32,6 +32,7 @@ Requires Xcode 15+ and macOS 14+. To run the app, open `deskwidgets.xcodeproj` a
 | `Sources/deskwidgets-cli` | The command line tool. |
 | `deskwidgets/` | The menu bar app. |
 | `Examples/` | Example widgets; they are tested. |
+| `Tools/` | Helper scripts. `swift Tools/make-icon.swift .` redraws the app icon and `docs/images/logo.png` (it is drawn in code, so change colors there). |
 
 ## Rules
 
