@@ -1,0 +1,549 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		BFE73BFD30C96ACC00945808 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BFE73BE730C96ACB00945808 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BFE73BEE30C96ACB00945808;
+			remoteInfo = deskwidgets;
+		};
+		BFE73C0730C96ACC00945808 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BFE73BE730C96ACB00945808 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BFE73BEE30C96ACB00945808;
+			remoteInfo = deskwidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		BFE73BEF30C96ACB00945808 /* deskwidgets.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = deskwidgets.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BFE73BFC30C96ACC00945808 /* deskwidgetsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = deskwidgetsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BFE73C0630C96ACC00945808 /* deskwidgetsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = deskwidgetsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BFE73BF130C96ACB00945808 /* deskwidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = deskwidgets;
+			sourceTree = "<group>";
+		};
+		BFE73BFF30C96ACC00945808 /* deskwidgetsTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = deskwidgetsTests;
+			sourceTree = "<group>";
+		};
+		BFE73C0930C96ACC00945808 /* deskwidgetsUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = deskwidgetsUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BFE73BEC30C96ACB00945808 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		BFE73BF930C96ACC00945808 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		BFE73C0330C96ACC00945808 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BFE73BE630C96ACB00945808 = {
+			isa = PBXGroup;
+			children = (
+				BFE73BF130C96ACB00945808 /* deskwidgets */,
+				BFE73BFF30C96ACC00945808 /* deskwidgetsTests */,
+				BFE73C0930C96ACC00945808 /* deskwidgetsUITests */,
+				BFE73BF030C96ACB00945808 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BFE73BF030C96ACB00945808 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BFE73BEF30C96ACB00945808 /* deskwidgets.app */,
+				BFE73BFC30C96ACC00945808 /* deskwidgetsTests.xctest */,
+				BFE73C0630C96ACC00945808 /* deskwidgetsUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BFE73BEE30C96ACB00945808 /* deskwidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BFE73C0E30C96ACC00945808 /* Build configuration list for PBXNativeTarget "deskwidgets" */;
+			buildPhases = (
+				BFE73BEB30C96ACB00945808 /* Sources */,
+				BFE73BEC30C96ACB00945808 /* Frameworks */,
+				BFE73BED30C96ACB00945808 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				BFE73BF130C96ACB00945808 /* deskwidgets */,
+			);
+			name = deskwidgets;
+			productName = deskwidgets;
+			productReference = BFE73BEF30C96ACB00945808 /* deskwidgets.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BFE73BFB30C96ACC00945808 /* deskwidgetsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BFE73C1130C96ACC00945808 /* Build configuration list for PBXNativeTarget "deskwidgetsTests" */;
+			buildPhases = (
+				BFE73BF830C96ACC00945808 /* Sources */,
+				BFE73BF930C96ACC00945808 /* Frameworks */,
+				BFE73BFA30C96ACC00945808 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BFE73BFE30C96ACC00945808 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BFE73BFF30C96ACC00945808 /* deskwidgetsTests */,
+			);
+			name = deskwidgetsTests;
+			productName = deskwidgetsTests;
+			productReference = BFE73BFC30C96ACC00945808 /* deskwidgetsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		BFE73C0530C96ACC00945808 /* deskwidgetsUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BFE73C1430C96ACC00945808 /* Build configuration list for PBXNativeTarget "deskwidgetsUITests" */;
+			buildPhases = (
+				BFE73C0230C96ACC00945808 /* Sources */,
+				BFE73C0330C96ACC00945808 /* Frameworks */,
+				BFE73C0430C96ACC00945808 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BFE73C0830C96ACC00945808 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BFE73C0930C96ACC00945808 /* deskwidgetsUITests */,
+			);
+			name = deskwidgetsUITests;
+			productName = deskwidgetsUITests;
+			productReference = BFE73C0630C96ACC00945808 /* deskwidgetsUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BFE73BE730C96ACB00945808 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2710;
+				LastUpgradeCheck = 2710;
+				TargetAttributes = {
+					BFE73BEE30C96ACB00945808 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					BFE73BFB30C96ACC00945808 = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = BFE73BEE30C96ACB00945808;
+					};
+					BFE73C0530C96ACC00945808 = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = BFE73BEE30C96ACB00945808;
+					};
+				};
+			};
+			buildConfigurationList = BFE73BEA30C96ACB00945808 /* Build configuration list for PBXProject "deskwidgets" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BFE73BE630C96ACB00945808;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BFE73BF030C96ACB00945808 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BFE73BEE30C96ACB00945808 /* deskwidgets */,
+				BFE73BFB30C96ACC00945808 /* deskwidgetsTests */,
+				BFE73C0530C96ACC00945808 /* deskwidgetsUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BFE73BED30C96ACB00945808 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		BFE73BFA30C96ACC00945808 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		BFE73C0430C96ACC00945808 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BFE73BEB30C96ACB00945808 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		BFE73BF830C96ACC00945808 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		BFE73C0230C96ACC00945808 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BFE73BFE30C96ACC00945808 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BFE73BEE30C96ACB00945808 /* deskwidgets */;
+			targetProxy = BFE73BFD30C96ACC00945808 /* PBXContainerItemProxy */;
+		};
+		BFE73C0830C96ACC00945808 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BFE73BEE30C96ACB00945808 /* deskwidgets */;
+			targetProxy = BFE73C0730C96ACC00945808 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BFE73C0C30C96ACC00945808 /* Debug configuration for PBXProject "deskwidgets" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 642VEX48ZC;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		BFE73C0D30C96ACC00945808 /* Release configuration for PBXProject "deskwidgets" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 642VEX48ZC;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		BFE73C0F30C96ACC00945808 /* Debug configuration for PBXNativeTarget "deskwidgets" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 642VEX48ZC;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pierluca.deskwidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BFE73C1030C96ACC00945808 /* Release configuration for PBXNativeTarget "deskwidgets" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 642VEX48ZC;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pierluca.deskwidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BFE73C1230C96ACC00945808 /* Debug configuration for PBXNativeTarget "deskwidgetsTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 642VEX48ZC;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pierluca.deskwidgetsTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/deskwidgets.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/deskwidgets";
+			};
+			name = Debug;
+		};
+		BFE73C1330C96ACC00945808 /* Release configuration for PBXNativeTarget "deskwidgetsTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 642VEX48ZC;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pierluca.deskwidgetsTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/deskwidgets.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/deskwidgets";
+			};
+			name = Release;
+		};
+		BFE73C1530C96ACC00945808 /* Debug configuration for PBXNativeTarget "deskwidgetsUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 642VEX48ZC;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pierluca.deskwidgetsUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = deskwidgets;
+			};
+			name = Debug;
+		};
+		BFE73C1630C96ACC00945808 /* Release configuration for PBXNativeTarget "deskwidgetsUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 642VEX48ZC;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pierluca.deskwidgetsUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = deskwidgets;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BFE73BEA30C96ACB00945808 /* Build configuration list for PBXProject "deskwidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BFE73C0C30C96ACC00945808 /* Debug configuration for PBXProject "deskwidgets" */,
+				BFE73C0D30C96ACC00945808 /* Release configuration for PBXProject "deskwidgets" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		BFE73C0E30C96ACC00945808 /* Build configuration list for PBXNativeTarget "deskwidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BFE73C0F30C96ACC00945808 /* Debug configuration for PBXNativeTarget "deskwidgets" */,
+				BFE73C1030C96ACC00945808 /* Release configuration for PBXNativeTarget "deskwidgets" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		BFE73C1130C96ACC00945808 /* Build configuration list for PBXNativeTarget "deskwidgetsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BFE73C1230C96ACC00945808 /* Debug configuration for PBXNativeTarget "deskwidgetsTests" */,
+				BFE73C1330C96ACC00945808 /* Release configuration for PBXNativeTarget "deskwidgetsTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		BFE73C1430C96ACC00945808 /* Build configuration list for PBXNativeTarget "deskwidgetsUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BFE73C1530C96ACC00945808 /* Debug configuration for PBXNativeTarget "deskwidgetsUITests" */,
+				BFE73C1630C96ACC00945808 /* Release configuration for PBXNativeTarget "deskwidgetsUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = BFE73BE730C96ACB00945808 /* Project object */;
+	validationLevel = 1;
+}
