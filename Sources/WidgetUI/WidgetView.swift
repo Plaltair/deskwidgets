@@ -46,7 +46,39 @@ struct LayoutView: View {
     let context: RenderContext
 
     var body: some View {
-        content.modifier(StyleModifier(style: node.style, context: context))
+        content
+            .modifier(StyleModifier(style: node.style, context: context, alignment: frameAlignment))
+            // Content gets the space it needs before spacers do; otherwise a spacer in the same row
+            // would squeeze text into an equal share and truncate it. Set on the outermost view,
+            // which is the one the parent stack reads.
+            .layoutPriority(isSpacer ? 0 : 1)
+    }
+
+    private var isSpacer: Bool {
+        if case .spacer = node.kind { return true }
+        return false
+    }
+
+    /// With a fixed `width`/`height`, a vstack keeps its content on the side its `alignment` names,
+    /// and an hstack starts at the leading edge.
+    private var frameAlignment: Alignment {
+        switch node.kind {
+        case .vstack(let spec):
+            switch spec.alignment {
+            case .leading: return .leading
+            case .trailing: return .trailing
+            default: return .center
+            }
+        case .hstack(let spec):
+            // Horizontally, content starts at the leading edge of a fixed-width row.
+            switch spec.alignment {
+            case .top: return Alignment(horizontal: .leading, vertical: .top)
+            case .bottom: return Alignment(horizontal: .leading, vertical: .bottom)
+            default: return .leading
+            }
+        default:
+            return .center
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -168,12 +200,13 @@ struct ImageNodeView: View {
 struct StyleModifier: ViewModifier {
     let style: Style
     let context: RenderContext
+    var alignment: Alignment = .center
 
     func body(content: Content) -> some View {
         content
             .padding(EdgeInsets(top: style.padding.top, leading: style.padding.leading,
                                 bottom: style.padding.bottom, trailing: style.padding.trailing))
-            .frame(width: style.width.map { CGFloat($0) }, height: style.height.map { CGFloat($0) })
+            .frame(width: style.width.map { CGFloat($0) }, height: style.height.map { CGFloat($0) }, alignment: alignment)
             .background { backgroundView }
             .opacity(style.opacity)
     }

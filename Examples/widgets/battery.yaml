@@ -1,0 +1,32 @@
+# Battery level, charging state and time remaining.
+name: battery
+position: top-right
+offset: { x: -24, y: 256 }
+click_through: true
+
+source:
+  script: ./scripts/battery.sh
+  interval: 30s
+  format: json
+
+layout:
+  type: hstack
+  spacing: 10
+  padding: { horizontal: 16, vertical: 12 }
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: icon
+      name: "{{ charging ? 'battery.100.bolt' : percent > 87 ? 'battery.100' : percent > 62 ? 'battery.75' : percent > 37 ? 'battery.50' : percent > 12 ? 'battery.25' : 'battery.0' }}"
+      size: 26
+      color: "{{ charging ? '#4ADE80' : percent > 20 ? 'primary' : '#F87171' }}"
+    - type: vstack
+      alignment: leading
+      spacing: 1
+      children:
+        - type: text
+          value: "{{ has_battery ? percent : 'No battery' }}{{ has_battery ? '%' : '' }}"
+          font: { size: 20, weight: semibold, design: rounded }
+        - type: text
+          value: "{{ state | default('') }}{{ remaining ? ' · ' : '' }}{{ remaining | default('') }}"
+          font: { size: 11, weight: medium }
+          color: secondary

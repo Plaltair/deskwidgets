@@ -1,0 +1,36 @@
+# The track playing in Music or Spotify. macOS asks for permission on first use.
+name: now-playing
+position: bottom-left
+offset: { x: 24, y: -24 }
+click_through: true
+
+source:
+  script: ./scripts/now-playing.sh
+  interval: 3s
+  timeout: 5s
+  format: json
+
+layout:
+  type: hstack
+  spacing: 12
+  padding: 14
+  width: 280
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: icon
+      name: "{{ playing ? 'play.circle.fill' : 'music.note' }}"
+      size: 30
+      color: "{{ playing ? 'accent' : 'secondary' }}"
+    - type: vstack
+      alignment: leading
+      spacing: 1
+      children:
+        - type: text
+          value: "{{ playing ? title : 'Nothing playing' }}"
+          font: { size: 14, weight: semibold }
+          line_limit: 1
+        - type: text
+          value: "{{ playing ? artist : error | default('') }}"
+          font: { size: 12 }
+          color: secondary
+          line_limit: 2

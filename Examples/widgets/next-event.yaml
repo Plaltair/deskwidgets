@@ -1,0 +1,33 @@
+# Your next calendar event. Needs icalBuddy: brew install ical-buddy
+name: next-event
+position: bottom-right
+offset: { x: -24, y: -24 }
+click_through: true
+
+source:
+  script: ./scripts/next-event.sh
+  interval: 1m
+  timeout: 10s
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 3
+  padding: 14
+  width: 250
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: hstack
+      spacing: 6
+      children:
+        - { type: icon, name: calendar, size: 12, color: accent }
+        - { type: text, value: Next event, font: { size: 11, weight: medium }, color: secondary }
+    - type: text
+      value: "{{ has_event ? title : error ? error : 'No upcoming events' }}"
+      font: { size: 15, weight: semibold }
+      line_limit: 3
+    - type: text
+      value: "{{ when | default('') }}"
+      font: { size: 12 }
+      color: secondary

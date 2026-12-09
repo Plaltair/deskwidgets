@@ -1,0 +1,28 @@
+# Security
+
+## The model, in one paragraph
+
+DeskWidgets runs **scripts you or someone else wrote, with your user's permissions**. The app is not sandboxed, on purpose: a widget that shows your calendar, battery or music needs access a sandbox would deny. Installing a widget is like installing a shell script: read it first.
+
+## What DeskWidgets does and does not do
+
+- It makes **no network requests** and has **no telemetry**. If a widget talks to the network (the `weather` example does), that is the widget's script, and it is documented in the script.
+- Scripts run with a clean environment (`PATH`, `HOME`, `USER`, `LANG`, `TMPDIR`, `TZ` and two `DESKWIDGETS_*` variables), no stdin, a timeout, a 1 MB output cap, and in their own process group that is killed on timeout or when the widget is removed.
+- Scripts must live **inside the widget's folder**. A `script:` path that escapes it (`../`, absolute paths, symlinks out) is rejected unless you set `allow_scripts_outside_widget_folder: true` in `config.yaml`.
+- Template expressions (`{{ ... }}`) are a closed language: they cannot run code or read files.
+- `image` paths are confined to the widget's folder.
+
+## What it does not protect you from
+
+- A malicious script can do anything you can do: read your files, delete them, send them away.
+- `deskwidgets validate` warns about risky patterns (for example `curl | sh`, `rm -rf`, `sudo`). It is a **heuristic, not a sandbox**: it is easy to evade and a clean result is not a guarantee.
+
+## Practical advice
+
+- Only install widgets whose scripts you have read, or from authors you trust.
+- Run `deskwidgets validate` on widgets you download.
+- Keep scripts in the widget's folder and leave `allow_scripts_outside_widget_folder` off.
+
+## Reporting a vulnerability
+
+Please report security problems **privately** through GitHub's "Report a vulnerability" (Security tab) on this repository, not in a public issue. Include the version, what you did and what happened. Examples of in-scope bugs: a way for a widget file (not its script) to run code, escape the widget folder, or make the app read files it should not.

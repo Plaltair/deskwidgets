@@ -1,12 +1,12 @@
 # DeskWidgets
 
-Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 5 (multi-monitor and polish)**.
+Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 6 (examples and docs)**.
 
 ## Getting started in 2 minutes
 
 Open `deskwidgets.xcodeproj` in Xcode, choose the **DeskWidgetsApp** scheme (not `deskwidgets`, which is the command line tool) and press Run (⌘R). A grid icon appears in the menu bar. Choose **New Example Widget** and a clock shows up at the top-right of your desktop (on all Spaces, below normal windows). Open the config folder from the same menu, edit `widgets/example.yaml`, save: the widget updates instantly. Make a typo and the widget keeps running while the menu shows the error with its line number.
 
-The libraries (`WidgetCore`, `WidgetRuntime`, `WidgetUI`) live in the Swift package at the repository root; the menu bar app is the Xcode target in `deskwidgets/`. The app is **not sandboxed** on purpose: widget scripts must run with the user's permissions (see the upcoming `SECURITY.md`).
+The libraries (`WidgetCore`, `WidgetRuntime`, `WidgetUI`) live in the Swift package at the repository root; the menu bar app is the Xcode target in `deskwidgets/`. The app is **not sandboxed** on purpose: widget scripts must run with the user's permissions (see [SECURITY.md](SECURITY.md)).
 
 ### Command line
 
@@ -21,6 +21,16 @@ swift test                                          # unit tests
 `run` runs the widget's script on its interval and updates the widget live; edits to the file are applied automatically.
 See [configuration](docs/configuration.md), [components](docs/components.md) and [writing scripts](docs/writing-scripts.md).
 
+## Examples
+
+Seven ready-made widgets live in [`Examples/`](Examples/README.md): clock, CPU/memory (bars and gauges), battery, now playing, weather and next calendar event.
+
+```bash
+./Examples/install.sh            # copies them into ~/.config/deskwidgets/widgets
+```
+
+<!-- TODO: screenshot / GIF of the examples on a desktop: docs/images/examples.png -->
+
 ## Dependencies
 
 - [Yams](https://github.com/jpsim/Yams) (MIT): YAML parser that keeps line/column marks, used for precise error messages. No other dependencies.
@@ -34,7 +44,9 @@ See [configuration](docs/configuration.md), [components](docs/components.md) and
 3. Scripts and templates (done): script runner with timeout and process-group kill, template engine, live updates
 4. Hot reload and error handling (done): FSEvents watcher, last-valid fallback, error list in the menu, `config.yaml`
 5. Multi-monitor and polish (done): display selection with fallback, light/dark and accent themes, `gauge`, `zstack`, `image`, Reduce Motion / Increase Contrast
-6. Examples and docs
+6. Examples and docs (done): seven tested example widgets with scripts, installer, `SECURITY.md`, `CONTRIBUTING.md`
 7. Distribution
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
 
 License: MIT.

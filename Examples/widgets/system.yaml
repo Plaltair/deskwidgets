@@ -1,0 +1,50 @@
+# CPU and memory as bars. Bars turn amber, then red, as load grows.
+name: system
+position: top-right
+offset: { x: -24, y: 130 }
+click_through: true
+
+source:
+  script: ./scripts/system.sh
+  interval: 2s
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 10
+  padding: 14
+  width: 236
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: vstack
+      alignment: leading
+      spacing: 4
+      children:
+        - type: hstack
+          children:
+            - { type: icon, name: cpu, size: 13, color: secondary }
+            - { type: text, value: CPU, font: { size: 12, weight: medium }, color: secondary }
+            - { type: spacer }
+            - type: text
+              value: "{{ cpu.percent | round(0) }}%"
+              font: { size: 13, weight: semibold, design: rounded }
+        - type: bar
+          value: "{{ cpu.percent }}"
+          color: "{{ cpu.percent > 85 ? '#F87171' : cpu.percent > 60 ? '#FBBF24' : '#4ADE80' }}"
+    - type: vstack
+      alignment: leading
+      spacing: 4
+      children:
+        - type: hstack
+          children:
+            - { type: icon, name: memorychip, size: 13, color: secondary }
+            - { type: text, value: Memory, font: { size: 12, weight: medium }, color: secondary }
+            - { type: spacer }
+            - type: text
+              value: "{{ mem.used_gb | round(1) }} / {{ mem.total_gb | round(0) }} GB"
+              font: { size: 13, weight: semibold, design: rounded }
+              line_limit: 1
+        - type: bar
+          value: "{{ mem.percent }}"
+          color: "{{ mem.percent > 90 ? '#F87171' : mem.percent > 75 ? '#FBBF24' : '#60A5FA' }}"

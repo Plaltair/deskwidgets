@@ -1,0 +1,39 @@
+# Weather from a script you control. Edit LOCATION in scripts/weather.sh first.
+# Note: the script contacts wttr.in every 10 minutes (your IP and location are sent to it).
+name: weather
+position: top-left
+offset: { x: 24, y: 24 }
+click_through: true
+
+source:
+  script: ./scripts/weather.sh
+  interval: 10m
+  timeout: 12s
+  format: json
+
+layout:
+  type: hstack
+  spacing: 12
+  padding: { horizontal: 16, vertical: 12 }
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: icon
+      name: "{{ icon | default('cloud') }}"
+      size: 34
+      color: accent
+    - type: vstack
+      alignment: leading
+      spacing: 1
+      children:
+        - type: text
+          value: "{{ temp | default('--') }}°"
+          font: { size: 28, weight: semibold, design: rounded }
+        - type: text
+          value: "{{ error ? error : description }}"
+          font: { size: 12, weight: medium }
+          color: secondary
+          line_limit: 2
+        - type: text
+          value: "{{ location | default('') }}"
+          font: { size: 11 }
+          color: secondary

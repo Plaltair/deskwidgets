@@ -1,0 +1,25 @@
+# Clock: time and date, driven by a tiny script (see scripts/clock.sh).
+name: clock
+position: top-right
+offset: { x: -24, y: 24 }
+click_through: true
+
+source:
+  script: ./scripts/clock.sh
+  interval: 1s
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 2
+  padding: { horizontal: 18, vertical: 14 }
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: text
+      value: "{{ time | date('HH:mm:ss') | default('--:--:--') }}"
+      font: { size: 34, weight: semibold, design: rounded }
+    - type: text
+      value: "{{ time | date('EEEE d MMMM') }}"
+      font: { size: 13, weight: medium }
+      color: secondary
