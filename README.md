@@ -4,7 +4,7 @@ Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widg
 
 ## Getting started in 2 minutes
 
-Open `deskwidgets.xcodeproj` in Xcode and press Run (⌘R). A grid icon appears in the menu bar. Choose **New Example Widget** and a clock shows up at the top-right of your desktop (on all Spaces, below normal windows). Open the config folder from the same menu, edit `widgets/example.yaml`, save: the widget updates instantly. Make a typo and the widget keeps running while the menu shows the error with its line number.
+Open `deskwidgets.xcodeproj` in Xcode, choose the **DeskWidgetsApp** scheme (not `deskwidgets`, which is the command line tool) and press Run (⌘R). A grid icon appears in the menu bar. Choose **New Example Widget** and a clock shows up at the top-right of your desktop (on all Spaces, below normal windows). Open the config folder from the same menu, edit `widgets/example.yaml`, save: the widget updates instantly. Make a typo and the widget keeps running while the menu shows the error with its line number.
 
 The libraries (`WidgetCore`, `WidgetRuntime`, `WidgetUI`) live in the Swift package at the repository root; the menu bar app is the Xcode target in `deskwidgets/`. The app is **not sandboxed** on purpose: widget scripts must run with the user's permissions (see the upcoming `SECURITY.md`).
 

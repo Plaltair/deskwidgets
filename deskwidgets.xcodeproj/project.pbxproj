@@ -18,19 +18,19 @@
 			containerPortal = BFE73BE730C96ACB00945808 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = BFE73BEE30C96ACB00945808;
-			remoteInfo = deskwidgets;
+			remoteInfo = DeskWidgetsApp;
 		};
 		BFE73C0730C96ACC00945808 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = BFE73BE730C96ACB00945808 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = BFE73BEE30C96ACB00945808;
-			remoteInfo = deskwidgets;
+			remoteInfo = DeskWidgetsApp;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		BFE73BEF30C96ACB00945808 /* deskwidgets.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = deskwidgets.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BFE73BEF30C96ACB00945808 /* DeskWidgets.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeskWidgets.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BFE73BFC30C96ACC00945808 /* deskwidgetsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = deskwidgetsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BFE73C0630C96ACC00945808 /* deskwidgetsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = deskwidgetsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -88,7 +88,7 @@
 		BFE73BF030C96ACB00945808 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				BFE73BEF30C96ACB00945808 /* deskwidgets.app */,
+				BFE73BEF30C96ACB00945808 /* DeskWidgets.app */,
 				BFE73BFC30C96ACC00945808 /* deskwidgetsTests.xctest */,
 				BFE73C0630C96ACC00945808 /* deskwidgetsUITests.xctest */,
 			);
@@ -100,7 +100,7 @@
 /* Begin PBXNativeTarget section */
 		BFE73BEE30C96ACB00945808 /* deskwidgets */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = BFE73C0E30C96ACC00945808 /* Build configuration list for PBXNativeTarget "deskwidgets" */;
+			buildConfigurationList = BFE73C0E30C96ACC00945808 /* Build configuration list for PBXNativeTarget "DeskWidgetsApp" */;
 			buildPhases = (
 				BFE73BEB30C96ACB00945808 /* Sources */,
 				BFE73BEC30C96ACB00945808 /* Frameworks */,
@@ -111,14 +111,14 @@
 			fileSystemSynchronizedGroups = (
 				BFE73BF130C96ACB00945808 /* deskwidgets */,
 			);
-			name = deskwidgets;
+			name = DeskWidgetsApp;
 			packageProductDependencies = (
 				D10000000000000000000011 /* WidgetCore */,
 				D10000000000000000000012 /* WidgetUI */,
 				D10000000000000000000013 /* WidgetRuntime */,
 			);
-			productName = deskwidgets;
-			productReference = BFE73BEF30C96ACB00945808 /* deskwidgets.app */;
+			productName = DeskWidgetsApp;
+			productReference = BFE73BEF30C96ACB00945808 /* DeskWidgets.app */;
 			productType = "com.apple.product-type.application";
 		};
 		BFE73BFB30C96ACC00945808 /* deskwidgetsTests */ = {
@@ -380,7 +380,7 @@
 			};
 			name = Release;
 		};
-		BFE73C0F30C96ACC00945808 /* Debug configuration for PBXNativeTarget "deskwidgets" */ = {
+		BFE73C0F30C96ACC00945808 /* Debug configuration for PBXNativeTarget "DeskWidgetsApp" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -402,7 +402,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pierluca.deskwidgets;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = DeskWidgets;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -413,7 +413,7 @@
 			};
 			name = Debug;
 		};
-		BFE73C1030C96ACC00945808 /* Release configuration for PBXNativeTarget "deskwidgets" */ = {
+		BFE73C1030C96ACC00945808 /* Release configuration for PBXNativeTarget "DeskWidgetsApp" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -435,7 +435,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pierluca.deskwidgets;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = DeskWidgets;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -463,7 +463,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/deskwidgets.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/deskwidgets";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DeskWidgets.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DeskWidgets";
 			};
 			name = Debug;
 		};
@@ -484,7 +484,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/deskwidgets.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/deskwidgets";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DeskWidgets.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DeskWidgets";
 			};
 			name = Release;
 		};
@@ -503,7 +503,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = deskwidgets;
+				TEST_TARGET_NAME = DeskWidgetsApp;
 			};
 			name = Debug;
 		};
@@ -522,7 +522,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = deskwidgets;
+				TEST_TARGET_NAME = DeskWidgetsApp;
 			};
 			name = Release;
 		};
@@ -537,11 +537,11 @@
 			);
 			defaultConfigurationName = Release;
 		};
-		BFE73C0E30C96ACC00945808 /* Build configuration list for PBXNativeTarget "deskwidgets" */ = {
+		BFE73C0E30C96ACC00945808 /* Build configuration list for PBXNativeTarget "DeskWidgetsApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				BFE73C0F30C96ACC00945808 /* Debug configuration for PBXNativeTarget "deskwidgets" */,
-				BFE73C1030C96ACC00945808 /* Release configuration for PBXNativeTarget "deskwidgets" */,
+				BFE73C0F30C96ACC00945808 /* Debug configuration for PBXNativeTarget "DeskWidgetsApp" */,
+				BFE73C1030C96ACC00945808 /* Release configuration for PBXNativeTarget "DeskWidgetsApp" */,
 			);
 			defaultConfigurationName = Release;
 		};
