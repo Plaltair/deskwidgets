@@ -19,6 +19,8 @@ swift test                                          # unit tests
 ```
 
 `run` runs the widget's script on its interval and updates the widget live; edits to the file are applied automatically.
+**Using an AI agent?** Point it at [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md) (also indexed in [llms.txt](llms.txt)): it holds everything needed to write widgets that validate.
+
 See [configuration](docs/configuration.md), [components](docs/components.md) and [writing scripts](docs/writing-scripts.md).
 
 ## Examples

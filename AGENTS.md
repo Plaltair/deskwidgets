@@ -30,6 +30,8 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 - Example scripts must set `LC_ALL=C` when they print numbers (a comma decimal breaks JSON) and must degrade to a JSON `error` when a tool is missing.
 - `Examples/` is tested by `ExamplesTests`: name equals file name, scripts executable with a shebang, valid JSON out.
 
+- `docs/AGENT_GUIDE.md` is the guide for agents that write *widgets* for users (not for working on this repo). `AgentGuideTests` validates its YAML examples and its claims about errors: when you add a component, filter, key or change a validator message, update the guide and its tests.
+
 ## Workflow
 
 - Work in milestones (see the roadmap in `README.md`): plan, build, test, update docs, commit once per milestone, then summarize what works, what is missing and a recommendation.
@@ -40,4 +42,4 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 ## Status
 
-Milestones 1–6 are done. Next is 7 (distribution): GitHub Actions build/test, signed and notarized release workflow, Homebrew cask draft. Still missing: `sparkline`, `list` and `button` components, screenshots/GIF for the README.
+Milestones 1–6 are done, plus the agent guide. Next is 7 (distribution): GitHub Actions build/test, signed and notarized release workflow, Homebrew cask draft. Still missing: `sparkline`, `list` and `button` components, screenshots/GIF for the README.

@@ -1,0 +1,139 @@
+@testable import WidgetCore
+import XCTest
+
+/// The guide for AI agents must not drift from the engine: its examples are validated here,
+/// and the claims it makes about errors are checked against the real parser.
+final class AgentGuideTests: XCTestCase {
+    static let root = ExamplesTests.root
+    private lazy var guide: String = {
+        (try? String(contentsOf: Self.root.appendingPathComponent("docs/AGENT_GUIDE.md"), encoding: .utf8)) ?? ""
+    }()
+
+    private func widgetBlocks() -> [String] {
+        var blocks: [String] = []
+        var current: [String]?
+        for line in guide.components(separatedBy: "\n") {
+            if line.hasPrefix("```yaml widget") { current = [] }
+            else if line.hasPrefix("```"), let done = current { blocks.append(done.joined(separator: "\n")); current = nil }
+            else if current != nil { current?.append(line) }
+        }
+        return blocks
+    }
+
+    private func error(for yaml: String) -> String? {
+        do { _ = try WidgetParser.parse(yaml: yaml); return nil } catch { return "\(error)" }
+    }
+
+    private func widget(layout: String, extra: String = "") -> String {
+        "name: t\n\(extra)layout: \(layout)\n"
+    }
+
+    func testGuideIsPresent() {
+        XCTAssertGreaterThan(guide.count, 1000)
+    }
+
+    func testEveryWidgetExampleInTheGuideIsValid() throws {
+        let blocks = widgetBlocks()
+        XCTAssertGreaterThanOrEqual(blocks.count, 6)
+        var names = Set<String>()
+        for block in blocks {
+            let definition = try WidgetParser.parse(yaml: block)
+            XCTAssertTrue(names.insert(definition.name).inserted, "duplicate example name \(definition.name)")
+            XCTAssertEqual(SuspiciousPatternScanner.scan(block).count, 0)
+        }
+    }
+
+    func testGuideCoversEveryAnchorComponentAndFilter() {
+        for anchor in WidgetAnchor.allCases { XCTAssertTrue(guide.contains("`\(anchor.rawValue)`"), anchor.rawValue) }
+        for type in ["vstack", "hstack", "zstack", "text", "icon", "bar", "gauge", "image", "spacer"] {
+            XCTAssertTrue(guide.contains("| `\(type)` |"), "component \(type) missing")
+        }
+        for filter in ["round", "int", "default", "date", "upper", "lower", "trim", "truncate"] {
+            XCTAssertTrue(guide.contains(filter), "filter \(filter) missing")
+        }
+    }
+
+    func testEveryComponentTypeTheGuideListsParses() throws {
+        let layouts = [
+            "{ type: vstack, children: [] }", "{ type: hstack, children: [] }", "{ type: zstack, children: [] }",
+            "{ type: text, value: x }", "{ type: icon, name: sun.max }", "{ type: bar, value: 5 }",
+            "{ type: gauge, value: 5 }", "{ type: image, path: a.png }", "{ type: spacer }",
+        ]
+        for layout in layouts { XCTAssertNil(error(for: widget(layout: layout)), layout) }
+    }
+
+    func testMaterialsListedInTheGuideAreAllAccepted() throws {
+        let line = try XCTUnwrap(guide.components(separatedBy: "\n").first { $0.hasPrefix("- `background.material`:") })
+        let list = try XCTUnwrap(line.components(separatedBy: ": ").dropFirst().first)
+            .components(separatedBy: " **").first ?? ""
+        let materials = list.components(separatedBy: "`").enumerated().filter { $0.offset % 2 == 1 }.map(\.element)
+        XCTAssertGreaterThan(materials.count, 10)
+        for m in Set(materials) {
+            XCTAssertNil(error(for: widget(layout: "{ type: text, value: x, background: { material: \(m) } }")), m)
+        }
+    }
+
+    // MARK: Claims the guide makes about mistakes
+
+    func testDocumentedMistakesAreReallyRejected() {
+        XCTAssertTrue(error(for: widget(layout: "{ type: text, value: x }", extra: "position: bottom_right\n"))?
+            .contains("invalid position 'bottom_right'") == true)
+        XCTAssertTrue(error(for: widget(layout: "{ type: text, valu: x }"))?.contains("unknown key 'valu'") == true)
+        XCTAssertTrue(error(for: widget(layout: "{ type: text, value: \"{{ a + b }}\" }"))?.contains("unexpected character '+'") == true)
+        XCTAssertTrue(error(for: widget(layout: "{ type: text, value: \"{{ a | foo }}\" }"))?.contains("unknown filter 'foo'") == true)
+        XCTAssertTrue(error(for: widget(layout: "{ type: text, value: x, color: red }"))?.contains("invalid color 'red'") == true)
+        XCTAssertTrue(error(for: widget(layout: "{ type: bar, value: 5, max: \"{{ m }}\" }"))?.contains("max must be a number") == true)
+    }
+
+    func testDocumentedTemplateSyntaxIsAccepted() {
+        for expr in ["cpu.percent", "items[0]", "cpu['name']", "a > 1 ? 'x' : 'y'", "a ? 'x' : b ? 'y' : 'z'",
+                     "(a | round(0)) == 3", "v | round(1)", "t | date('HH:mm') | default('--')", "a && !b || c",
+                     "v | int", "s | upper | trim | truncate(5)", "s | lower"] {
+            XCTAssertNil(error(for: widget(layout: "{ type: text, value: \"{{ \(expr) }}\" }")), expr)
+        }
+    }
+
+    func testTemplatesAreAllowedWhereTheGuideSaysAndNowhereElse() {
+        for layout in ["{ type: text, value: \"{{ a }}\" }", "{ type: icon, name: \"{{ a }}\" }", "{ type: bar, value: \"{{ a }}\" }",
+                       "{ type: gauge, value: \"{{ a }}\", label: \"{{ a }}\" }", "{ type: image, path: \"{{ a }}\" }",
+                       "{ type: text, value: x, color: \"{{ a }}\" }"] {
+            XCTAssertNil(error(for: widget(layout: layout)), layout)
+        }
+        for layout in ["{ type: text, value: x, width: \"{{ a }}\" }", "{ type: vstack, spacing: \"{{ a }}\", children: [] }"] {
+            XCTAssertNotNil(error(for: widget(layout: layout)), layout)
+        }
+        XCTAssertNotNil(error(for: widget(layout: "{ type: text, value: x }", extra: "position: \"{{ a }}\"\n")))
+    }
+
+    func testComponentsTheGuideSaysDoNotExistAreRejected() {
+        for type in ["list", "sparkline", "button", "html"] {
+            XCTAssertNotNil(error(for: widget(layout: "{ type: \(type) }")), type)
+            XCTAssertTrue(guide.contains(type), "the guide should warn about \(type)")
+        }
+    }
+
+    func testGuideExamplesFollowItsOwnOffsetRule() throws {
+        for block in widgetBlocks() {
+            let d = try WidgetParser.parse(yaml: block)
+            switch d.position {
+            case .bottomLeft, .bottomRight: XCTAssertLessThanOrEqual(d.offset.y, 0, d.name)
+            default: break
+            }
+            switch d.position {
+            case .topRight, .bottomRight: XCTAssertLessThanOrEqual(d.offset.x, 0, d.name)
+            default: break
+            }
+        }
+    }
+
+    // MARK: Entry points
+
+    func testLlmsTxtLinksExist() throws {
+        let text = try String(contentsOf: Self.root.appendingPathComponent("llms.txt"), encoding: .utf8)
+        let links = text.components(separatedBy: "](").dropFirst().compactMap { $0.components(separatedBy: ")").first }
+        XCTAssertGreaterThanOrEqual(links.count, 5)
+        for link in links {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: Self.root.appendingPathComponent(link).path), link)
+        }
+    }
+}

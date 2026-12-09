@@ -1,0 +1,279 @@
+# Guide for AI agents: writing DeskWidgets widgets
+
+You are helping a user create a desktop widget for **DeskWidgets** (macOS). A widget is a YAML file, plus optionally a script that supplies the data. This page is everything you need. Follow it literally: the YAML and the template language are **closed** (there is no way to express anything not listed here), and the validator tells you when you got it wrong.
+
+Every ```` ```yaml widget ```` block below is validated by the test suite, so you can copy them.
+
+## 1. Work loop
+
+1. Ask the user what they want to see and how often it should refresh, if it is not obvious.
+2. Write the widget file to `~/.config/deskwidgets/widgets/<name>.yaml`, and the script, if any, to `~/.config/deskwidgets/widgets/scripts/<name>.sh`. The file name must equal the widget's `name:`.
+3. `chmod +x` the script and run it by hand. Check that it prints valid JSON and exits 0.
+4. Run `deskwidgets validate ~/.config/deskwidgets/widgets/<name>.yaml` (one file per call). It prints `file:line:col: error: ...`. Fix and repeat until it prints `✓ ... is valid`.
+5. The running app picks the file up by itself within a second (hot reload). If the user sees nothing, see [section 8](#8-when-nothing-appears).
+
+If a file has an error, the app keeps the previous valid version running and lists the error in the menu bar under **Errors**.
+
+## 2. Widget file
+
+```yaml widget
+name: hello
+position: top-right
+offset: { x: -24, y: 24 }
+click_through: true
+
+source:
+  script: ./scripts/hello.sh
+  interval: 5s
+  format: json
+
+layout:
+  type: text
+  value: "{{ greeting | default('...') }}"
+```
+
+| Key | Values | Notes |
+|---|---|---|
+| `name` | letters, digits, `-`, `_` | required; equals the file name; unique |
+| `position` | `top-left` `top-right` `bottom-left` `bottom-right` `center` | default `top-left` |
+| `offset` | `{ x: N, y: N }` | points from the anchor, see the sign rule below |
+| `display` | `main`, `0`, `1`, … or a display name | default `main` |
+| `theme` | `system` `light` `dark` | default follows the system |
+| `accent` | `#RRGGBB` | color used by `accent` |
+| `click_through` | `true` / `false` | `true` for widgets that only display |
+| `source` | mapping | optional; without it the widget is static |
+| `layout` | one component | required |
+
+**Offset sign rule (a common mistake).** `x` positive moves right and `y` positive moves **down**. From `top-right` use `{ x: -24, y: 24 }`. From `bottom-right` use `{ x: -24, y: -24 }`. A wrong sign places the widget off screen (the app then lists a warning).
+
+Unknown keys are errors. Do not invent keys.
+
+### `source`
+
+| Key | Default | Notes |
+|---|---|---|
+| `script` | required | relative path, must stay inside the widget's folder |
+| `interval` | `5s` | minimum `500ms`; units `ms` `s` `m` `h` |
+| `timeout` | `5s` | the run is killed after this |
+| `format` | `json` | `json`, `text` or `lines` |
+
+Pick the interval from how fast the data changes: clock `1s`, CPU `2s`, battery `30s`, weather `10m`. Short intervals cost battery.
+
+What templates see:
+
+| `format` | Data |
+|---|---|
+| `json` | the printed object. A non-object becomes `{ "value": <it> }` |
+| `text` | `{ "text": "<output>" }` |
+| `lines` | `{ "lines": [...], "text": "<output>" }` |
+
+## 3. Components
+
+Every component accepts: `padding` (number or `{ top, bottom, leading, trailing, horizontal, vertical }`), `background` (`{ material, color, radius }`), `width`, `height`, `opacity` (0–1).
+
+| `type` | Keys |
+|---|---|
+| `vstack` | `spacing`, `alignment` (`leading` `center` `trailing`), `children` |
+| `hstack` | `spacing`, `alignment` (`top` `center` `bottom`), `children` |
+| `zstack` | `alignment` (`center` `top` `bottom` `leading` `trailing` `top-leading` `top-trailing` `bottom-leading` `bottom-trailing`), `children` (first is at the back) |
+| `text` | `value`, `font` (`{ size, weight, design }`), `color`, `line_limit` |
+| `icon` | `name` (an SF Symbol), `size`, `weight`, `color` |
+| `bar` | `value`, `max` (default 100), `color`, `bar_height` (default 6) |
+| `gauge` | `value`, `max` (default 100), `size` (default 56), `line_width` (default 6), `color`, `label` |
+| `image` | `path` (file inside the widget's folder), `fit` (`fit` `fill`), `radius` |
+| `spacer` | `min_length` |
+
+- Weights: `ultraLight thin light regular medium semibold bold heavy black`. Designs: `default rounded monospaced serif`.
+- Colors: `#RRGGBB`, `#RRGGBBAA`, `primary`, `secondary`, `accent`, `white`, `black`, `clear`. Not CSS names: `red` is an error.
+- `background.material`: `hudWindow popover menu sidebar headerView sheet windowBackground titlebar selection contentBackground underWindowBackground underPageBackground toolTip fullScreenUI`. **`hudWindow` is always dark.** For a light widget use `popover`, `sidebar` or `windowBackground`.
+- `children` is a list of components. `layout` itself is one component, so wrap several in a `vstack`.
+- `max` on `bar`/`gauge` is a plain number, never a template.
+- `bar.value` and `gauge.value` are templates; `bar` and `gauge` animate unless the user turned on Reduce Motion.
+- Not available yet: `sparkline`, `list`, `button`. Do not use them. Say so to the user and suggest a `text` or `bar` instead.
+- Put a `spacer` between items in an `hstack` to push them apart. Text next to a spacer keeps the room it needs.
+
+**Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `image.path`, and any color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
+
+## 4. Templates
+
+`{{ ... }}` reads the script's data. A missing value renders as empty text, so give it a fallback: `{{ temp | default('--') }}`.
+
+| Syntax | Example |
+|---|---|
+| Path | `{{ cpu.percent }}`, `{{ items[0] }}`, `{{ cpu['name'] }}` |
+| Literals | `42`, `'text'`, `"text"`, `true`, `false`, `null` |
+| Comparison | `==` `!=` `<` `<=` `>` `>=` |
+| Logic | `&&` `\|\|` `!` |
+| Ternary | `{{ cpu.percent > 80 ? '#F87171' : '#4ADE80' }}`, chainable |
+| Filters | `{{ value \| round(1) }}`; chain with more `\|` |
+| Grouping | `( ... )` |
+
+Filters: `round(n)` · `int` · `default(x)` · `date("HH:mm")` (Unix seconds, milliseconds or ISO 8601) · `upper` · `lower` · `trim` · `truncate(n)`.
+
+**There is no arithmetic.** `{{ a + b }}`, `{{ x * 100 }}`, function calls, loops, assignments and string concatenation with `+` do not exist. Do the math in the script and print the finished value. To join text, put several templates in one string: `"{{ used }} / {{ total }} GB"`.
+
+Quote YAML strings that contain `{{`: `value: "{{ x }}"`.
+
+Text that looks like a number (`"37"`) compares and rounds like a number.
+
+## 5. Script contract
+
+- Starts with a shebang (`#!/bin/sh`, `#!/usr/bin/env python3`), is executable, lives **inside the widget's folder** (`scripts/` next to the YAML).
+- Prints the data on **stdout** (≤ 1 MB) and exits **0**. stdin is closed.
+- Finishes before `timeout`. Do not start background processes: all of them are killed when the script exits.
+- Runs with a **clean environment**: only `PATH` (`/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`), `HOME`, `USER`, `LANG`, `TMPDIR`, `TZ`, `DESKWIDGETS_WIDGET_NAME`, `DESKWIDGETS_CONFIG_DIR`. Tokens from the user's shell are not there.
+- **Put `export LC_ALL=C` at the top of any script that prints decimals**: in an Italian or French locale `awk`/`printf` print `12,5`, which is invalid JSON.
+- Print numbers as JSON numbers (`12.5`, not `"12.5 %"`), booleans as `true`/`false`. Escape quotes and backslashes in strings; prefer `jq -n --arg` or Python's `json.dumps` over hand-built JSON when text comes from outside.
+- If a needed tool is missing or the data is unavailable, **still exit 0** and print `{"error": "short human message"}`; the widget then shows the message. A non-zero exit shows the last good data and logs an error.
+- Make as few calls as possible. Avoid heavy tools (`system_profiler`, `top` without `-l 1`) on short intervals.
+
+Useful macOS data sources: `pmset -g batt` (battery), `vm_stat` + `sysctl hw.memsize` (memory), `ps -A -o %cpu=` (CPU), `osascript` (Music/Spotify, needs the user's permission), `icalBuddy` (calendar, `brew install ical-buddy`), `curl` (network: see below), `plutil -extract` (read JSON/plist without `jq`; `jq` is also at `/usr/bin/jq`).
+
+## 6. Recipes
+
+Static, no script:
+
+```yaml widget
+name: greeting
+position: center
+layout:
+  type: text
+  value: Hello
+  font: { size: 28, weight: bold }
+  padding: 16
+  background: { material: hudWindow, radius: 14 }
+```
+
+A label with a value and a coloured bar:
+
+```yaml widget
+name: disk
+position: bottom-left
+offset: { x: 24, y: -24 }
+click_through: true
+source:
+  script: ./scripts/disk.sh   # prints {"used_percent": 63.2, "free_gb": 180}
+  interval: 5m
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 6
+  padding: 14
+  width: 200
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: hstack
+      children:
+        - { type: icon, name: internaldrive, size: 13, color: secondary }
+        - { type: text, value: Disk, font: { size: 12, weight: medium }, color: secondary }
+        - { type: spacer }
+        - { type: text, value: "{{ free_gb | round(0) }} GB free", font: { size: 12, weight: semibold } }
+    - type: bar
+      value: "{{ used_percent }}"
+      color: "{{ used_percent > 90 ? '#F87171' : used_percent > 75 ? '#FBBF24' : '#4ADE80' }}"
+```
+
+A circular gauge with the number in the middle:
+
+```yaml widget
+name: cpu-gauge
+position: top-left
+offset: { x: 24, y: 24 }
+click_through: true
+source: { script: ./scripts/cpu.sh, interval: 2s }   # prints {"percent": 17.5}
+layout:
+  type: vstack
+  spacing: 4
+  padding: 14
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: gauge
+      value: "{{ percent }}"
+      size: 64
+      line_width: 7
+      color: "{{ percent > 85 ? '#F87171' : '#4ADE80' }}"
+      label: "{{ percent | round(0) }}"
+    - { type: text, value: CPU, font: { size: 11, weight: medium }, color: secondary }
+```
+
+Showing an icon that depends on the data, and a message when the script reports an error:
+
+```yaml widget
+name: status
+position: top-right
+offset: { x: -24, y: 24 }
+click_through: true
+source: { script: ./scripts/status.sh, interval: 30s }   # prints {"ok": true, "message": "All good"} or {"error": "..."}
+layout:
+  type: hstack
+  spacing: 10
+  padding: 14
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: icon
+      name: "{{ ok ? 'checkmark.circle.fill' : 'exclamationmark.triangle.fill' }}"
+      size: 24
+      color: "{{ ok ? '#4ADE80' : '#FBBF24' }}"
+    - type: text
+      value: "{{ error ? error : message }}"
+      font: { size: 14, weight: semibold }
+      line_limit: 2
+```
+
+Time from a timestamp (the script prints `{"time": 1796819135}`; `date` formats it):
+
+```yaml widget
+name: clock
+position: top-right
+offset: { x: -24, y: 24 }
+click_through: true
+source: { script: ./scripts/clock.sh, interval: 1s }
+layout:
+  type: text
+  value: "{{ time | date('HH:mm:ss') | default('--:--:--') }}"
+  font: { size: 34, weight: semibold, design: rounded }
+  padding: { horizontal: 18, vertical: 14 }
+  background: { material: hudWindow, radius: 14 }
+```
+
+Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`).
+
+## 7. Validator messages and what they mean
+
+| Message (abridged) | Fix |
+|---|---|
+| `unknown key 'valu' in text (allowed: ...)` | a typo or an invented key; use one from the list in the message |
+| `invalid position 'bottom_right' (expected one of: ...)` | use `bottom-right` (hyphen) |
+| `invalid template in value: unexpected character '+'` | no arithmetic: compute it in the script |
+| `invalid template in value: unknown filter 'foo' (available: ...)` | only the listed filters exist |
+| `invalid color 'red'` | use `#RRGGBB` or a named color from section 3 |
+| `max must be a number` | `max` is a literal number, not a template |
+| `script '../x.sh' is outside the widget's folder` | move the script into `scripts/` next to the YAML |
+| `script not found` (warning) | the path in `source.script` does not exist yet |
+| `script is not executable` (warning) | `chmod +x` it |
+
+## 8. When nothing appears
+
+1. Is the app running (grid icon in the menu bar)? If the icon shows a warning triangle, open **Errors**: it names the file and line.
+2. Is the widget outside the screen? Check the sign of `offset` ([section 2](#2-widget-file)).
+3. Is it disabled? The menu lists every widget with a checkmark.
+4. Does the file name equal `name:`? Is another widget using the same `name` (the second is ignored)?
+5. Does the script work by hand with the same minimal environment? `env -i PATH=/usr/bin:/bin HOME="$HOME" ./scripts/x.sh`.
+
+## 9. Safety: what you must tell the user
+
+- **Scripts run with the user's permissions and are not sandboxed.** Before installing a script, tell the user in a sentence what it reads and what it does. Never write a script that deletes, uploads or modifies files, uses `sudo`, or downloads and runs code.
+- DeskWidgets itself makes no network requests. If a script uses the network (`curl`), say so explicitly, say which host receives what (for example the user's location and IP address), and keep the call to the minimum interval that makes sense. Prefer no network.
+- Do not put secrets (API keys, tokens) in a widget or script that might be shared. Read them from a file the user controls and say where.
+- `deskwidgets validate` warns about risky patterns such as `curl | sh`. It is a heuristic, **not a sandbox**: a clean result does not mean a script is safe.
+- Do not turn on `allow_scripts_outside_widget_folder` in `config.yaml` to make a script work; move the script instead.
+
+## 10. Do not
+
+- Invent keys, components (`list`, `sparkline`, `button`, `html`), filters or template syntax.
+- Use arithmetic, string `+`, or functions in `{{ }}`.
+- Put a `{{ }}` in `max`, `width`, `font.size`, `spacing` or `position`.
+- Use CSS color names or `rgb()`.
+- Forget `export LC_ALL=C` in scripts that print decimals.
+- Name the file differently from `name:`.
+- Leave the user with an unvalidated widget.

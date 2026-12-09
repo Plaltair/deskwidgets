@@ -38,7 +38,7 @@ Requires Xcode 15+ and macOS 14+. To run the app, open `deskwidgets.xcodeproj` a
 
 1. Add its spec to `Models.swift` and parsing (with unknown-key errors) to `WidgetParser.swift`.
 2. Render it in `WidgetView.swift`.
-3. Document it in `docs/components.md` and add parser tests.
+3. Document it in `docs/components.md` and `docs/AGENT_GUIDE.md`, and add parser tests (`AgentGuideTests` checks the guide lists every component).
 
 ## Adding an example
 

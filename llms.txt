@@ -1,0 +1,12 @@
+# DeskWidgets
+
+> Open source, scriptable desktop widget engine for macOS. Widgets are YAML files (layout) plus optional scripts (data). Hot reload, no network, no telemetry.
+
+To create or edit a widget, read the agent guide first: it is complete and self-contained.
+
+- [Agent guide: writing widgets](docs/AGENT_GUIDE.md): work loop, widget keys, components, template language, script contract, recipes, validator messages, safety rules
+- [Components](docs/components.md): every component and its keys
+- [Configuration](docs/configuration.md): widget keys, displays, config.yaml
+- [Writing scripts](docs/writing-scripts.md): script contract and template details
+- [Examples](Examples/README.md): seven working widgets with scripts
+- [Security](SECURITY.md): scripts run with the user's permissions, not sandboxed
