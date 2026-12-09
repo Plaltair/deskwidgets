@@ -156,6 +156,11 @@ struct Reader {
         }
         guard let layoutNode = keys["layout"] else { throw error("missing required key 'layout'", at: root) }
 
+        let layout = try layout(layoutNode)
+        if layout.buttons.isEmpty == false, let ct = keys["click_through"], try bool(ct, "click_through") {
+            throw error("this widget has a button, so click_through must be false (a click-through widget ignores the mouse)", at: ct)
+        }
+
         return WidgetDefinition(
             name: name,
             position: try keys["position"].map { try anchor($0) } ?? .topLeft,
@@ -165,7 +170,7 @@ struct Reader {
             source: try keys["source"].map(source),
             theme: try keys["theme"].map { try enumValue($0, "theme", as: ThemeMode.self) },
             accent: try keys["accent"].map(accent),
-            layout: try layout(layoutNode)
+            layout: layout
         )
     }
 
@@ -322,14 +327,84 @@ struct Reader {
                 color: try m["color"].map { try color($0, "color") }
             )), style: try styleSpec(m))
 
+        case "button":
+            let m = try mapping(node, type, allowed: ["type", "label", "icon", "help", "size", "color", "look", "action"] + style)
+            guard let actionNode = m["action"] else { throw error("button is missing required key 'action'", at: node) }
+            let label = try m["label"].map { try templated($0, "label") }
+            let icon = try m["icon"].map { try templated($0, "icon") }
+            let help = try m["help"].map { try string($0, "help") }
+            guard label != nil || icon != nil else { throw error("button needs a 'label' or an 'icon'", at: node) }
+            guard label != nil || help != nil else {
+                throw error("a button with only an icon needs 'help' (the tooltip, and what VoiceOver reads)", at: node)
+            }
+            return LayoutNode(.button(ButtonSpec(
+                label: label, icon: icon, help: help,
+                size: try m["size"].map { try double($0, "size", min: 1) } ?? 13,
+                color: try m["color"].map { try color($0, "color") },
+                look: try m["look"].map { try enumValue($0, "look", as: ButtonLook.self) } ?? .filled,
+                action: try buttonAction(actionNode)
+            )), style: try styleSpec(m))
+
         case "spacer":
             let m = try mapping(node, type, allowed: ["type", "min_length"] + style)
             return LayoutNode(.spacer(minLength: try m["min_length"].map { try double($0, "min_length", min: 0) }),
                               style: try styleSpec(m))
 
         default:
-            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, spacer"
+            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, button, spacer"
             throw error("unknown component type '\(type)' (available: \(known))", at: typeNode)
+        }
+    }
+
+    /// Reads a button's `action`: exactly one of `open_url`, `open_app`, `open_path`, `run_script` or `refresh`.
+    func buttonAction(_ node: Node) throws -> ButtonAction {
+        let m = try mapping(node, "action", allowed: ["open_url", "open_app", "open_path", "run_script", "args", "timeout", "refresh"])
+        let choices = ["open_url", "open_app", "open_path", "run_script", "refresh"].filter { m[$0] != nil }
+        guard choices.count == 1, let choice = choices.first, let value = m[choice] else {
+            throw error(choices.isEmpty
+                ? "action needs one of: open_url, open_app, open_path, run_script, refresh"
+                : "action takes only one of open_url, open_app, open_path, run_script, refresh (found: \(choices.joined(separator: ", ")))",
+                at: node)
+        }
+        if choice != "run_script" {
+            for extra in ["args", "timeout"] {
+                if let n = m[extra] { throw error("'\(extra)' only applies to run_script", at: n) }
+            }
+        }
+        switch choice {
+        case "open_url":
+            let url = try templated(value, "open_url")
+            if !url.contains("{{"), ActionPolicy.url(url) == nil {
+                let schemes = ActionPolicy.allowedURLSchemes.sorted().joined(separator: ", ")
+                throw error("open_url '\(url)' is not allowed (use an address starting with one of: \(schemes))", at: value)
+            }
+            return .openURL(url)
+        case "open_app":
+            let name = try string(value, "open_app")
+            guard !name.isEmpty, !name.contains("{{") else { throw error("open_app must be an app name or bundle identifier, without templates", at: value) }
+            return .openApp(name)
+        case "open_path":
+            let path = try string(value, "open_path")
+            guard !path.isEmpty, !path.contains("{{") else { throw error("open_path must be a file or folder path, without templates", at: value) }
+            return .openPath(path)
+        case "run_script":
+            let path = try string(value, "run_script")
+            guard !path.isEmpty, !path.contains("{{") else { throw error("run_script must be a script path, without templates", at: value) }
+            var args: [String] = []
+            if let a = m["args"] {
+                guard let seq = a.sequence else { throw error("args must be a list", at: a) }
+                args = try seq.map { n in
+                    let arg = try string(n, "args item")
+                    if arg.contains("{{") { throw error("args cannot contain templates", at: n) }
+                    return arg
+                }
+            }
+            let timeout = try m["timeout"].map { try duration($0, "timeout") } ?? 10
+            if timeout <= 0 { throw error("timeout must be greater than 0", at: m["timeout"] ?? node) }
+            return .runScript(path: path, args: args, timeout: timeout)
+        default:
+            guard try bool(value, "refresh") else { throw error("refresh must be true (or leave the key out)", at: value) }
+            return .refresh
         }
     }
 

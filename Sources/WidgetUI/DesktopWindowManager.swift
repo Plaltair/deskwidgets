@@ -7,6 +7,9 @@ import WidgetRuntime
 final class FittingHostingView<Content: View>: NSHostingView<Content> {
     var onSizeChange: (() -> Void)?
 
+    /// The panel never becomes the key window, so the first click must act on the button directly.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     override func invalidateIntrinsicContentSize() {
         super.invalidateIntrinsicContentSize()
         onSizeChange?()
@@ -60,13 +63,15 @@ public final class DesktopWindowManager {
 
     /// Shows a parsed widget at the position and display it asks for.
     public func show(id: String, definition: WidgetDefinition, store: WidgetStateStore? = nil,
-                     theme: WidgetTheme = WidgetTheme(), widgetFile: URL? = nil) {
+                     theme: WidgetTheme = WidgetTheme(), widgetFile: URL? = nil,
+                     performAction: ((ButtonAction) -> Void)? = nil) {
         let store = store ?? WidgetStateStore()
         show(id: id, anchor: definition.position,
              offset: CGPoint(x: definition.offset.x, y: definition.offset.y),
              display: definition.display, clickThrough: definition.clickThrough,
              appearance: theme.appearance) {
-            WidgetView(definition: definition, store: store, theme: theme, widgetFile: widgetFile)
+            WidgetView(definition: definition, store: store, theme: theme, widgetFile: widgetFile,
+                       performAction: performAction)
         }
     }
 

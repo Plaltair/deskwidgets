@@ -81,6 +81,7 @@ public struct LayoutNode: Equatable, Sendable {
         case image(ImageSpec)
         case icon(IconSpec)
         case bar(BarSpec)
+        case button(ButtonSpec)
         case spacer(minLength: Double?)
     }
 
@@ -294,6 +295,68 @@ public enum ColorValue: Equatable, Sendable {
         switch self {
         case .fixed(let c): return c
         case .template(let t): return FixedColor(resolve(t))
+        }
+    }
+}
+
+// MARK: - Buttons
+
+/// What a button does when clicked. A closed set: there is no way to run an arbitrary command line.
+public enum ButtonAction: Equatable, Sendable {
+    /// Opens a web or mail address in the default app. May contain `{{ }}` templates.
+    /// Only the schemes in ``ActionPolicy`` are opened.
+    case openURL(String)
+    /// Opens an app by name (`Calendar`) or bundle identifier (`com.apple.iCal`).
+    case openApp(String)
+    /// Opens a file or folder with its default app. `~` means the home folder.
+    case openPath(String)
+    /// Runs a script that lives in the widget's folder, then refreshes the widget's data.
+    /// `args` are passed as separate arguments (never through a shell).
+    case runScript(path: String, args: [String], timeout: TimeInterval)
+    /// Runs the widget's data script now.
+    case refresh
+
+    /// The same action with templates (only `open_url` may have them) filled in by `resolve`.
+    public func resolvingTemplates(_ resolve: (String) -> String) -> ButtonAction {
+        if case .openURL(let raw) = self { return .openURL(resolve(raw)) }
+        return self
+    }
+}
+
+public enum ButtonLook: String, CaseIterable, Sendable {
+    /// A soft rounded background behind the content.
+    case filled
+    /// Only the content; it dims when pressed.
+    case plain
+}
+
+/// A clickable button.
+public struct ButtonSpec: Equatable, Sendable {
+    public var label: String?
+    /// SF Symbol name (may contain templates).
+    public var icon: String?
+    /// Tooltip and the text VoiceOver reads. Required when the button has no `label`.
+    public var help: String?
+    public var size: Double
+    public var color: ColorValue?
+    public var look: ButtonLook
+    public var action: ButtonAction
+
+    public init(label: String? = nil, icon: String? = nil, help: String? = nil, size: Double = 13,
+                color: ColorValue? = nil, look: ButtonLook = .filled, action: ButtonAction) {
+        self.label = label; self.icon = icon; self.help = help; self.size = size
+        self.color = color; self.look = look; self.action = action
+    }
+}
+
+extension LayoutNode {
+    /// Every button in the tree.
+    public var buttons: [ButtonSpec] {
+        switch kind {
+        case .button(let spec): return [spec]
+        case .vstack(let s), .hstack(let s): return s.children.flatMap(\.buttons)
+        case .zstack(let s): return s.children.flatMap(\.buttons)
+        default: return []
         }
     }
 }

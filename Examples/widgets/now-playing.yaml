@@ -1,8 +1,9 @@
-# The track playing in Music or Spotify. macOS asks for permission on first use.
+# The track playing in Music or Spotify, with previous / play-pause / next buttons.
+# macOS asks for permission on first use. Buttons need click_through: false.
 name: now-playing
 position: bottom-left
 offset: { x: 24, y: -24 }
-click_through: true
+click_through: false
 
 source:
   script: ./scripts/now-playing.sh
@@ -34,3 +35,21 @@ layout:
           font: { size: 12 }
           color: secondary
           line_limit: 2
+        - type: hstack
+          spacing: 6
+          children:
+            - type: button
+              icon: backward.fill
+              help: Previous track
+              look: plain
+              action: { run_script: ./scripts/music-control.sh, args: [previous] }
+            - type: button
+              icon: playpause.fill
+              help: Play or pause
+              look: plain
+              action: { run_script: ./scripts/music-control.sh, args: [playpause] }
+            - type: button
+              icon: forward.fill
+              help: Next track
+              look: plain
+              action: { run_script: ./scripts/music-control.sh, args: [next] }

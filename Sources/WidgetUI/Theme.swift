@@ -41,6 +41,8 @@ struct RenderContext {
     let reduceMotion: Bool
     let widgetFile: URL?
     let resolve: (String) -> String
+    /// Carries out a button's action (templates already filled in). `nil` when nothing handles clicks, e.g. previews.
+    var perform: ((ButtonAction) -> Void)? = nil
 
     /// The accent color: the theme's, or the system's.
     var accent: Color {

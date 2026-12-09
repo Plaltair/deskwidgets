@@ -11,7 +11,7 @@ Unknown keys are errors, so typos are caught by `deskwidgets validate`.
 | `display` | `main`, index (`0`, `1`…) or display name | `main` | See [Displays](#displays) |
 | `theme` | `system` `light` `dark` | global `theme` | Appearance of this widget |
 | `accent` | `#RRGGBB` | global `accent` | Color for `accent`, default bar/gauge tint |
-| `click_through` | bool | `false` | Mouse events pass through the widget |
+| `click_through` | bool | `false` | Mouse events pass through the widget. Must be `false` if the widget has a `button` |
 | `source` | mapping | none | See below and [writing scripts](writing-scripts.md) |
 | `layout` | node | required | See [components](components.md) |
 

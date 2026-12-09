@@ -8,6 +8,7 @@ public struct WidgetView: View {
     private let definition: WidgetDefinition
     private let theme: WidgetTheme
     private let widgetFile: URL?
+    private let performAction: ((ButtonAction) -> Void)?
     @ObservedObject private var store: WidgetStateStore
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,9 +18,12 @@ public struct WidgetView: View {
     ///   - store: Holds the script data that `{{ }}` templates read.
     ///   - theme: Appearance, accent and font settings.
     ///   - widgetFile: The widget's YAML file; images are looked up next to it.
+    ///   - performAction: Called when a button is clicked, with templates already filled in.
     @MainActor
     public init(definition: WidgetDefinition, store: WidgetStateStore,
-                theme: WidgetTheme = WidgetTheme(), widgetFile: URL? = nil) {
+                theme: WidgetTheme = WidgetTheme(), widgetFile: URL? = nil,
+                performAction: ((ButtonAction) -> Void)? = nil) {
+        self.performAction = performAction
         self.definition = definition
         self.store = store
         self.theme = theme
@@ -35,7 +39,7 @@ public struct WidgetView: View {
     public var body: some View {
         let context = RenderContext(theme: theme, increasedContrast: contrast == .increased,
                                     reduceMotion: reduceMotion, widgetFile: widgetFile,
-                                    resolve: { store.resolve($0) })
+                                    resolve: { store.resolve($0) }, perform: performAction)
         LayoutView(node: definition.layout, context: context)
             .fixedSize()
     }
@@ -105,6 +109,8 @@ struct LayoutView: View {
             BarView(spec: spec, context: context)
         case .gauge(let spec):
             GaugeView(spec: spec, context: context)
+        case .button(let spec):
+            ButtonNodeView(spec: spec, context: context)
         case .spacer(let minLength):
             Spacer(minLength: minLength.map { CGFloat($0) })
         }
@@ -114,6 +120,61 @@ struct LayoutView: View {
         ForEach(Array(nodes.enumerated()), id: \.offset) { _, child in
             LayoutView(node: child, context: context)
         }
+    }
+}
+
+/// A clickable button. Clicks go to ``RenderContext/perform``; the view itself never runs anything.
+struct ButtonNodeView: View {
+    let spec: ButtonSpec
+    let context: RenderContext
+
+    var body: some View {
+        let tint = context.color(spec.color, fallback: .primary)
+        let text = spec.label.map { context.resolve($0) }
+        Button {
+            context.perform?(spec.action.resolvingTemplates(context.resolve))
+        } label: {
+            HStack(spacing: 6) {
+                if let icon = spec.icon {
+                    Image(systemName: context.resolve(icon))
+                        .font(.system(size: spec.size * context.theme.fontScale, weight: .semibold))
+                }
+                if let text, !text.isEmpty {
+                    Text(text)
+                        .font(.system(size: spec.size * context.theme.fontScale, weight: .medium,
+                                      design: (context.theme.fontDesign ?? .default).swiftUI))
+                }
+            }
+            .foregroundStyle(tint)
+            .padding(.horizontal, spec.look == .filled ? 10 : 2)
+            .padding(.vertical, spec.look == .filled ? 5 : 2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(WidgetButtonStyle(look: spec.look, increasedContrast: context.increasedContrast,
+                                       reduceMotion: context.reduceMotion))
+        .help(spec.help ?? "")
+        // VoiceOver reads what is on the button; `help` is the hint, or the label of an icon-only button.
+        .accessibilityLabel(Text(text.flatMap { $0.isEmpty ? nil : $0 } ?? spec.help ?? ""))
+        .accessibilityHint(Text(text.flatMap { $0.isEmpty ? nil : $0 } != nil ? (spec.help ?? "") : ""))
+    }
+}
+
+/// Soft background for `filled`; both looks dim while pressed.
+struct WidgetButtonStyle: ButtonStyle {
+    let look: ButtonLook
+    let increasedContrast: Bool
+    let reduceMotion: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let base = increasedContrast ? 0.3 : 0.12
+        configuration.label
+            .background {
+                if look == .filled {
+                    Capsule().fill(Color.primary.opacity(configuration.isPressed ? base * 2 : base))
+                }
+            }
+            .opacity(look == .plain && configuration.isPressed ? 0.5 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

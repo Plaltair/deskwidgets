@@ -26,8 +26,8 @@ for name in "$@"; do
     continue
   fi
   cp "$src" "$dest/$name.yaml"
-  # copy the scripts this widget refers to
-  for script in $(sed -n 's|^ *script: \./scripts/\(.*\)$|\1|p' "$src"); do
+  # copy the scripts this widget refers to (its data script and any button scripts)
+  for script in $(grep -o '\./scripts/[A-Za-z0-9._-]*' "$src" | sed 's|^\./scripts/||' | sort -u); do
     [ -e "$dest/scripts/$script" ] || cp -p "$here/widgets/scripts/$script" "$dest/scripts/$script"
   done
   echo "added  $name"

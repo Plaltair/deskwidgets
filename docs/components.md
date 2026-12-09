@@ -13,6 +13,7 @@ Every component accepts these style keys: `padding` (number, or `{ top, bottom, 
 | `zstack` | `alignment` (`center` `top` `bottom` `leading` `trailing` `top-leading` `top-trailing` `bottom-leading` `bottom-trailing`), `children` (first child is at the back) |
 | `gauge` | `value`, `max` (default 100), `size` (diameter, default 56), `line_width` (default 6), `color`, `label` (text in the middle) |
 | `image` | `path` (a file in the widget's folder, relative to the widget file), `fit` (`fit` or `fill`), `radius`. Give it `width`/`height`, or it uses the picture's own size. A missing file, or a path outside the widget's folder, shows a placeholder |
+| `button` | `label`, `icon` (SF Symbol), `help`, `size` (default 13), `color`, `look` (`filled` or `plain`), `action` |
 | `spacer` | `min_length` |
 
 Font weights: `ultraLight thin light regular medium semibold bold heavy black`. Designs: `default rounded monospaced serif`.
@@ -22,4 +23,29 @@ Materials: `hudWindow popover menu sidebar headerView sheet windowBackground tit
 
 The `hudWindow` material is always dark: for a light widget use `popover`, `sidebar` or `windowBackground`.
 
-Coming later: `sparkline`, `list`, `button`.
+## Buttons
+
+A button does one thing when clicked, chosen with `action` (exactly one of these keys):
+
+| Action | What it does |
+|---|---|
+| `open_url: "https://…"` | Opens an address in the default app. Allowed: `http`, `https`, `mailto`, `x-apple.systempreferences`. May use `{{ }}` (the filled-in address is checked again on click) |
+| `open_app: Calendar` | Opens an app by name, or by bundle identifier (`com.apple.iCal`) |
+| `open_path: "~/Documents"` | Opens a file or folder with its default app |
+| `run_script: ./scripts/x.sh` | Runs a script from the widget's folder, then refreshes the widget's data. Optional `args: [next]` (plain words, no shell) and `timeout` (default 10s) |
+| `refresh: true` | Runs the widget's data script now |
+
+```yaml
+- type: button
+  icon: forward.fill
+  help: Next track          # tooltip, and what VoiceOver reads (required if there is no label)
+  look: plain
+  action: { run_script: ./scripts/player.sh, args: [next] }
+```
+
+- A widget with a button needs **`click_through: false`** (the default); with `true` the validator reports an error.
+- Only one button script runs at a time per widget: a click while it is still running is ignored.
+- Button scripts follow the same rules as data scripts: they must live in the widget's folder, run with a clean environment and are stopped at the timeout. `validate` checks them too.
+- There is no way to run a command line: only these actions.
+
+Coming later: `sparkline`, `list`.

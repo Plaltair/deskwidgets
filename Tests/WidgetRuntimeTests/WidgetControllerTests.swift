@@ -152,3 +152,119 @@ final class WidgetControllerTests: XCTestCase {
         cancellable.cancel()
     }
 }
+
+// MARK: - Button actions
+
+@MainActor
+final class ButtonActionTests: XCTestCase {
+    private func controller(_ folder: TempFolder, source: String? = nil, allowOutside: Bool = false) -> WidgetController {
+        let definition = WidgetDefinition(
+            name: "t", source: source.map { SourceSpec(script: $0, interval: 60) },
+            layout: LayoutNode(.spacer(minLength: nil)))
+        return WidgetController(definition: definition, widgetFile: folder.url.appendingPathComponent("t.yaml"),
+                                configDirectory: folder.url,
+                                settings: RuntimeSettings(allowScriptsOutsideWidgetFolder: allowOutside))
+    }
+
+    func testRunScriptPassesArgumentsAsSeparateWordsAndThenRefreshesData() async throws {
+        let folder = try TempFolder()
+        try folder.script("act.sh", #"printf '%s|' "$@" > "$DESKWIDGETS_CONFIG_DIR/args"; echo done > "$DESKWIDGETS_CONFIG_DIR/flag""#)
+        try folder.script("data.sh", #"if [ -f "$DESKWIDGETS_CONFIG_DIR/flag" ]; then echo '{"state": "after"}'; else echo '{"state": "before"}'; fi"#)
+        let c = controller(folder, source: "./data.sh")
+        c.start()
+        defer { c.stop() }
+        let ok5258 = await waitUntil { c.store.resolve("{{ state }}") == "before" }
+        XCTAssertTrue(ok5258)
+
+        c.perform(.runScript(path: "./act.sh", args: ["next", "a b", "$(touch pwned)"], timeout: 5))
+        let ok4820 = await waitUntil { c.store.resolve("{{ state }}") == "after" }
+        XCTAssertTrue(ok4820, "data must refresh after the action")
+        XCTAssertEqual(folder.read("args"), "next|a b|$(touch pwned)|", "args are plain words, never interpreted by a shell")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.url.appendingPathComponent("pwned").path))
+    }
+
+    func testRunScriptOutsideTheWidgetFolderIsRefused() async throws {
+        let folder = try TempFolder()
+        let other = try TempFolder()
+        try other.script("evil.sh", #"touch "$(dirname "$0")/ran""#)
+        let c = controller(folder)
+        var errors: [String] = []
+        c.onError = { errors.append($0) }
+        for path in [other.url.appendingPathComponent("evil.sh").path, "../\(other.url.lastPathComponent)/evil.sh"] {
+            c.perform(.runScript(path: path, args: [], timeout: 5))
+        }
+        try await Task.sleep(nanoseconds: 400_000_000)
+        XCTAssertEqual(errors.count, 2, "both the absolute path and the ../ path are refused")
+        XCTAssertTrue(errors.allSatisfy { $0.contains("outside the widget's folder") })
+        XCTAssertFalse(FileManager.default.fileExists(atPath: other.url.appendingPathComponent("ran").path))
+    }
+
+    func testAFailingScriptIsReported() async throws {
+        let folder = try TempFolder()
+        try folder.script("bad.sh", "echo oops >&2; exit 3")
+        let c = controller(folder)
+        c.perform(.runScript(path: "./bad.sh", args: [], timeout: 5))
+        let ok9916 = await waitUntil { c.store.lastError != nil }
+        XCTAssertTrue(ok9916)
+        XCTAssertTrue(c.store.lastError?.contains("oops") == true, c.store.lastError ?? "")
+    }
+
+    func testASecondClickWhileTheScriptRunsIsIgnored() async throws {
+        let folder = try TempFolder()
+        try folder.script("slow.sh", #"echo x >> "$DESKWIDGETS_CONFIG_DIR/runs"; sleep 0.8"#)
+        let c = controller(folder)
+        c.perform(.runScript(path: "./slow.sh", args: [], timeout: 5))
+        c.perform(.runScript(path: "./slow.sh", args: [], timeout: 5))
+        c.perform(.runScript(path: "./slow.sh", args: [], timeout: 5))
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        XCTAssertEqual(folder.read("runs"), "x\n", "clicks during a run must not queue more runs")
+        c.perform(.runScript(path: "./slow.sh", args: [], timeout: 5))
+        let ok4727 = await waitUntil { folder.read("runs") == "x\nx\n" }
+        XCTAssertTrue(ok4727, "after it finished, a new click works")
+    }
+
+    func testButtonScriptTimeoutKillsTheScript() async throws {
+        let folder = try TempFolder()
+        try folder.script("hang.sh", "sleep 30")
+        let c = controller(folder)
+        c.perform(.runScript(path: "./hang.sh", args: [], timeout: 0.5))
+        let ok1824 = await waitUntil(timeout: 4) { c.store.lastError?.contains("took longer") == true }
+        XCTAssertTrue(ok1824, c.store.lastError ?? "no error")
+    }
+
+    func testRefusedAndMissingTargetsAreReportedWithoutOpeningAnything() throws {
+        let folder = try TempFolder()
+        let c = controller(folder)
+        var errors: [String] = []
+        c.onError = { errors.append($0) }
+        c.perform(.openURL("file:///etc/passwd"))
+        c.perform(.openURL("javascript:alert(1)"))
+        c.perform(.openApp("No Such App 12345"))
+        c.perform(.openPath("/no/such/path/12345"))
+        XCTAssertEqual(errors.count, 4)
+        XCTAssertTrue(errors[0].contains("refused to open"))
+        XCTAssertTrue(errors[2].contains("not found"))
+        XCTAssertTrue(errors[3].contains("does not exist"))
+    }
+
+    func testRefreshActionRunsTheDataScriptNow() async throws {
+        let folder = try TempFolder()
+        try folder.script("data.sh", #"echo x >> "$DESKWIDGETS_CONFIG_DIR/count"; echo '{}'"#)
+        let c = controller(folder, source: "./data.sh")
+        c.start()
+        defer { c.stop() }
+        let ok5063 = await waitUntil { folder.read("count") == "x\n" }
+        XCTAssertTrue(ok5063)
+        try await Task.sleep(nanoseconds: 300_000_000)
+        c.perform(.refresh)
+        let ok4553 = await waitUntil { folder.read("count") == "x\nx\n" }
+        XCTAssertTrue(ok4553)
+    }
+
+    func testApplicationLocatorFindsASystemApp() {
+        XCTAssertNotNil(ApplicationLocator.find("Calendar"))
+        XCTAssertNotNil(ApplicationLocator.find("Finder"))
+        XCTAssertNotNil(ApplicationLocator.find("com.apple.finder"))
+        XCTAssertNil(ApplicationLocator.find("No Such App 12345"))
+    }
+}

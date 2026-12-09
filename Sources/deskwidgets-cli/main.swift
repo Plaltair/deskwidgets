@@ -36,21 +36,26 @@ func check(_ url: URL) -> (WidgetDefinition?, errors: Int, warnings: Int) {
         return (nil, 1, warnings)
     }
     var errors = 0
-    if let source = definition.source {
-        let name = url.lastPathComponent
-        if let script = ScriptPath.resolve(source.script, widgetFile: url) {
+    var scripts: [(path: String, what: String)] = []
+    if let source = definition.source { scripts.append((source.script, "script")) }
+    for button in definition.layout.buttons {
+        if case .runScript(let path, _, _) = button.action { scripts.append((path, "button script")) }
+    }
+    let name = url.lastPathComponent
+    for (path, what) in scripts {
+        if let script = ScriptPath.resolve(path, widgetFile: url) {
             if !FileManager.default.fileExists(atPath: script.path) {
-                printErr("\(name): warning: script not found: \(source.script)"); warnings += 1
+                printErr("\(name): warning: \(what) not found: \(path)"); warnings += 1
             } else {
                 if !FileManager.default.isExecutableFile(atPath: script.path) {
-                    printErr("\(name): warning: script is not executable (chmod +x \(source.script))"); warnings += 1
+                    printErr("\(name): warning: \(what) is not executable (chmod +x \(path))"); warnings += 1
                 }
                 if let text = try? String(contentsOf: script, encoding: .utf8) {
-                    for w in SuspiciousPatternScanner.scan(text, file: source.script) { printErr("\(w)"); warnings += 1 }
+                    for w in SuspiciousPatternScanner.scan(text, file: path) { printErr("\(w)"); warnings += 1 }
                 }
             }
         } else {
-            printErr("\(name): error: script '\(source.script)' is outside the widget's folder; scripts must live next to the widget file")
+            printErr("\(name): error: \(what) '\(path)' is outside the widget's folder; scripts must live next to the widget file")
             errors += 1
         }
     }

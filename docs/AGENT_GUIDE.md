@@ -81,6 +81,7 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 | `bar` | `value`, `max` (default 100), `color`, `bar_height` (default 6) |
 | `gauge` | `value`, `max` (default 100), `size` (default 56), `line_width` (default 6), `color`, `label` |
 | `image` | `path` (file inside the widget's folder), `fit` (`fit` `fill`), `radius` |
+| `button` | `label`, `icon`, `help`, `size`, `color`, `look` (`filled` `plain`), `action` (see below) |
 | `spacer` | `min_length` |
 
 - Weights: `ultraLight thin light regular medium semibold bold heavy black`. Designs: `default rounded monospaced serif`.
@@ -90,10 +91,25 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 - `max` on `bar`/`gauge` is a plain number, never a template.
 - `bar.value` and `gauge.value` are templates; `bar` and `gauge` animate unless the user turned on Reduce Motion.
 - Font `weight` and `design`, like every number, are literals: a template cannot choose them. Vary the **color** instead.
-- Not available yet: `sparkline`, `list`, `button`. Do not use them. Say so to the user and suggest a `text` or `bar` instead.
+- Not available yet: `sparkline`, `list`. Do not use them. Say so to the user and suggest a `text` or `bar` instead.
+- A widget with a `button` must have `click_through: false` (or leave the key out). With `true`, the validator reports an error.
 - Put a `spacer` between items in an `hstack` to push them apart. Text next to a spacer keeps the room it needs.
 
-**Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `image.path`, and any color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
+### Buttons
+
+`action` has exactly one of these keys:
+
+| Key | Does |
+|---|---|
+| `open_url: "https://..."` | opens an address. Only `http`, `https`, `mailto`, `x-apple.systempreferences`. May contain a template |
+| `open_app: Calendar` | opens an app by name or bundle id (fixed text, no template) |
+| `open_path: "~/Documents"` | opens a file or folder (fixed text) |
+| `run_script: ./scripts/x.sh` | runs a script from the widget's folder, then refreshes the data. Optional `args: [a, b]` (fixed words) and `timeout` (default `10s`) |
+| `refresh: true` | runs the data script now |
+
+A button needs a `label` or an `icon`; an icon-only button also needs `help` (tooltip and VoiceOver text). There is **no** action that runs a command line or `shell:`: if the user wants something done, put it in a script in the widget's folder and call it with `run_script`. A button script is a script like any other (section 5), and the same safety rules apply (section 9). Only one runs at a time.
+
+**Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `image.path`, `button.label`, `button.icon`, `open_url`, and any color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
 
 ## 4. Templates
 
@@ -221,6 +237,27 @@ layout:
       line_limit: 2
 ```
 
+A button that runs a script and one that opens an app (the widget must not be click-through):
+
+```yaml widget
+name: player
+position: bottom-left
+offset: { x: 24, y: -24 }
+click_through: false
+source: { script: ./scripts/now.sh, interval: 3s }   # prints {"title": "Song"}
+layout:
+  type: hstack
+  spacing: 8
+  padding: 12
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - { type: button, icon: backward.fill, help: Previous, look: plain, action: { run_script: ./scripts/control.sh, args: [previous] } }
+    - { type: button, icon: playpause.fill, help: Play or pause, look: plain, action: { run_script: ./scripts/control.sh, args: [playpause] } }
+    - { type: button, icon: forward.fill, help: Next, look: plain, action: { run_script: ./scripts/control.sh, args: [next] } }
+    - { type: text, value: "{{ title | default('') }}", font: { size: 13, weight: medium }, line_limit: 1 }
+    - { type: button, label: Music, action: { open_app: Music } }
+```
+
 Time from a timestamp (the script prints `{"time": 1796819135}`; `date` formats it):
 
 ```yaml widget
@@ -250,6 +287,10 @@ Working, tested widgets with their scripts are in `Examples/widgets/`: copy thei
 | `invalid color 'red'` | use `#RRGGBB` or a named color from section 3 |
 | `max must be a number` | `max` is a literal number, not a template |
 | `script '../x.sh' is outside the widget's folder` | move the script into `scripts/` next to the YAML |
+| `this widget has a button, so click_through must be false` | remove `click_through: true` |
+| `a button with only an icon needs 'help'` | add `help: "what it does"` |
+| `open_url '...' is not allowed` | only `http`, `https`, `mailto` and system-settings addresses |
+| `action takes only one of ...` | keep a single key in `action` |
 | `script not found` (warning) | the path in `source.script` does not exist yet |
 | `script is not executable` (warning) | `chmod +x` it |
 
@@ -267,11 +308,12 @@ Working, tested widgets with their scripts are in `Examples/widgets/`: copy thei
 - DeskWidgets itself makes no network requests. If a script uses the network (`curl`), say so explicitly, say which host receives what (for example the user's location and IP address), and keep the call to the minimum interval that makes sense. Prefer no network.
 - Do not put secrets (API keys, tokens) in a widget or script that might be shared. Read them from a file the user controls and say where.
 - `deskwidgets validate` warns about risky patterns such as `curl | sh`. It is a heuristic, **not a sandbox**: a clean result does not mean a script is safe.
+- A button runs a script on a click, with the user's permissions: say in a sentence what each button does, and never make a button delete, upload or change files without the user asking for exactly that.
 - Do not turn on `allow_scripts_outside_widget_folder` in `config.yaml` to make a script work; move the script instead.
 
 ## 10. Do not
 
-- Invent keys, components (`list`, `sparkline`, `button`, `html`), filters or template syntax.
+- Invent keys, components (`list`, `sparkline`, `html`), actions (`shell`, `command`), filters or template syntax.
 - Use arithmetic, string `+`, or functions in `{{ }}`.
 - Put a `{{ }}` in `max`, `width`, `font.size`, `spacing` or `position`.
 - Use CSS color names or `rgb()`.

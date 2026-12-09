@@ -17,7 +17,8 @@ public final class DesktopPresenter: WidgetManagerDelegate {
         }
         windows.show(id: widget.name, definition: widget.definition, store: widget.controller.store,
                      theme: WidgetTheme(global: manager.globalConfig, definition: widget.definition),
-                     widgetFile: widget.file)
+                     widgetFile: widget.file,
+                     performAction: { [weak controller = widget.controller] in controller?.perform($0) })
     }
 
     public func widgetManager(_ manager: WidgetManager, hideWidgetNamed name: String) {

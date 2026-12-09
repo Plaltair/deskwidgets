@@ -45,7 +45,7 @@ final class AgentGuideTests: XCTestCase {
 
     func testGuideCoversEveryAnchorComponentAndFilter() {
         for anchor in WidgetAnchor.allCases { XCTAssertTrue(guide.contains("`\(anchor.rawValue)`"), anchor.rawValue) }
-        for type in ["vstack", "hstack", "zstack", "text", "icon", "bar", "gauge", "image", "spacer"] {
+        for type in ["vstack", "hstack", "zstack", "text", "icon", "bar", "gauge", "image", "button", "spacer"] {
             XCTAssertTrue(guide.contains("| `\(type)` |"), "component \(type) missing")
         }
         for filter in ["round", "int", "default", "date", "upper", "lower", "trim", "truncate"] {
@@ -57,7 +57,7 @@ final class AgentGuideTests: XCTestCase {
         let layouts = [
             "{ type: vstack, children: [] }", "{ type: hstack, children: [] }", "{ type: zstack, children: [] }",
             "{ type: text, value: x }", "{ type: icon, name: sun.max }", "{ type: bar, value: 5 }",
-            "{ type: gauge, value: 5 }", "{ type: image, path: a.png }", "{ type: spacer }",
+            "{ type: gauge, value: 5 }", "{ type: image, path: a.png }", "{ type: button, label: Go, action: { refresh: true } }", "{ type: spacer }",
         ]
         for layout in layouts { XCTAssertNil(error(for: widget(layout: layout)), layout) }
     }
@@ -105,8 +105,26 @@ final class AgentGuideTests: XCTestCase {
         XCTAssertNotNil(error(for: widget(layout: "{ type: text, value: x }", extra: "position: \"{{ a }}\"\n")))
     }
 
+    func testButtonClaimsInTheGuideAreTrue() {
+        // every action key and every look the guide lists is accepted
+        for action in ["open_url: \"https://a.b\"", "open_app: Calendar", "open_path: \"~/x\"", "run_script: ./s.sh", "refresh: true"] {
+            XCTAssertNil(error(for: widget(layout: "{ type: button, label: Go, action: { \(action) } }")), action)
+            XCTAssertTrue(guide.contains(action.components(separatedBy: ":").first ?? ""), action)
+        }
+        for look in ["filled", "plain"] {
+            XCTAssertNil(error(for: widget(layout: "{ type: button, label: Go, look: \(look), action: { refresh: true } }")), look)
+        }
+        // what the guide says cannot be done really cannot
+        XCTAssertNotNil(error(for: widget(layout: "{ type: button, label: Go, action: { shell: ls } }")))
+        XCTAssertNotNil(error(for: widget(layout: "{ type: button, label: Go, action: { open_url: \"file:///etc/passwd\" } }")))
+        XCTAssertTrue(error(for: widget(layout: "{ type: button, label: Go, action: { refresh: true } }", extra: "click_through: true\n"))?
+            .contains("click_through must be false") == true)
+        XCTAssertTrue(error(for: widget(layout: "{ type: button, icon: play, action: { refresh: true } }"))?
+            .contains("needs 'help'") == true)
+    }
+
     func testComponentsTheGuideSaysDoNotExistAreRejected() {
-        for type in ["list", "sparkline", "button", "html"] {
+        for type in ["list", "sparkline", "html"] {
             XCTAssertNotNil(error(for: widget(layout: "{ type: \(type) }")), type)
             XCTAssertTrue(guide.contains(type), "the guide should warn about \(type)")
         }

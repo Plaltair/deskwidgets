@@ -11,6 +11,7 @@ DeskWidgets runs **scripts you or someone else wrote, with your user's permissio
 - Scripts must live **inside the widget's folder**. A `script:` path that escapes it (`../`, absolute paths, symlinks out) is rejected unless you set `allow_scripts_outside_widget_folder: true` in `config.yaml`.
 - Template expressions (`{{ ... }}`) are a closed language: they cannot run code or read files.
 - `image` paths are confined to the widget's folder.
+- **Buttons** can only do what a fixed list of actions allows. `run_script` follows every rule above for scripts (inside the widget's folder, clean environment, timeout) and its arguments are passed as separate words, never through a shell. `open_url` opens only `http`, `https`, `mailto` and system-settings addresses, even when the address comes from a template. `open_app` and `open_path` take fixed values written in the widget file, never data from a script. Opening a file or app is as trusted as the widget file that names it.
 
 ## What it does not protect you from
 

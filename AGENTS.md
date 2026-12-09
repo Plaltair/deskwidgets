@@ -42,4 +42,4 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 ## Status
 
-Milestones 1–6 are done, plus the agent guide. Next is 7 (distribution): GitHub Actions build/test, signed and notarized release workflow, Homebrew cask draft. Still missing: `sparkline`, `list` and `button` components, screenshots/GIF for the README.
+Milestones 1–6 are done, plus the agent guide. Next is 7 (distribution): GitHub Actions build/test, signed and notarized release workflow, Homebrew cask draft. Buttons exist (closed set of actions, see `ActionPolicy`; never add a free command-line action). Still missing: `sparkline` and `list` components, screenshots/GIF for the README.

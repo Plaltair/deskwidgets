@@ -46,6 +46,7 @@ public final class WidgetController {
     private let settings: RuntimeSettings
     private var timer: DispatchSourceTimer?
     private var runTask: Task<Void, Never>?
+    private var actionTask: Task<Void, Never>?
     private var isRunning = false
     private var tickCount = 0
     private var asleep = false
@@ -85,6 +86,8 @@ public final class WidgetController {
         timer = nil
         runTask?.cancel()
         runTask = nil
+        actionTask?.cancel()
+        actionTask = nil
         isRunning = false
         observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         observers = []
@@ -96,6 +99,66 @@ public final class WidgetController {
         isRunning = true
         runTask = Task { [weak self] in
             await self?.execute()
+        }
+    }
+
+    // MARK: Button actions
+
+    /// Carries out a button's action. Failures are reported like script errors (menu bar *Errors* list).
+    ///
+    /// Templates in `open_url` must already be filled in. Anything that is not allowed (a URL scheme
+    /// outside ``ActionPolicy``, a script outside the widget's folder) is refused and reported.
+    public func perform(_ action: ButtonAction) {
+        switch action {
+        case .openURL(let text):
+            guard let url = ActionPolicy.url(text) else {
+                report("button: refused to open '\(text)' (allowed schemes: \(ActionPolicy.allowedURLSchemes.sorted().joined(separator: ", ")))")
+                return
+            }
+            NSWorkspace.shared.open(url)
+        case .openApp(let name):
+            guard let url = ApplicationLocator.find(name) else {
+                report("button: app '\(name)' not found")
+                return
+            }
+            NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+        case .openPath(let path):
+            let expanded = ActionPolicy.expandHome(path)
+            guard FileManager.default.fileExists(atPath: expanded) else {
+                report("button: '\(path)' does not exist")
+                return
+            }
+            NSWorkspace.shared.open(URL(fileURLWithPath: expanded))
+        case .runScript(let path, let args, let timeout):
+            runActionScript(path: path, args: args, timeout: timeout)
+        case .refresh:
+            refresh()
+        }
+    }
+
+    /// One button script at a time: a second click while it runs is ignored.
+    private func runActionScript(path: String, args: [String], timeout: TimeInterval) {
+        guard actionTask == nil else { return }
+        guard let script = ScriptPath.resolve(path, widgetFile: widgetFile,
+                                              allowOutside: settings.allowScriptsOutsideWidgetFolder) else {
+            report("button: script '\(path)' is outside the widget's folder; scripts must live next to the widget file")
+            return
+        }
+        let request = ScriptRequest(
+            executable: script, arguments: args,
+            workingDirectory: widgetFile.deletingLastPathComponent(),
+            environment: ScriptEnvironment.make(widgetName: definition.name, configDirectory: configDirectory),
+            timeout: timeout, maxOutputBytes: settings.maxOutputBytes)
+        actionTask = Task { [weak self] in
+            do {
+                _ = try await ScriptRunner.run(request)
+                await MainActor.run { self?.refresh() }
+            } catch ScriptError.cancelled {
+            } catch is CancellationError {
+            } catch {
+                await MainActor.run { self?.report("button: \(error.localizedDescription)") }
+            }
+            await MainActor.run { self?.actionTask = nil }
         }
     }
 
@@ -136,7 +199,7 @@ public final class WidgetController {
         }
     }
 
-    private func report(_ message: String) {
+    fileprivate func report(_ message: String) {
         store.fail(message)
         if message != lastReportedError {
             lastReportedError = message
@@ -163,5 +226,17 @@ enum PowerSource {
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
               let type = IOPSGetProvidingPowerSourceType(info)?.takeRetainedValue() as String? else { return false }
         return type == kIOPSBatteryPowerValue
+    }
+}
+
+/// Finds an app by name or bundle identifier.
+enum ApplicationLocator {
+    @MainActor static func find(_ name: String) -> URL? {
+        if ActionPolicy.isBundleIdentifier(name) {
+            return NSWorkspace.shared.urlForApplication(withBundleIdentifier: name)
+        }
+        return ActionPolicy.applicationCandidates(name)
+            .first { FileManager.default.fileExists(atPath: $0) }
+            .map { URL(fileURLWithPath: $0) }
     }
 }
