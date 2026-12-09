@@ -7,7 +7,7 @@ click_through: false
 
 source:
   script: ./scripts/now-playing.sh
-  interval: 3s
+  interval: 5s
   timeout: 5s
   format: json
 
