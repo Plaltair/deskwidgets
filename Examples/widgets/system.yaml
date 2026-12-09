@@ -6,7 +6,7 @@ click_through: true
 
 source:
   script: ./scripts/system.sh
-  interval: 2s
+  interval: 3s
   format: json
 
 layout:

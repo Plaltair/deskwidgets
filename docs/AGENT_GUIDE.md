@@ -57,7 +57,7 @@ Unknown keys are errors. Do not invent keys.
 | `timeout` | `5s` | the run is killed after this |
 | `format` | `json` | `json`, `text` or `lines` |
 
-Pick the interval from how fast the data changes: clock `1s`, CPU `2s`, battery `30s`, weather `10m`. Short intervals cost battery.
+Pick the interval from how fast the data changes: clock `1s`, CPU `2s`, battery `30s`, weather `10m`. Short intervals cost battery: every run starts a process (`osascript` is the slowest), so use the longest interval that still looks right (the examples use `1s` only for a clock with seconds, `3s` for CPU, `4s` for the slideshow).
 
 What templates see:
 
