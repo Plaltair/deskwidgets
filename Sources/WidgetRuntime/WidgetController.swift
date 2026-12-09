@@ -10,12 +10,22 @@ public struct RuntimeSettings: Equatable, Sendable {
     /// On battery power, run a script only every Nth tick. `1` disables the reduction.
     public var batteryIntervalMultiplier: Int
     public var maxOutputBytes: Int
+    /// No script runs more often than this.
+    public var refreshFloor: TimeInterval
 
     public init(allowScriptsOutsideWidgetFolder: Bool = false, batteryIntervalMultiplier: Int = 1,
-                maxOutputBytes: Int = 1_048_576) {
+                maxOutputBytes: Int = 1_048_576, refreshFloor: TimeInterval = SourceSpec.minimumInterval) {
         self.allowScriptsOutsideWidgetFolder = allowScriptsOutsideWidgetFolder
         self.batteryIntervalMultiplier = max(1, batteryIntervalMultiplier)
         self.maxOutputBytes = maxOutputBytes
+        self.refreshFloor = refreshFloor
+    }
+
+    /// Settings derived from the user's `config.yaml`.
+    public init(_ config: GlobalConfig) {
+        self.init(allowScriptsOutsideWidgetFolder: config.allowScriptsOutsideWidgetFolder,
+                  batteryIntervalMultiplier: config.batteryIntervalMultiplier,
+                  refreshFloor: config.refreshFloor)
     }
 }
 
@@ -58,9 +68,10 @@ public final class WidgetController {
         guard timer == nil, let source = definition.source else { return }
         observeSleep()
         refresh()
+        let interval = max(source.interval, settings.refreshFloor)
         let timer = DispatchSource.makeTimerSource(queue: .main)
-        let leeway = DispatchTimeInterval.milliseconds(Int(max(50, source.interval * 100)))
-        timer.schedule(deadline: .now() + source.interval, repeating: source.interval, leeway: leeway)
+        let leeway = DispatchTimeInterval.milliseconds(Int(max(50, interval * 100)))
+        timer.schedule(deadline: .now() + interval, repeating: interval, leeway: leeway)
         timer.setEventHandler { [weak self] in
             MainActor.assumeIsolated { self?.tick() }
         }

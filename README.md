@@ -1,12 +1,12 @@
 # DeskWidgets
 
-Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 3 (scripts and templates)**.
+Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **milestone 4 (hot reload and error handling)**.
 
 ## Getting started in 2 minutes
 
-Open `deskwidgets.xcodeproj` in Xcode and press Run (⌘R). A clock appears at the top-right of the main display (all Spaces, below normal windows) and a menu bar icon lets you toggle it or quit.
+Open `deskwidgets.xcodeproj` in Xcode and press Run (⌘R). A grid icon appears in the menu bar. Choose **New Example Widget** and a clock shows up at the top-right of your desktop (on all Spaces, below normal windows). Open the config folder from the same menu, edit `widgets/example.yaml`, save: the widget updates instantly. Make a typo and the widget keeps running while the menu shows the error with its line number.
 
-The libraries (`WidgetCore`, `WidgetUI`) live in the Swift package at the repository root; the menu bar app is the Xcode target in `deskwidgets/`. The app is **not sandboxed** on purpose: widget scripts must run with the user's permissions (see the upcoming `SECURITY.md`).
+The libraries (`WidgetCore`, `WidgetRuntime`, `WidgetUI`) live in the Swift package at the repository root; the menu bar app is the Xcode target in `deskwidgets/`. The app is **not sandboxed** on purpose: widget scripts must run with the user's permissions (see the upcoming `SECURITY.md`).
 
 ### Command line
 
@@ -18,7 +18,7 @@ swift run deskwidgets list
 swift test                                          # unit tests
 ```
 
-`run` runs the widget's script on its interval and updates the widget live.
+`run` runs the widget's script on its interval and updates the widget live; edits to the file are applied automatically.
 See [configuration](docs/configuration.md), [components](docs/components.md) and [writing scripts](docs/writing-scripts.md).
 
 ## Dependencies
@@ -32,7 +32,7 @@ See [configuration](docs/configuration.md), [components](docs/components.md) and
 1. Prototype (done): menu bar app + hardcoded clock panel
 2. Config and layout (done): YAML parser, validation, SwiftUI renderer, CLI
 3. Scripts and templates (done): script runner with timeout and process-group kill, template engine, live updates
-4. Hot reload and error handling
+4. Hot reload and error handling (done): FSEvents watcher, last-valid fallback, error list in the menu, `config.yaml`
 5. Multi-monitor and polish
 6. Examples and docs
 7. Distribution

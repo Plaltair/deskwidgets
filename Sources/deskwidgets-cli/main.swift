@@ -94,86 +94,53 @@ func list() -> Int32 {
     return failed ? 1 : 0
 }
 
-let starterWidget = """
-name: %NAME%
-position: top-right
-offset: { x: -24, y: 24 }
-click_through: true
-
-source:
-  script: ./scripts/%NAME%.sh
-  interval: 2s
-  timeout: 5s
-  format: json
-
-layout:
-  type: vstack
-  spacing: 6
-  padding: 12
-  background: { material: hudWindow, radius: 14 }
-  children:
-    - type: text
-      value: "Value: {{ value | default(\"n/a\") }}"
-      font: { size: 16, weight: semibold }
-    - type: bar
-      value: "{{ value }}"
-      max: 100
-      color: "#4ADE80"
-"""
-
-let starterScript = """
-#!/bin/sh
-# Prints JSON on stdout. DeskWidgets passes DESKWIDGETS_WIDGET_NAME and DESKWIDGETS_CONFIG_DIR.
-echo '{"value": 42}'
-"""
-
 func scaffold(_ args: [String]) -> Int32 {
     guard let name = args.first else { printErr("usage: deskwidgets new <name>"); return 2 }
-    guard !name.isEmpty, name.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
+    do {
+        let created = try Scaffold.create(name: name, in: ConfigPaths.widgetsDirectory())
+        print("Created \(created.widget.path)\nCreated \(created.script.path)")
+        return 0
+    } catch ScaffoldError.invalidName {
         printErr("error: invalid name '\(name)' (use letters, numbers, '-' and '_')")
         return 2
-    }
-    let dir = ConfigPaths.widgetsDirectory()
-    let widget = dir.appendingPathComponent("\(name).yaml")
-    let script = dir.appendingPathComponent("scripts/\(name).sh")
-    guard !FileManager.default.fileExists(atPath: widget.path) else {
-        printErr("error: \(widget.path) already exists")
-        return 1
-    }
-    do {
-        try FileManager.default.createDirectory(at: script.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try starterWidget.replacingOccurrences(of: "%NAME%", with: name).write(to: widget, atomically: true, encoding: .utf8)
-        if !FileManager.default.fileExists(atPath: script.path) {
-            try starterScript.write(to: script, atomically: true, encoding: .utf8)
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
-        }
     } catch {
         printErr("error: \(error.localizedDescription)")
         return 1
     }
-    print("Created \(widget.path)\nCreated \(script.path)")
-    return 0
+}
+
+/// Prints issues once each, so a hot reload reports only what is new.
+@MainActor
+final class IssuePrinter {
+    private var printed = Set<String>()
+    func report(_ manager: WidgetManager) {
+        let current = Set(manager.issues.map(\.text))
+        for issue in manager.issues where !printed.contains(issue.text) { printErr(issue.text) }
+        printed = current
+    }
 }
 
 func run(_ args: [String]) -> Int32 {
     guard let path = args.first else { printErr("usage: deskwidgets run <file>"); return 2 }
-    let (definition, errors, _) = check(fileURL(path))
-    guard let definition, errors == 0 else { return 1 }
-    print("Previewing '\(definition.name)'. Press Ctrl-C to quit.")
     let widgetFile = fileURL(path)
+    let (definition, errors, _) = check(widgetFile)
+    guard let definition, errors == 0 else { return 1 }
+    print("Previewing '\(definition.name)'. Edits to the file are applied automatically. Press Ctrl-C to quit.")
     signal(SIGINT) { _ in exit(0) }
     MainActor.assumeIsolated {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let controller = WidgetController(definition: definition, widgetFile: widgetFile,
-                                          configDirectory: ConfigPaths.configDirectory())
-        controller.onError = { printErr("\(definition.name): \($0)") }
-        let windows = DesktopWindowManager()
-        windows.show(id: definition.name, definition: definition, store: controller.store)
-        controller.start()
+        // Preview must not remember enabled/disabled choices made in the menu bar app.
+        let defaults = UserDefaults(suiteName: "deskwidgets.cli-preview") ?? .standard
+        defaults.removeObject(forKey: "DeskWidgets.disabledWidgets")
+        let manager = WidgetManager(configDirectory: ConfigPaths.configDirectory(), onlyFile: widgetFile, defaults: defaults)
+        let presenter = DesktopPresenter()
+        let printer = IssuePrinter()
+        presenter.onUpdate = { printer.report($0) }
+        manager.delegate = presenter
+        manager.start()
         app.run()
-        controller.stop()
-        _ = windows
+        manager.stop()
     }
     return 0
 }

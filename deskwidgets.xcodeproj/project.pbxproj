@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		D10000000000000000000001 /* WidgetCore in Frameworks */ = {isa = PBXBuildFile; productRef = D10000000000000000000011 /* WidgetCore */; };
 		D10000000000000000000002 /* WidgetUI in Frameworks */ = {isa = PBXBuildFile; productRef = D10000000000000000000012 /* WidgetUI */; };
+		D10000000000000000000003 /* WidgetRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = D10000000000000000000013 /* WidgetRuntime */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +59,7 @@
 			files = (
 				D10000000000000000000001 /* WidgetCore in Frameworks */,
 				D10000000000000000000002 /* WidgetUI in Frameworks */,
+				D10000000000000000000003 /* WidgetRuntime in Frameworks */,
 			);
 		};
 		BFE73BF930C96ACC00945808 /* Frameworks */ = {
@@ -113,6 +115,7 @@
 			packageProductDependencies = (
 				D10000000000000000000011 /* WidgetCore */,
 				D10000000000000000000012 /* WidgetUI */,
+				D10000000000000000000013 /* WidgetRuntime */,
 			);
 			productName = deskwidgets;
 			productReference = BFE73BEF30C96ACB00945808 /* deskwidgets.app */;
@@ -574,6 +577,10 @@
 		D10000000000000000000012 /* WidgetUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WidgetUI;
+		};
+		D10000000000000000000013 /* WidgetRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WidgetRuntime;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

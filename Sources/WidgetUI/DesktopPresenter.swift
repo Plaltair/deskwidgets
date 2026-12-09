@@ -1,0 +1,25 @@
+import AppKit
+import WidgetCore
+import WidgetRuntime
+
+/// Shows a ``WidgetManager``'s widgets as desktop panels.
+@MainActor
+public final class DesktopPresenter: WidgetManagerDelegate {
+    public let windows = DesktopWindowManager()
+    /// Called whenever widgets or issues change, for refreshing menus.
+    public var onUpdate: ((WidgetManager) -> Void)?
+
+    public init() {}
+
+    public func widgetManager(_ manager: WidgetManager, show widget: LoadedWidget) {
+        windows.show(id: widget.name, definition: widget.definition, store: widget.controller.store)
+    }
+
+    public func widgetManager(_ manager: WidgetManager, hideWidgetNamed name: String) {
+        windows.hide(id: name)
+    }
+
+    public func widgetManagerDidUpdate(_ manager: WidgetManager) {
+        onUpdate?(manager)
+    }
+}

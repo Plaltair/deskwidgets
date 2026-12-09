@@ -1,44 +1,130 @@
 import AppKit
-import SwiftUI
 import WidgetCore
+import WidgetRuntime
 import WidgetUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let windows = DesktopWindowManager()
+    private let presenter = DesktopPresenter()
+    private var manager: WidgetManager?
     private var statusItem: NSStatusItem?
-    private let clockID = "clock"
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "clock", accessibilityDescription: "DeskWidgets")
         statusItem = item
-        rebuildMenu()
-        showClock()
+
+        let manager = WidgetManager(configDirectory: ConfigPaths.configDirectory())
+        manager.delegate = presenter
+        presenter.onUpdate = { [weak self] manager in self?.rebuildMenu(manager) }
+        self.manager = manager
+        rebuildMenu(manager)
+        manager.start()
     }
 
-    private func showClock() {
-        windows.show(id: clockID, anchor: .topRight, offset: CGPoint(x: -24, y: 24)) {
-            ClockWidgetView()
-        }
+    func applicationWillTerminate(_ notification: Notification) {
+        manager?.stop()
     }
 
-    private func rebuildMenu() {
+    // MARK: Menu
+
+    private func rebuildMenu(_ manager: WidgetManager) {
+        let issues = manager.issues
+        statusItem?.button?.image = NSImage(
+            systemSymbolName: issues.isEmpty ? "square.grid.2x2" : "exclamationmark.triangle",
+            accessibilityDescription: issues.isEmpty ? "DeskWidgets" : "DeskWidgets, \(issues.count) problem(s)")
+
         let menu = NSMenu()
-        let toggle = NSMenuItem(title: "Clock", action: #selector(toggleClock), keyEquivalent: "")
-        toggle.target = self
-        toggle.state = windows.isVisible(id: clockID) ? .on : .off
-        menu.addItem(toggle)
+        menu.addItem(header("Widgets"))
+        let widgets = manager.widgets
+        if widgets.isEmpty {
+            let none = NSMenuItem(title: "No widgets yet", action: nil, keyEquivalent: "")
+            none.isEnabled = false
+            menu.addItem(none)
+        }
+        let withScriptError = Set(issues.filter { $0.kind == .script }.map(\.file))
+        for widget in widgets {
+            let warn = withScriptError.contains(widget.file) ? "⚠︎ " : ""
+            let item = NSMenuItem(title: warn + widget.name, action: #selector(toggleWidget(_:)), keyEquivalent: "")
+            item.target = self
+            item.state = widget.isEnabled ? .on : .off
+            item.representedObject = widget.name
+            menu.addItem(item)
+        }
+
+        if !issues.isEmpty {
+            menu.addItem(.separator())
+            let errors = NSMenuItem(title: "Errors (\(issues.count))", action: nil, keyEquivalent: "")
+            let submenu = NSMenu()
+            for issue in issues {
+                let title = issue.text.count > 90 ? String(issue.text.prefix(90)) + "…" : issue.text
+                let entry = NSMenuItem(title: title, action: #selector(openIssue(_:)), keyEquivalent: "")
+                entry.target = self
+                entry.representedObject = issue.file
+                entry.toolTip = issue.text + "\nClick to open the file."
+                submenu.addItem(entry)
+            }
+            errors.submenu = submenu
+            menu.addItem(errors)
+        }
+
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quit DeskWidgets", action: #selector(quit), keyEquivalent: "q")
-        quit.target = self
+        menu.addItem(action("New Example Widget", #selector(createExample)))
+        let reload = action("Reload All", #selector(reloadAll))
+        reload.keyEquivalent = "r"
+        menu.addItem(reload)
+        menu.addItem(action("Open Config Folder", #selector(openConfigFolder)))
+        menu.addItem(.separator())
+        let quit = action("Quit DeskWidgets", #selector(quit))
+        quit.keyEquivalent = "q"
         menu.addItem(quit)
         statusItem?.menu = menu
     }
 
-    @objc private func toggleClock() {
-        if windows.isVisible(id: clockID) { windows.hide(id: clockID) } else { showClock() }
-        rebuildMenu()
+    private func header(_ title: String) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        item.isEnabled = false
+        return item
+    }
+
+    private func action(_ title: String, _ selector: Selector) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
+        item.target = self
+        return item
+    }
+
+    // MARK: Actions
+
+    @objc private func toggleWidget(_ sender: NSMenuItem) {
+        guard let name = sender.representedObject as? String, let manager else { return }
+        manager.setEnabled(!manager.isEnabled(name), widgetNamed: name)
+    }
+
+    @objc private func openIssue(_ sender: NSMenuItem) {
+        guard let file = sender.representedObject as? URL else { return }
+        NSWorkspace.shared.open(file)
+    }
+
+    @objc private func createExample() {
+        guard let manager else { return }
+        let name = Scaffold.freeName(base: "example", in: manager.widgetsDirectory)
+        do {
+            let created = try Scaffold.create(name: name, in: manager.widgetsDirectory)
+            manager.reload()
+            NSWorkspace.shared.activateFileViewerSelecting([created.widget])
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Could not create the example widget"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
+    }
+
+    @objc private func reloadAll() { manager?.reload() }
+
+    @objc private func openConfigFolder() {
+        guard let manager else { return }
+        try? FileManager.default.createDirectory(at: manager.widgetsDirectory, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(manager.configDirectory)
     }
 
     @objc private func quit() { NSApp.terminate(nil) }

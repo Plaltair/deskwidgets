@@ -41,7 +41,7 @@ public enum WidgetParser {
 
 // MARK: - Reader
 
-private struct Reader {
+struct Reader {
     let file: String?
 
     func error(_ message: String, at node: Node?) -> WidgetError {

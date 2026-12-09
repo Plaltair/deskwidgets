@@ -27,3 +27,29 @@ Unknown keys are errors, so typos are caught by `deskwidgets validate`.
 `#RRGGBB`, `#RRGGBBAA`, `primary`, `secondary`, `accent`, `white`, `black`, `clear`, or a `{{ template }}` that resolves to one of these.
 
 Templates (`{{ }}`) are described in [writing scripts](writing-scripts.md).
+
+## Hot reload
+
+The menu bar app watches the config folder. Save a file and the change is applied within a fraction of a second, without restarting anything:
+
+- **Edit** `widgets/*.yaml`: only the widgets whose definition changed are restarted.
+- **Add / delete** a file: the widget appears / disappears.
+- **Typo or invalid file**: the **last valid version keeps running** and the error is listed in the menu under *Errors*, with file, line and column (click it to open the file). Fix the file and the error clears by itself.
+- Two files with the same `name`: the second one is reported and ignored.
+- Script failures (non-zero exit, timeout, invalid output) are listed too; the widget keeps its last data.
+
+Scripts are not watched: they run fresh on every refresh, so edits apply on the next tick.
+
+## `config.yaml` (optional)
+
+Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors; an invalid file keeps the previous settings.
+
+| Key | Default | Notes |
+|---|---|---|
+| `refresh_floor` | `500ms` | No widget refreshes faster than this |
+| `allow_scripts_outside_widget_folder` | `false` | Lets `source.script` point outside the widget's folder. Leave off unless you know why you need it |
+| `battery_interval_multiplier` | `1` | On battery, scripts run only every Nth tick (`3` = three times less often) |
+
+## Menu bar app
+
+The menu lists every widget with a checkmark you can click to enable or disable it (remembered across launches), the *Errors* list, *New Example Widget*, *Reload All*, *Open Config Folder* and *Quit*. The icon turns into a warning triangle while there are errors.
