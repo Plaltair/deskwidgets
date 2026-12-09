@@ -35,7 +35,7 @@ layout:
 | Key | Values | Notes |
 |---|---|---|
 | `name` | letters, digits, `-`, `_` | required; equals the file name; unique |
-| `position` | `top-left` `top-right` `bottom-left` `bottom-right` `center` | default `top-left` |
+| `position` | `top-left` `top-right` `bottom-left` `bottom-right` `center` `top-center` `bottom-center` `left-center` `right-center` | default `top-left`. `top-center` = centered horizontally against the top edge; `left-center` = centered vertically against the left edge |
 | `offset` | `{ x: N, y: N }` | points from the anchor, see the sign rule below |
 | `display` | `main`, `0`, `1`, … or a display name | default `main` |
 | `theme` | `system` `light` `dark` | default follows the system |
@@ -44,7 +44,7 @@ layout:
 | `source` | mapping | optional; without it the widget is static |
 | `layout` | one component | required |
 
-**Offset sign rule (a common mistake).** `x` positive moves right and `y` positive moves **down**. From `top-right` use `{ x: -24, y: 24 }`. From `bottom-right` use `{ x: -24, y: -24 }`. A wrong sign places the widget off screen (the app then lists a warning).
+**Offset sign rule (a common mistake).** `x` positive moves right and `y` positive moves **down**. From `top-right` use `{ x: -24, y: 24 }`. From `bottom-right` use `{ x: -24, y: -24 }`. On `top-center` use `{ x: 0, y: 24 }`; on `left-center`, `{ x: 24, y: 0 }`. A wrong sign places the widget off screen (the app then lists a warning).
 
 Unknown keys are errors. Do not invent keys.
 

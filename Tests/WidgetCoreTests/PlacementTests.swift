@@ -74,4 +74,47 @@ final class PlacementTests: XCTestCase {
         XCTAssertTrue(message.contains("76% visible"), message)
         XCTAssertTrue(message.contains("use a negative x"))
     }
+
+    // MARK: Centered on one axis
+
+    func testTopCenterCentersHorizontally() {
+        let f = Placement.frame(anchor: .topCenter, offset: CGPoint(x: 0, y: 24), size: size, in: screen)
+        XCTAssertEqual(f.origin.x, 450)   // (1000 - 100) / 2
+        XCTAssertEqual(f.origin.y, 726)   // 800 - 50 - 24
+    }
+
+    func testBottomCenterSitsOnTheBottomEdge() {
+        let f = Placement.frame(anchor: .bottomCenter, offset: CGPoint(x: 10, y: -24), size: size, in: screen)
+        XCTAssertEqual(f.origin.x, 460)
+        XCTAssertEqual(f.origin.y, 24)
+    }
+
+    func testLeftCenterCentersVertically() {
+        let f = Placement.frame(anchor: .leftCenter, offset: CGPoint(x: 24, y: 0), size: size, in: screen)
+        XCTAssertEqual(f.origin.x, 24)
+        XCTAssertEqual(f.origin.y, 375)   // (800 - 50) / 2
+    }
+
+    func testRightCenterTouchesTheRightEdge() {
+        let f = Placement.frame(anchor: .rightCenter, offset: CGPoint(x: -24, y: 0), size: size, in: screen)
+        XCTAssertEqual(f.origin.x, 876)   // 1000 - 100 - 24
+        XCTAssertEqual(f.origin.y, 375)
+    }
+
+    func testCenteredAnchorsParseAndAreListedInErrors() throws {
+        for anchor in ["top-center", "bottom-center", "left-center", "right-center"] {
+            let d = try WidgetParser.parse(yaml: "name: t\nposition: \(anchor)\nlayout: { type: text, value: x }\n")
+            XCTAssertEqual(d.position.rawValue, anchor)
+        }
+        XCTAssertThrowsError(try WidgetParser.parse(yaml: "name: t\nposition: middle\nlayout: { type: text, value: x }\n")) {
+            XCTAssertTrue("\($0)".contains("top-center"), "the error must list the new values")
+        }
+    }
+
+    func testOffSignHintAlsoCoversCenteredAnchors() throws {
+        let offset = CGPoint(x: 0, y: 300)
+        let f = Placement.frame(anchor: .bottomCenter, offset: offset, size: size, in: screen)
+        let message = try XCTUnwrap(Placement.offScreenWarning(name: "w", anchor: .bottomCenter, offset: offset, frame: f, in: screen))
+        XCTAssertTrue(message.contains("use a negative y"))
+    }
 }

@@ -7,6 +7,14 @@ public enum WidgetAnchor: String, CaseIterable, Sendable {
     case bottomLeft = "bottom-left"
     case bottomRight = "bottom-right"
     case center
+    /// Centered horizontally, against the top edge.
+    case topCenter = "top-center"
+    /// Centered horizontally, against the bottom edge.
+    case bottomCenter = "bottom-center"
+    /// Centered vertically, against the left edge.
+    case leftCenter = "left-center"
+    /// Centered vertically, against the right edge.
+    case rightCenter = "right-center"
 }
 
 /// Pure placement math, kept free of AppKit so it can be unit tested.
@@ -33,6 +41,14 @@ public enum Placement {
             x = visibleFrame.maxX - size.width; y = visibleFrame.minY
         case .center:
             x = visibleFrame.midX - size.width / 2; y = visibleFrame.midY - size.height / 2
+        case .topCenter:
+            x = visibleFrame.midX - size.width / 2; y = visibleFrame.maxY - size.height
+        case .bottomCenter:
+            x = visibleFrame.midX - size.width / 2; y = visibleFrame.minY
+        case .leftCenter:
+            x = visibleFrame.minX; y = visibleFrame.midY - size.height / 2
+        case .rightCenter:
+            x = visibleFrame.maxX - size.width; y = visibleFrame.midY - size.height / 2
         }
         return CGRect(x: x + offset.x, y: y - offset.y, width: size.width, height: size.height)
     }
@@ -58,9 +74,9 @@ public enum Placement {
         let state = visible == 0 ? "is outside the screen" : "is partly outside the screen (\(Int((visible * 100).rounded()))% visible)"
         var hint = "Offsets are measured from the anchor: positive x moves right, positive y moves down."
         switch anchor {
-        case .bottomLeft where offset.y > 0, .bottomRight where offset.y > 0:
+        case .bottomLeft where offset.y > 0, .bottomRight where offset.y > 0, .bottomCenter where offset.y > 0:
             hint = "On a bottom anchor, a positive y moves down, off the screen: use a negative y."
-        case .topRight where offset.x > 0, .bottomRight where offset.x > 0:
+        case .topRight where offset.x > 0, .bottomRight where offset.x > 0, .rightCenter where offset.x > 0:
             hint = "On a right anchor, a positive x moves right, off the screen: use a negative x."
         default: break
         }
