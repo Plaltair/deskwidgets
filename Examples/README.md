@@ -1,12 +1,13 @@
 # Examples
 
-Seven widgets, each driven by a small script you can read in `widgets/scripts/`.
+Eight widgets, each driven by a small script you can read in `widgets/scripts/`.
 
 | Widget | Shows | Needs |
 | --- | --- | --- |
 | `clock` | Time and date | nothing |
 | `system` | CPU and memory bars | nothing |
 | `system-gauges` | CPU and memory as circular gauges | nothing |
+| `calendar` | The current month as a grid, today highlighted | nothing |
 | `battery` | Level, charging state, time left | nothing |
 | `now-playing` | Track in Music or Spotify | macOS asks to allow automation |
 | `weather` | Temperature and conditions | **network**: edit `LOCATION` in `weather.sh`; contacts wttr.in |

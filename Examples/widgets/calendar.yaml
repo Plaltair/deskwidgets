@@ -1,0 +1,97 @@
+# The current month as a grid, with today in the accent color. No tools to install.
+# The script prints the month as 6 rows of 7 cells; the widget lays them out with fixed keys
+# (templates have no loops), so the grid keeps the same size every month.
+name: calendar
+position: top-left
+offset: { x: 24, y: 280 }
+accent: "#F97316"
+click_through: true
+
+source:
+  script: ./scripts/calendar.sh
+  interval: 5m
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 8
+  padding: 14
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: text
+      value: "{{ title | default('') }}"
+      font: { size: 15, weight: semibold, design: rounded }
+    - type: vstack
+      spacing: 2
+      children:
+        - type: hstack
+          spacing: 0
+          children:
+            - { type: text, value: "{{ d0 }}", font: { size: 10, weight: medium }, color: secondary, width: 30 }
+            - { type: text, value: "{{ d1 }}", font: { size: 10, weight: medium }, color: secondary, width: 30 }
+            - { type: text, value: "{{ d2 }}", font: { size: 10, weight: medium }, color: secondary, width: 30 }
+            - { type: text, value: "{{ d3 }}", font: { size: 10, weight: medium }, color: secondary, width: 30 }
+            - { type: text, value: "{{ d4 }}", font: { size: 10, weight: medium }, color: secondary, width: 30 }
+            - { type: text, value: "{{ d5 }}", font: { size: 10, weight: medium }, color: secondary, width: 30 }
+            - { type: text, value: "{{ d6 }}", font: { size: 10, weight: medium }, color: secondary, width: 30 }
+        - type: hstack
+          spacing: 0
+          children:
+            - { type: text, value: "{{ w0[0] }}", font: { size: 13, weight: medium }, color: "{{ today == w0[0] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w0[1] }}", font: { size: 13, weight: medium }, color: "{{ today == w0[1] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w0[2] }}", font: { size: 13, weight: medium }, color: "{{ today == w0[2] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w0[3] }}", font: { size: 13, weight: medium }, color: "{{ today == w0[3] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w0[4] }}", font: { size: 13, weight: medium }, color: "{{ today == w0[4] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w0[5] }}", font: { size: 13, weight: medium }, color: "{{ today == w0[5] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w0[6] }}", font: { size: 13, weight: medium }, color: "{{ today == w0[6] ? 'accent' : 'primary' }}", width: 30 }
+        - type: hstack
+          spacing: 0
+          children:
+            - { type: text, value: "{{ w1[0] }}", font: { size: 13, weight: medium }, color: "{{ today == w1[0] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w1[1] }}", font: { size: 13, weight: medium }, color: "{{ today == w1[1] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w1[2] }}", font: { size: 13, weight: medium }, color: "{{ today == w1[2] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w1[3] }}", font: { size: 13, weight: medium }, color: "{{ today == w1[3] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w1[4] }}", font: { size: 13, weight: medium }, color: "{{ today == w1[4] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w1[5] }}", font: { size: 13, weight: medium }, color: "{{ today == w1[5] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w1[6] }}", font: { size: 13, weight: medium }, color: "{{ today == w1[6] ? 'accent' : 'primary' }}", width: 30 }
+        - type: hstack
+          spacing: 0
+          children:
+            - { type: text, value: "{{ w2[0] }}", font: { size: 13, weight: medium }, color: "{{ today == w2[0] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w2[1] }}", font: { size: 13, weight: medium }, color: "{{ today == w2[1] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w2[2] }}", font: { size: 13, weight: medium }, color: "{{ today == w2[2] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w2[3] }}", font: { size: 13, weight: medium }, color: "{{ today == w2[3] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w2[4] }}", font: { size: 13, weight: medium }, color: "{{ today == w2[4] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w2[5] }}", font: { size: 13, weight: medium }, color: "{{ today == w2[5] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w2[6] }}", font: { size: 13, weight: medium }, color: "{{ today == w2[6] ? 'accent' : 'primary' }}", width: 30 }
+        - type: hstack
+          spacing: 0
+          children:
+            - { type: text, value: "{{ w3[0] }}", font: { size: 13, weight: medium }, color: "{{ today == w3[0] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w3[1] }}", font: { size: 13, weight: medium }, color: "{{ today == w3[1] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w3[2] }}", font: { size: 13, weight: medium }, color: "{{ today == w3[2] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w3[3] }}", font: { size: 13, weight: medium }, color: "{{ today == w3[3] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w3[4] }}", font: { size: 13, weight: medium }, color: "{{ today == w3[4] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w3[5] }}", font: { size: 13, weight: medium }, color: "{{ today == w3[5] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w3[6] }}", font: { size: 13, weight: medium }, color: "{{ today == w3[6] ? 'accent' : 'primary' }}", width: 30 }
+        - type: hstack
+          spacing: 0
+          children:
+            - { type: text, value: "{{ w4[0] }}", font: { size: 13, weight: medium }, color: "{{ today == w4[0] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w4[1] }}", font: { size: 13, weight: medium }, color: "{{ today == w4[1] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w4[2] }}", font: { size: 13, weight: medium }, color: "{{ today == w4[2] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w4[3] }}", font: { size: 13, weight: medium }, color: "{{ today == w4[3] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w4[4] }}", font: { size: 13, weight: medium }, color: "{{ today == w4[4] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w4[5] }}", font: { size: 13, weight: medium }, color: "{{ today == w4[5] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w4[6] }}", font: { size: 13, weight: medium }, color: "{{ today == w4[6] ? 'accent' : 'primary' }}", width: 30 }
+        - type: hstack
+          spacing: 0
+          children:
+            - { type: text, value: "{{ w5[0] }}", font: { size: 13, weight: medium }, color: "{{ today == w5[0] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w5[1] }}", font: { size: 13, weight: medium }, color: "{{ today == w5[1] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w5[2] }}", font: { size: 13, weight: medium }, color: "{{ today == w5[2] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w5[3] }}", font: { size: 13, weight: medium }, color: "{{ today == w5[3] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w5[4] }}", font: { size: 13, weight: medium }, color: "{{ today == w5[4] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w5[5] }}", font: { size: 13, weight: medium }, color: "{{ today == w5[5] ? 'accent' : 'primary' }}", width: 30 }
+            - { type: text, value: "{{ w5[6] }}", font: { size: 13, weight: medium }, color: "{{ today == w5[6] ? 'accent' : 'primary' }}", width: 30 }

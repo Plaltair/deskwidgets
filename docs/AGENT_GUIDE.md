@@ -89,6 +89,7 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 - `children` is a list of components. `layout` itself is one component, so wrap several in a `vstack`.
 - `max` on `bar`/`gauge` is a plain number, never a template.
 - `bar.value` and `gauge.value` are templates; `bar` and `gauge` animate unless the user turned on Reduce Motion.
+- Font `weight` and `design`, like every number, are literals: a template cannot choose them. Vary the **color** instead.
 - Not available yet: `sparkline`, `list`, `button`. Do not use them. Say so to the user and suggest a `text` or `bar` instead.
 - Put a `spacer` between items in an `hstack` to push them apart. Text next to a spacer keeps the room it needs.
 
@@ -236,7 +237,7 @@ layout:
   background: { material: hudWindow, radius: 14 }
 ```
 
-Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`).
+Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`). `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
 
 ## 7. Validator messages and what they mean
 

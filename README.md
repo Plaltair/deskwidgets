@@ -25,7 +25,7 @@ See [configuration](docs/configuration.md), [components](docs/components.md) and
 
 ## Examples
 
-Seven ready-made widgets live in [`Examples/`](Examples/README.md): clock, CPU/memory (bars and gauges), battery, now playing, weather and next calendar event.
+Eight ready-made widgets live in [`Examples/`](Examples/README.md): clock, month calendar, CPU/memory (bars and gauges), battery, now playing, weather and next calendar event.
 
 ```bash
 ./Examples/install.sh            # copies them into ~/.config/deskwidgets/widgets
@@ -46,7 +46,7 @@ Seven ready-made widgets live in [`Examples/`](Examples/README.md): clock, CPU/m
 3. Scripts and templates (done): script runner with timeout and process-group kill, template engine, live updates
 4. Hot reload and error handling (done): FSEvents watcher, last-valid fallback, error list in the menu, `config.yaml`
 5. Multi-monitor and polish (done): display selection with fallback, light/dark and accent themes, `gauge`, `zstack`, `image`, Reduce Motion / Increase Contrast
-6. Examples and docs (done): seven tested example widgets with scripts, installer, `SECURITY.md`, `CONTRIBUTING.md`
+6. Examples and docs (done): eight tested example widgets with scripts, installer, `SECURITY.md`, `CONTRIBUTING.md`
 7. Distribution
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to help.

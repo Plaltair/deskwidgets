@@ -94,6 +94,38 @@ final class ExamplesTests: XCTestCase {
         if has { XCTAssertFalse(v.lookup([.key("title")]).displayString.isEmpty) }
     }
 
+    private func cells(_ v: TemplateValue, week: Int) -> [String] {
+        guard case .array(let items) = v.lookup([.key("w\(week)")]) else { return [] }
+        return items.map { $0.displayString }
+    }
+
+    func testCalendarGridForKnownMonths() async throws {
+        // month: (weekday of the 1st, 1 = Monday; number of days)
+        let months = ["2026-12": (2, 31), "2027-02": (1, 28), "2027-08": (7, 31), "2024-02": (4, 29)]
+        for (month, expected) in months {
+            let v = try await run("calendar", arguments: [month])
+            let grid = (0..<6).flatMap { cells(v, week: $0) }
+            XCTAssertEqual(grid.count, 42, month)
+            let days = grid.filter { !$0.isEmpty }
+            XCTAssertEqual(days, (1...expected.1).map(String.init), "\(month): days must be 1...N in order")
+            XCTAssertEqual(grid.firstIndex(of: "1"), expected.0 - 1, "\(month): wrong column for the 1st")
+            XCTAssertEqual(v.lookup([.key("today")]).displayString, "", "\(month) is not the current month")
+        }
+    }
+
+    func testCalendarMarksTodayInTheCurrentMonth() async throws {
+        let v = try await run("calendar")
+        let day = Calendar.current.component(.day, from: Date())
+        XCTAssertEqual(v.lookup([.key("today")]).displayString, String(day))
+        XCTAssertFalse(v.lookup([.key("title")]).displayString.isEmpty)
+        XCTAssertTrue((0..<7).allSatisfy { !v.lookup([.key("d\($0)")]).displayString.isEmpty })
+    }
+
+    func testCalendarRejectsABadMonthWithoutNoise() async throws {
+        let v = try await run("calendar", arguments: ["bogus"])
+        XCTAssertEqual(v.lookup([.key("error")]), .string("bad month, use YYYY-MM"))
+    }
+
     // MARK: Weather (parsing only: no network in tests)
 
     private func weather(stdin: String) throws -> TemplateValue {
