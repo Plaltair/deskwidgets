@@ -15,7 +15,7 @@ layout:
   type: vstack
   alignment: leading
   spacing: 0
-  padding: 24
+  padding: 28
   children:
     - type: text
       value: "{{ hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening' }}"
@@ -26,7 +26,7 @@ layout:
       value: "{{ time | date('HH:mm') | default('--:--') }}"
       font: { size: 104, weight: thin, design: rounded }
       color: white
-      shadow: { color: "#00000055", radius: 14, y: 4 }
+      shadow: { color: "#00000055", radius: 10, y: 3 }
     - type: text
       value: "{{ time | date('EEEE d MMMM') }}"
       font: { size: 22, weight: light, design: rounded }

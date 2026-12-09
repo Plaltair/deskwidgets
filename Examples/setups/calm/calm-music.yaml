@@ -2,7 +2,7 @@
 # Same frosted look as calm-vitals. macOS asks permission to control Music the first time.
 name: calm-music
 position: bottom-right
-offset: { x: -36, y: -36 }
+offset: { x: -2, y: -2 }
 theme: dark
 click_through: false
 
@@ -13,55 +13,58 @@ source:
   format: json
 
 layout:
-  type: hstack
-  spacing: 14
-  padding: { horizontal: 20, vertical: 16 }
-  width: 340
-  background:
-    material: hudWindow
-    gradient: { colors: ["#FFFFFF1F", "#FFFFFF05"], angle: 135 }
-    radius: 28
-  shadow: { color: "#00000040", radius: 18, y: 8 }
+  type: vstack
+  padding: 34
   children:
-    - type: icon
-      name: "{{ has_track ? 'waveform.circle.fill' : 'music.note' }}"
-      size: 34
-      color: "{{ has_track ? '#C4B5FD' : '#FFFFFF80' }}"
-    - type: vstack
-      alignment: leading
-      spacing: 2
-      children:
-        - type: text
-          value: "{{ has_track ? title : 'Nothing playing' }}"
-          font: { size: 14, weight: semibold, design: rounded }
-          color: white
-          line_limit: 1
-        - type: text
-          value: "{{ has_track ? artist : '' }}"
-          font: { size: 12, design: rounded }
-          color: "#FFFFFFB3"
-          line_limit: 1
-    - type: spacer
     - type: hstack
-      spacing: 12
+      spacing: 14
+      padding: { horizontal: 20, vertical: 16 }
+      width: 340
+      background:
+        material: hudWindow
+        gradient: { colors: ["#FFFFFF1F", "#FFFFFF05"], angle: 135 }
+        radius: 28
+      shadow: { color: "#00000040", radius: 12, y: 5 }
       children:
-        - type: button
-          icon: backward.fill
-          help: Previous track
-          look: plain
-          color: white
-          action: { run_script: ./scripts/music-control.sh, args: [previous] }
-        - type: button
-          icon: "{{ playing ? 'pause.fill' : 'play.fill' }}"
-          help: Play or pause
-          look: plain
-          color: white
-          size: 16
-          action: { run_script: ./scripts/music-control.sh, args: [playpause] }
-          optimistic: { playing: "{{ !playing }}" }
-        - type: button
-          icon: forward.fill
-          help: Next track
-          look: plain
-          color: white
-          action: { run_script: ./scripts/music-control.sh, args: [next] }
+        - type: icon
+          name: "{{ has_track ? 'waveform.circle.fill' : 'music.note' }}"
+          size: 34
+          color: "{{ has_track ? '#C4B5FD' : '#FFFFFF80' }}"
+        - type: vstack
+          alignment: leading
+          spacing: 2
+          children:
+            - type: text
+              value: "{{ has_track ? title : 'Nothing playing' }}"
+              font: { size: 14, weight: semibold, design: rounded }
+              color: white
+              line_limit: 1
+            - type: text
+              value: "{{ has_track ? artist : '' }}"
+              font: { size: 12, design: rounded }
+              color: "#FFFFFFB3"
+              line_limit: 1
+        - type: spacer
+        - type: hstack
+          spacing: 12
+          children:
+            - type: button
+              icon: backward.fill
+              help: Previous track
+              look: plain
+              color: white
+              action: { run_script: ./scripts/music-control.sh, args: [previous] }
+            - type: button
+              icon: "{{ playing ? 'pause.fill' : 'play.fill' }}"
+              help: Play or pause
+              look: plain
+              color: white
+              size: 16
+              action: { run_script: ./scripts/music-control.sh, args: [playpause] }
+              optimistic: { playing: "{{ !playing }}" }
+            - type: button
+              icon: forward.fill
+              help: Next track
+              look: plain
+              color: white
+              action: { run_script: ./scripts/music-control.sh, args: [next] }

@@ -21,7 +21,8 @@ Four widgets that share one look, built only from what DeskWidgets already has (
 - **A fade instead of a bar behind the caption:** the photo caption sits on a `gradient` from clear to dark.
 - **One font:** `design: rounded` everywhere, thin for the big numbers, medium or semibold for labels.
 - **Quiet colors:** white text with a bit of transparency (`#FFFFFFB3`), and two soft accents (teal and pink) for the rings.
-- **Space:** everything keeps a 36 point margin from the screen edge, and the corners get the same big radius.
+- **Space:** everything keeps about the same margin from the screen edge, and the corners get the same big radius.
+- **Room for shadows:** a shadow is cut at the edge of the widget's window, so each card sits inside an outer stack with `padding: 34` (2 × radius + offset, plus a little). If you make a shadow bigger, make that padding bigger.
 
 ## Make it yours
 

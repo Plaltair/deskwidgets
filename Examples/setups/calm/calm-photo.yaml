@@ -2,7 +2,7 @@
 # from clear to dark, so it reads well on any photo. The photos change on their own; use < > to step.
 name: calm-photo
 position: bottom-left
-offset: { x: 36, y: -36 }
+offset: { x: 2, y: -2 }
 theme: dark
 click_through: false
 
@@ -13,13 +13,13 @@ source:
 
 layout:
   type: vstack
-  padding: 28
+  padding: 34
   children:
     - type: zstack
       alignment: bottom
       width: 330
       height: 230
-      shadow: { color: "#00000066", radius: 22, y: 10 }
+      shadow: { color: "#00000066", radius: 12, y: 5 }
       children:
         - type: image
           path: "{{ image | default('') }}"
