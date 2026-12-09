@@ -1,0 +1,54 @@
+# A to-do list read from a plain text file (~/.config/deskwidgets/notes.txt), with a button that ticks
+# off the first task and one that opens the file. Lines look like "- [ ] task" and "- [x] done".
+# Buttons need click_through: false.
+name: notes
+position: top-right
+offset: { x: -24, y: 24 }
+click_through: false
+
+source:
+  script: ./scripts/notes.sh
+  interval: 5s
+  timeout: 5s
+  format: json
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 8
+  padding: 14
+  width: 260
+  background: { material: hudWindow, radius: 16 }
+  children:
+    - type: hstack
+      spacing: 8
+      children:
+        - type: icon
+          name: checklist
+          size: 15
+          color: accent
+        - type: text
+          value: "To do"
+          font: { size: 15, weight: semibold }
+        - type: spacer
+        - type: text
+          value: "{{ open | default(0) }} open"
+          font: { size: 11 }
+          color: secondary
+    - type: text
+      value: "{{ open > 0 ? list : 'All done' }}"
+      font: { size: 13 }
+      line_limit: 8
+    - type: hstack
+      spacing: 12
+      children:
+        - type: button
+          icon: checkmark.circle
+          help: Mark the first task as done
+          look: plain
+          action: { run_script: ./scripts/notes-done.sh }
+        - type: button
+          icon: square.and.pencil
+          help: Edit notes.txt
+          look: plain
+          action: { open_path: "~/.config/deskwidgets/notes.txt" }

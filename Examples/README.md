@@ -1,6 +1,6 @@
 # Examples
 
-Ten widgets, each driven by a small script you can read in `widgets/scripts/`.
+Eleven widgets, each driven by a small script you can read in `widgets/scripts/`.
 
 | Widget | Shows | Needs |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Ten widgets, each driven by a small script you can read in `widgets/scripts/`.
 | `calendar` | The current month as a grid, today highlighted | nothing |
 | `slideshow` | A square photo frame: six landscapes that change by themselves, with caption, dots and < > buttons | nothing (photos included, CC0) |
 | `pomodoro` | A 25/5 minute timer with a progress ring, play/pause, skip and reset buttons, and a notification when a phase ends | nothing (macOS asks to allow notifications) |
+| `notes` | A to-do list read from a plain text file (`~/.config/deskwidgets/notes.txt`), with buttons to tick off the first task and to open the file | nothing (your own file; a sample is created on first run) |
 | `battery` | Level, charging state, time left | nothing |
 | `now-playing` | Track in Music or Spotify | macOS asks to allow automation |
 | `weather` | Temperature and conditions | **network**: edit `LOCATION` in `weather.sh`; contacts wttr.in |
@@ -29,6 +30,8 @@ This copies files into `~/.config/deskwidgets/widgets/` and never overwrites. Th
 ![The slideshow widget](../docs/images/slideshow.png)
 
 ![The pomodoro widget](../docs/images/pomodoro.png)
+
+![The notes widget](../docs/images/notes.png)
 
 <!-- TODO: screenshot / GIF of all the examples together: docs/images/examples.png -->
 

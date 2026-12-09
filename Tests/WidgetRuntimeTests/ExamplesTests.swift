@@ -324,6 +324,63 @@ final class ExamplesTests: XCTestCase {
         }
     }
 
+    // MARK: Notes
+
+    private func notes(_ script: String, in dir: URL) async throws -> TemplateValue? {
+        var env = ScriptEnvironment.make(widgetName: "notes", configDirectory: dir)
+        env["LANG"] = "en_US.UTF-8"
+        let result = try await ScriptRunner.run(ScriptRequest(
+            executable: Self.widgets.appendingPathComponent("scripts/\(script).sh"), arguments: [],
+            workingDirectory: Self.widgets, environment: env))
+        return result.stdout.isEmpty ? nil : try OutputParser.parse(result.stdout, format: .json)
+    }
+
+    func testNotesListsOpenTasksAndCountsThem() async throws {
+        let dir = try tempState()
+        try "# heading\n- [ ] one \"quoted\" \\ slash\n- [x] two\n  - [ ] three\nplain line\n- [X] four\n".write(
+            to: dir.appendingPathComponent("notes.txt"), atomically: true, encoding: .utf8)
+        let output = try await notes("notes", in: dir)
+        let v = try XCTUnwrap(output)
+        XCTAssertEqual(v.lookup([.key("open")]).asNumber, 2)
+        XCTAssertEqual(v.lookup([.key("done")]).asNumber, 2)
+        XCTAssertEqual(v.lookup([.key("more")]).asNumber, 0)
+        XCTAssertEqual(v.lookup([.key("list")]).displayString, "○ one \"quoted\" \\ slash\n○ three")
+    }
+
+    func testNotesShowsSixTasksAndSaysHowManyAreHidden() async throws {
+        let dir = try tempState()
+        let lines = (1...9).map { "- [ ] task \($0)" }.joined(separator: "\n")
+        try lines.write(to: dir.appendingPathComponent("notes.txt"), atomically: true, encoding: .utf8)
+        let output = try await notes("notes", in: dir)
+        let v = try XCTUnwrap(output)
+        XCTAssertEqual(v.lookup([.key("open")]).asNumber, 9)
+        XCTAssertEqual(v.lookup([.key("more")]).asNumber, 3)
+        let rows = v.lookup([.key("list")]).displayString.split(separator: "\n")
+        XCTAssertEqual(rows.count, 7)
+        XCTAssertEqual(rows.last, "+ 3 more")
+    }
+
+    func testNotesCreatesASampleFileWhenMissingAndNeverDestroysAnExistingOne() async throws {
+        let dir = try tempState()
+        let file = dir.appendingPathComponent("notes.txt")
+        let output = try await notes("notes", in: dir)
+        XCTAssertGreaterThan(try XCTUnwrap(output).lookup([.key("open")]).asNumber ?? 0, 0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        try "- [ ] mine\n".write(to: file, atomically: true, encoding: .utf8)
+        _ = try await notes("notes", in: dir)
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "- [ ] mine\n", "reading never rewrites your file")
+    }
+
+    func testNotesDoneTicksOnlyTheFirstOpenTask() async throws {
+        let dir = try tempState()
+        let file = dir.appendingPathComponent("notes.txt")
+        try "# list\n- [x] old\n- [ ] first\n  - [ ] second\nlast line\n".write(to: file, atomically: true, encoding: .utf8)
+        _ = try await notes("notes-done", in: dir)
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "# list\n- [x] old\n- [x] first\n  - [ ] second\nlast line\n")
+        let output = try await notes("notes", in: dir)
+        XCTAssertEqual(try XCTUnwrap(output).lookup([.key("open")]).asNumber, 1)
+    }
+
     // MARK: Weather (parsing only: no network in tests)
 
     private func weather(stdin: String) throws -> TemplateValue {
