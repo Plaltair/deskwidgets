@@ -66,7 +66,7 @@ final class AgentGuideTests: XCTestCase {
         let line = try XCTUnwrap(guide.components(separatedBy: "\n").first { $0.hasPrefix("- `background.material`:") })
         let list = try XCTUnwrap(line.components(separatedBy: ": ").dropFirst().first)
             .components(separatedBy: " **").first ?? ""
-        let materials = list.components(separatedBy: "`").enumerated().filter { $0.offset % 2 == 1 }.map(\.element)
+        let materials = list.components(separatedBy: "`").enumerated().filter { $0.offset % 2 == 1 }.flatMap { $0.element.split(separator: " ").map(String.init) }
         XCTAssertGreaterThan(materials.count, 10)
         for m in Set(materials) {
             XCTAssertNil(error(for: widget(layout: "{ type: text, value: x, background: { material: \(m) } }")), m)
