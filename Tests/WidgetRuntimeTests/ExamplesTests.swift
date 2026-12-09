@@ -85,7 +85,19 @@ final class ExamplesTests: XCTestCase {
     func testNowPlayingScriptAlwaysReportsAState() async throws {
         let v = try await run("now-playing")
         guard case .bool(let playing) = v.lookup([.key("playing")]) else { return XCTFail("playing must be a boolean") }
-        if playing { XCTAssertFalse(v.lookup([.key("title")]).displayString.isEmpty) }
+        guard case .bool(let hasTrack) = v.lookup([.key("has_track")]) else { return XCTFail("has_track must be a boolean") }
+        XCTAssertTrue(!playing || hasTrack, "a playing player always has a track")
+        if hasTrack { XCTAssertFalse(v.lookup([.key("title")]).displayString.isEmpty) }
+    }
+
+    func testNowPlayingWidgetSwitchesItsButtonIconBetweenPlayAndPause() throws {
+        let file = Self.widgets.appendingPathComponent("now-playing.yaml")
+        let definition = try WidgetParser.parse(file: file)
+        let icons = definition.layout.buttons.compactMap(\.icon)
+        let toggle = try XCTUnwrap(icons.first { $0.contains("pause.fill") }, "the play/pause button must be dynamic")
+        let resolver = TemplateResolver()
+        XCTAssertEqual(resolver.resolve(toggle, context: .object(["playing": .bool(true)])), "pause.fill")
+        XCTAssertEqual(resolver.resolve(toggle, context: .object(["playing": .bool(false)])), "play.fill")
     }
 
     func testNextEventScriptDegradesGracefully() async throws {
