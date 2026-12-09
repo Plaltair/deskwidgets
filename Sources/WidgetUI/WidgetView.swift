@@ -43,7 +43,10 @@ public struct WidgetView: View {
                                     resolve: { store.resolve($0) }, perform: performAction,
                                     evaluate: { store.evaluate($0) },
                                     data: store.data, series: store.series)
+        let margins = definition.layout.shadowMargins
         LayoutView(node: definition.layout, context: context)
+            // Transparent room for the shadows that would otherwise be cut off at the window's edge.
+            .padding(EdgeInsets(top: margins.top, leading: margins.leading, bottom: margins.bottom, trailing: margins.trailing))
             .fixedSize()
     }
 }

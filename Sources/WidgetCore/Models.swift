@@ -326,6 +326,16 @@ public struct GradientSpec: Equatable, Sendable {
     }
 }
 
+extension ShadowSpec {
+    /// How far the shadow reaches beyond the component on each side: about twice the blur radius,
+    /// moved by the offset. (Nothing negative: a shadow pushed far to one side does not reach the other.)
+    public var reach: Insets {
+        let blur = 2 * radius
+        return Insets(top: Swift.max(0, blur - y), leading: Swift.max(0, blur - x),
+                      bottom: Swift.max(0, blur + y), trailing: Swift.max(0, blur + x))
+    }
+}
+
 public struct ShadowSpec: Equatable, Sendable {
     public var color: ColorValue
     public var radius: Double
@@ -473,6 +483,27 @@ extension LayoutNode {
         case .list(let s): return s.item.buttons
         default: return []
         }
+    }
+
+    /// Room a widget's window needs around the layout so no shadow is cut off at its edge.
+    /// A shadow inside a component with enough `padding` needs nothing extra: the padding is subtracted.
+    public var shadowMargins: Insets {
+        var margins = style.shadow?.reach ?? .zero
+        let inner: [LayoutNode]
+        switch kind {
+        case .vstack(let s), .hstack(let s): inner = s.children
+        case .zstack(let s): inner = s.children
+        case .list(let s): inner = [s.item]
+        default: inner = []
+        }
+        for child in inner {
+            let m = child.shadowMargins
+            margins.top = Swift.max(margins.top, m.top - style.padding.top)
+            margins.leading = Swift.max(margins.leading, m.leading - style.padding.leading)
+            margins.bottom = Swift.max(margins.bottom, m.bottom - style.padding.bottom)
+            margins.trailing = Swift.max(margins.trailing, m.trailing - style.padding.trailing)
+        }
+        return margins
     }
 
     /// The numbers the engine must remember between refreshes: every `sparkline` that has a `value`.

@@ -22,7 +22,7 @@ Four widgets that share one look, built only from what DeskWidgets already has (
 - **One font:** `design: rounded` everywhere, thin for the big numbers, medium or semibold for labels.
 - **Quiet colors:** white text with a bit of transparency (`#FFFFFFB3`), and two soft accents (teal and pink) for the rings.
 - **Space:** everything keeps about the same margin from the screen edge, and the corners get the same big radius.
-- **Room for shadows:** a shadow is cut at the edge of the widget's window, so each card sits inside an outer stack with `padding: 34` (2 × radius + offset, plus a little). If you make a shadow bigger, make that padding bigger.
+- **Shadows:** the window grows by itself to make room for them, so you can make a shadow bigger without cutting it off. The files keep some `padding` of their own around the cards, which only adds space.
 
 ## Make it yours
 

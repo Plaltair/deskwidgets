@@ -27,6 +27,14 @@ public enum Placement {
     ///     positive `y` moves down (so `y: 24` on `top-right` leaves a 24pt margin).
     ///   - size: Widget size in points.
     ///   - visibleFrame: Display visible frame in AppKit coordinates (origin bottom-left).
+    /// The window frame for a widget whose visible content sits at `contentFrame` and whose window
+    /// reaches `margins` further out on each side (room for shadows). `y` is up, as in AppKit.
+    public static func windowFrame(contentFrame: CGRect, margins: Insets) -> CGRect {
+        CGRect(x: contentFrame.minX - margins.leading, y: contentFrame.minY - margins.bottom,
+               width: contentFrame.width + margins.leading + margins.trailing,
+               height: contentFrame.height + margins.top + margins.bottom)
+    }
+
     public static func frame(anchor: WidgetAnchor, offset: CGPoint, size: CGSize, in visibleFrame: CGRect) -> CGRect {
         let x: CGFloat
         let y: CGFloat

@@ -26,6 +26,8 @@ public final class DesktopWindowManager {
         let anchor: WidgetAnchor
         let offset: CGPoint
         let display: DisplaySelector
+        /// Transparent room around the content, for shadows. `offset` is measured from the content, not from this.
+        let margins: Insets
     }
 
     private var entries: [String: Entry] = [:]
@@ -51,11 +53,11 @@ public final class DesktopWindowManager {
     /// Shows (or replaces) a panel with any SwiftUI content.
     public func show<Content: View>(id: String, anchor: WidgetAnchor, offset: CGPoint = .zero,
                                     display: DisplaySelector = .main, clickThrough: Bool = false,
-                                    appearance: NSAppearance? = nil, @ViewBuilder content: () -> Content) {
+                                    appearance: NSAppearance? = nil, margins: Insets = .zero, @ViewBuilder content: () -> Content) {
         hide(id: id)
         let host = FittingHostingView(rootView: content())
         let panel = DesktopPanel(contentView: host, clickThrough: clickThrough, appearance: appearance)
-        entries[id] = Entry(panel: panel, view: host, anchor: anchor, offset: offset, display: display)
+        entries[id] = Entry(panel: panel, view: host, anchor: anchor, offset: offset, display: display, margins: margins)
         host.onSizeChange = { [weak self] in self?.sizeChanged(id) }
         position(id)
         panel.orderFrontRegardless()
@@ -69,7 +71,7 @@ public final class DesktopWindowManager {
         show(id: id, anchor: definition.position,
              offset: CGPoint(x: definition.offset.x, y: definition.offset.y),
              display: definition.display, clickThrough: definition.clickThrough,
-             appearance: theme.appearance) {
+             appearance: theme.appearance, margins: definition.layout.shadowMargins) {
             WidgetView(definition: definition, store: store, theme: theme, widgetFile: widgetFile,
                        performAction: performAction)
         }
@@ -108,10 +110,15 @@ public final class DesktopWindowManager {
         let screens = NSScreen.screens  // first = the main display (menu bar)
         let infos = screens.map { DisplayInfo(name: $0.localizedName, visibleFrame: $0.visibleFrame) }
         guard let resolution = DisplayResolver.resolve(entry.display, in: infos) else { return }
-        let size = entry.view.fittingSize
+        let fitting = entry.view.fittingSize
+        let margins = entry.margins
+        let size = CGSize(width: max(0, fitting.width - margins.leading - margins.trailing),
+                          height: max(0, fitting.height - margins.top - margins.bottom))
+        // The widget is placed by its visible content; the window is a little bigger, so shadows are not cut off.
         let frame = Placement.frame(anchor: entry.anchor, offset: entry.offset, size: size,
                                     in: infos[resolution.index].visibleFrame)
-        if entry.panel.frame != frame { entry.panel.setFrame(frame, display: true) }
+        let windowFrame = Placement.windowFrame(contentFrame: frame, margins: margins)
+        if entry.panel.frame != windowFrame { entry.panel.setFrame(windowFrame, display: true) }
 
         let warning = Placement.offScreenWarning(name: id, anchor: entry.anchor, offset: entry.offset,
                                                  frame: frame, in: infos[resolution.index].visibleFrame)

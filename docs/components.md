@@ -44,7 +44,7 @@ background:
 ```
 
 `angle` is in degrees: 0 runs bottom to top, 90 left to right, 180 top to bottom, 270 right to left, 135 from the top-left corner to the bottom-right one.
-Colors can be templates. A shadow is drawn inside the widget's own window, so it is cut off at the window's edge (it looks like a hard rectangle). Leave room: put the shadowed component inside an outer stack with `padding` of at least **2 × `radius` + the offset** (`radius: 12, y: 5` needs 29, so use 32 or more). This also applies to a `text` that is the widget's outermost component.
+Colors can be templates. The widget's window grows by itself to leave room for the shadows (about twice the `radius`, moved by `x`/`y`), minus any `padding` the shadow already has around it. `position` and `offset` still measure from the visible content, not from the shadow, so you do not have to think about it.
 
 ## Buttons
 
