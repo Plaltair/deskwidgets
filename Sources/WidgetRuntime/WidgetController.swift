@@ -48,6 +48,7 @@ public final class WidgetController {
     private var runTask: Task<Void, Never>?
     private var actionTask: Task<Void, Never>?
     private var isRunning = false
+    private var refreshQueued = false
     private var tickCount = 0
     private var asleep = false
     private var lastReportedError: String?
@@ -86,6 +87,7 @@ public final class WidgetController {
         timer = nil
         runTask?.cancel()
         runTask = nil
+        refreshQueued = false
         actionTask?.cancel()
         actionTask = nil
         isRunning = false
@@ -94,11 +96,23 @@ public final class WidgetController {
     }
 
     /// Runs the script now, unless a run is already in progress.
-    public func refresh() {
-        guard definition.source != nil, !isRunning else { return }
+    ///
+    /// - Parameter queueIfBusy: When a run is in progress, run once more as soon as it ends. Used after a
+    ///   click, because the run in progress may have read the data *before* the click changed it.
+    public func refresh(queueIfBusy: Bool = false) {
+        guard definition.source != nil else { return }
+        guard !isRunning else {
+            if queueIfBusy { refreshQueued = true }
+            return
+        }
         isRunning = true
         runTask = Task { [weak self] in
             await self?.execute()
+            guard let self, !Task.isCancelled else { return }
+            if self.refreshQueued {
+                self.refreshQueued = false
+                self.refresh()
+            }
         }
     }
 
@@ -132,7 +146,7 @@ public final class WidgetController {
         case .runScript(let path, let args, let timeout):
             runActionScript(path: path, args: args, timeout: timeout)
         case .refresh:
-            refresh()
+            refresh(queueIfBusy: true)
         }
     }
 
@@ -152,7 +166,7 @@ public final class WidgetController {
         actionTask = Task { [weak self] in
             do {
                 _ = try await ScriptRunner.run(request)
-                await MainActor.run { self?.refresh() }
+                await MainActor.run { self?.refresh(queueIfBusy: true) }
             } catch ScriptError.cancelled {
             } catch is CancellationError {
             } catch {

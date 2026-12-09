@@ -267,4 +267,18 @@ final class ButtonActionTests: XCTestCase {
         XCTAssertNotNil(ApplicationLocator.find("com.apple.finder"))
         XCTAssertNil(ApplicationLocator.find("No Such App 12345"))
     }
+
+    func testAClickDuringARunStillGetsFreshData() async throws {
+        let folder = try TempFolder()
+        // The data script is slow and reads the state at its START, like a real query that races a click.
+        try folder.script("data.sh", #"s=$(cat "$DESKWIDGETS_CONFIG_DIR/state" 2>/dev/null || echo off); sleep 0.6; echo "{\"state\": \"$s\"}""#)
+        try folder.script("act.sh", #"echo on > "$DESKWIDGETS_CONFIG_DIR/state""#)
+        let c = controller(folder, source: "./data.sh")
+        c.start()
+        defer { c.stop() }
+        try await Task.sleep(nanoseconds: 200_000_000)   // the first (slow) run is in progress
+        c.perform(.runScript(path: "./act.sh", args: [], timeout: 5))
+        let fresh = await waitUntil(timeout: 4) { c.store.resolve("{{ state }}") == "on" }
+        XCTAssertTrue(fresh, "the run that started before the click must be followed by another one; got \(c.store.resolve("{{ state }}"))")
+    }
 }
