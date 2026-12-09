@@ -79,7 +79,7 @@ Templates work in `text.value`, `icon.name`, `bar.value`, and in color values (`
 name: cpu
 position: top-right
 offset: { x: -24, y: 24 }
-source: { script: ./scripts/cpu.sh, interval: 2s }
+source: { script: ./scripts/cpu.sh, interval: 3s }
 layout:
   type: vstack
   spacing: 6
