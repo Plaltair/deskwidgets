@@ -28,7 +28,7 @@ public final class DesktopWindowManager {
     private var entries: [String: Entry] = [:]
     private var pendingRepositions = Set<String>()
     private var observer: NSObjectProtocol?
-    /// Called with a message when a widget is mostly off its display, and with `nil` when it is back.
+    /// Called with a message when any part of a widget is off its display, and with `nil` when it is back.
     public var onPlacementWarning: ((_ id: String, _ message: String?) -> Void)?
     private var lastWarnings: [String: String] = [:]
 

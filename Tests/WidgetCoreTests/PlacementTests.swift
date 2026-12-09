@@ -63,6 +63,15 @@ final class PlacementTests: XCTestCase {
         let offset = CGPoint(x: 80, y: 0)  // 80 of 100 points past the right edge
         let f = Placement.frame(anchor: .topRight, offset: offset, size: size, in: screen)
         let message = try XCTUnwrap(Placement.offScreenWarning(name: "w", anchor: .topRight, offset: offset, frame: f, in: screen))
-        XCTAssertTrue(message.contains("only 20% on screen"), message)
+        XCTAssertTrue(message.contains("partly outside the screen (20% visible)"), message)
+    }
+
+    func testASmallOverflowIsReportedToo() throws {
+        // x: +24 on a right anchor: the usual sign mistake, only a few points off the edge.
+        let offset = CGPoint(x: 24, y: 0)
+        let f = Placement.frame(anchor: .bottomRight, offset: offset, size: size, in: screen)
+        let message = try XCTUnwrap(Placement.offScreenWarning(name: "music", anchor: .bottomRight, offset: offset, frame: f, in: screen))
+        XCTAssertTrue(message.contains("76% visible"), message)
+        XCTAssertTrue(message.contains("use a negative x"))
     }
 }

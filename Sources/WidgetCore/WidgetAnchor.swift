@@ -46,15 +46,16 @@ public enum Placement {
         return Double((overlap.width * overlap.height) / area)
     }
 
-    /// A message when a widget is mostly or entirely off the display, otherwise `nil`.
+    /// A message when any part of a widget is off the display, otherwise `nil`.
     ///
     /// The hint names the usual cause: offsets are measured from the anchor, with positive `y`
     /// moving down and positive `x` moving right, so a bottom or right anchor needs negative values.
     public static func offScreenWarning(name: String, anchor: WidgetAnchor, offset: CGPoint,
                                         frame: CGRect, in visibleFrame: CGRect) -> String? {
         let visible = visibleFraction(of: frame, in: visibleFrame)
-        guard visible < 0.5 else { return nil }
-        let state = visible == 0 ? "is outside the screen" : "is only \(Int((visible * 100).rounded()))% on screen"
+        // A widget slightly cut by the edge is almost always a sign mistake, so any real overflow counts.
+        guard visible < 0.995 else { return nil }
+        let state = visible == 0 ? "is outside the screen" : "is partly outside the screen (\(Int((visible * 100).rounded()))% visible)"
         var hint = "Offsets are measured from the anchor: positive x moves right, positive y moves down."
         switch anchor {
         case .bottomLeft where offset.y > 0, .bottomRight where offset.y > 0:

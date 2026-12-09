@@ -24,7 +24,7 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 - No network requests and no telemetry in the engine. Only example scripts (`weather.sh`) touch the network, and say so.
 - `deskwidgets.xcodeproj/project.pbxproj` was written by hand (objectVersion 110, synchronized folder `deskwidgets/`, local package reference `.`). Edit it with care; `xcodegen` is not available.
 - Main display = `NSScreen.screens.first` (the one with the menu bar), not `NSScreen.main`.
-- Placement offsets: positive `x` right, positive `y` **down**, measured from the anchor. A bottom or right anchor needs negative values. Widgets mostly off screen are reported as a `.placement` issue.
+- Placement offsets: positive `x` right, positive `y` **down**, measured from the anchor. A bottom or right anchor needs negative values. Widgets partly or fully off screen are reported as a `.placement` issue.
 - Panels sit at `desktopIcon + 1`, join all Spaces, and resize with their content (`FittingHostingView`); `Stack` children get layout priority so text is not squeezed by a `spacer`.
 - The `hudWindow` material is always dark; light widgets need `popover`, `sidebar` or `windowBackground`.
 - Example scripts must set `LC_ALL=C` when they print numbers (a comma decimal breaks JSON) and must degrade to a JSON `error` when a tool is missing.

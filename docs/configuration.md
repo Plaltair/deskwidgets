@@ -21,7 +21,7 @@ Unknown keys are errors, so typos are caught by `deskwidgets validate`.
 
 Placement uses the display's visible area (below the menu bar, beside the Dock), so `position: top-right` with `offset: { x: -24, y: 24 }` leaves 24 points from the corner of the usable area.
 
-If more than half of a widget ends up outside its display, the menu bar icon turns into a warning triangle and **Errors** lists it (the widget file opens when you click it). The usual cause is a sign: on a bottom or right anchor, use a negative `y` or `x`.
+If any part of a widget ends up outside its display, the menu bar icon turns into a warning triangle and **Errors** lists it (the widget file opens when you click it). The usual cause is a sign: on a bottom or right anchor, use a negative `y` or `x`.
 
 If the display you asked for is **not connected**, the widget moves to the main display instead of disappearing, and moves back as soon as that display returns. Widgets follow size changes too: when a text grows, the widget stays anchored to its corner.
 
