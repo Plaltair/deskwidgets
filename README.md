@@ -1,65 +1,198 @@
-<p align="center"><img src="docs/images/logo.png" alt="DeskWidgets logo" width="160"></p>
+<p align="center"><img src="docs/images/logo.png" alt="DeskWidgets logo" width="140"></p>
 
-# DeskWidgets
+<h1 align="center">DeskWidgets</h1>
 
-Open source, scriptable desktop widget engine for macOS (SwiftUI + AppKit). Widgets are described in YAML and fed by scripts. Status: **all milestones done, first release not yet published**.
+<p align="center"><b>Make your Mac's desktop useful, with widgets you can build yourself.</b><br>
+A text file describes how a widget looks, a small script tells it what to show.<br>
+Free and open source, for macOS 14 and later.</p>
+
+<p align="center"><img src="docs/images/desktop.jpg" alt="A desktop with DeskWidgets: a large clock, a calendar, CPU and memory charts, a to-do list, a pomodoro timer, a photo frame and the music that is playing" width="100%"></p>
+
+## What is it?
+
+DeskWidgets is a small app that lives in your menu bar and puts **widgets on your desktop**: they sit on top of your wallpaper, below your windows, on every Space.
+
+A widget can be anything you can get your computer to print: the time, your battery, the song that is playing, your to-do list, the temperature of your home server, how many pull requests are waiting for you.
+
+There is no widget store and no account. A widget is a plain text file in a folder. You can read it, change it, copy it and send it to a friend.
+
+## Why would I want it?
+
+- **See things without opening apps.** Time, calendar, system load, music, tasks: one glance at the desktop.
+- **Make exactly the widget you need.** If you can get a piece of information with a command, you can put it on your desktop.
+- **Change it and see it instantly.** Save the file and the widget updates, with no build step and no restart.
+- **Click it.** Widgets can have buttons: pause the music, start a timer, tick off a task, open a page.
+- **Let an AI write it for you.** Describe what you want to your assistant; the [agent guide](docs/AGENT_GUIDE.md) teaches it how.
+- **Keep it private.** The app makes no network requests and has no telemetry.
+
+## See it in action
+
+### Edit the file, the widget follows
+
+Every time you save, the change is on your desktop within a moment. If you make a typo, the widget keeps running and the menu tells you the line that is wrong.
+
+<p align="center"><img src="docs/images/live-edit.gif" alt="Lines are added to a YAML file and the widget on the desktop gains a color, an icon and a gauge" width="840"></p>
+
+### Widgets you can click
+
+<p align="center"><img src="docs/images/buttons.gif" alt="A pomodoro timer is started with its play button, then tasks are ticked off a to-do list" width="600"></p>
 
 ## Install
 
-macOS 14 or later, Apple silicon or Intel. No release has been published yet; until then, [build it yourself](#getting-started-in-2-minutes).
+You need macOS 14 (Sonoma) or later, on Apple silicon or Intel.
 
-When there is one: download the `.dmg` from the repository's **Releases** page, open it and drag **DeskWidgets** to Applications. It lives in the menu bar (no Dock icon).
+**There is no ready-made download yet.** For now you build the app yourself, which takes a couple of minutes and needs [Xcode](https://developer.apple.com/xcode/) 27:
+
+1. Download the code:
+   ```bash
+   git clone https://github.com/Plaltair/deskwidgets.git
+   cd deskwidgets
+   ```
+2. Open `deskwidgets.xcodeproj` in Xcode.
+3. Choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, which is the command line tool).
+4. Press Run (⌘R). A small grid icon appears in your menu bar.
+
+<details>
+<summary>Once releases are published</summary>
+
+Download the `.dmg` from the repository's **Releases** page, open it and drag **DeskWidgets** to Applications.
 
 If the file name says `unsigned` or `not-notarized`, macOS blocks it the first time. Open it once, then go to **System Settings > Privacy & Security** and press **Open Anyway**. Only do this for a file you got from this repository; you can check it against the `.sha256` file next to it with `shasum -a 256 -c <file>.sha256`.
+</details>
 
-## Getting started in 2 minutes
+## Your first widget
 
+**The quickest way:** click the menu bar icon and choose **New Example Widget**. A clock appears at the top right of your desktop. Choose **Open Config Folder**, open `widgets/example.yaml` in any text editor, change something and save.
 
-Open `deskwidgets.xcodeproj` in Xcode, choose the **DeskWidgetsApp** scheme (not `deskwidgets`, which is the command line tool) and press Run (⌘R). A grid icon appears in the menu bar. Choose **New Example Widget** and a clock shows up at the top-right of your desktop (on all Spaces, below normal windows). Open the config folder from the same menu, edit `widgets/example.yaml`, save: the widget updates instantly. Make a typo and the widget keeps running while the menu shows the error with its line number.
-
-The libraries (`WidgetCore`, `WidgetRuntime`, `WidgetUI`) live in the Swift package at the repository root; the menu bar app is the Xcode target in `deskwidgets/`. The app is **not sandboxed** on purpose: widget scripts must run with the user's permissions (see [SECURITY.md](SECURITY.md)).
-
-### Command line
+**Or install the ready-made ones:**
 
 ```bash
-swift run deskwidgets new hello                     # scaffold ~/.config/deskwidgets/widgets/hello.yaml
-swift run deskwidgets validate path/to/widget.yaml  # errors as file:line:col, warnings for risky scripts
+./Examples/install.sh --setup calm   # a whole desktop that looks good together
+./Examples/install.sh clock battery  # or just the widgets you pick
+./Examples/install.sh                # or all of them
+```
+
+They appear by themselves. You can turn each one on or off from the menu bar icon.
+
+> Widgets run scripts with your permissions. Install only widgets you trust, and read their scripts first. See [Security](SECURITY.md).
+
+## Ready-made widgets
+
+Fifteen examples are included. Some of them:
+
+| | |
+|:---:|:---:|
+| <img src="docs/images/slideshow.png" alt="Photo slideshow widget" width="240"><br>**Photo slideshow** | <img src="docs/images/system-history.png" alt="CPU and memory line charts" width="240"><br>**CPU and memory over time** |
+| <img src="docs/images/pomodoro.png" alt="Pomodoro timer widget" width="200"><br>**Pomodoro timer** | <img src="docs/images/top-processes.png" alt="List of the busiest apps" width="240"><br>**Busiest apps** |
+| <img src="docs/images/notes.png" alt="To-do list widget" width="240"><br>**To-do list** | <img src="docs/images/network.png" alt="Network speed and disk space" width="240"><br>**Network and disk** |
+
+Also: clock, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
+
+## Let an AI make your widgets
+
+You don't have to write anything by hand. Give an AI assistant that can edit files on your Mac (such as Claude Code) the [agent guide](docs/AGENT_GUIDE.md), then ask for what you want:
+
+> Read docs/AGENT_GUIDE.md, then make me a widget in the top left that shows how much free space my disk has, with a bar that turns red under 10%.
+
+The guide holds everything the assistant needs, including how to check its own work with `validate`. It is also indexed in [llms.txt](llms.txt). Read the script it writes before you rely on it.
+
+---
+
+# For tinkerers and developers
+
+## How it works
+
+```
+ your script  ──prints JSON──▶  DeskWidgets  ──fills {{ }}──▶  widget on the desktop
+ (any language)                 (runs it on a timer)           (described in YAML)
+```
+
+A complete widget is two files. First the look, `~/.config/deskwidgets/widgets/cpu.yaml`:
+
+```yaml
+name: cpu
+position: top-right
+offset: { x: -24, y: 24 }
+source: { script: ./scripts/cpu.sh, interval: 3s }
+layout:
+  type: vstack
+  spacing: 6
+  padding: 12
+  background: { material: hudWindow, radius: 14 }
+  children:
+    - type: text
+      value: "CPU {{ percent | round(0) }}%"
+      font: { size: 16, weight: semibold }
+    - type: bar
+      value: "{{ percent }}"
+      color: "{{ percent > 80 ? '#F87171' : '#4ADE80' }}"
+```
+
+Then the data, `~/.config/deskwidgets/widgets/scripts/cpu.sh`:
+
+```sh
+#!/bin/sh
+# Total CPU use in percent.
+top -l 1 -n 0 | awk '/CPU usage/ { gsub("%", "", $3); gsub("%", "", $5); printf "{\"percent\": %.1f}\n", $3 + $5 }'
+```
+
+Make the script executable (`chmod +x`) and the widget appears. Scripts can be written in shell, Python or anything else that starts with a `#!` line.
+
+## What you can build with
+
+| | |
+|---|---|
+| **Layout** | `vstack`, `hstack`, `zstack`, `spacer` |
+| **Content** | `text`, `icon` (SF Symbols), `image` with fade/slide/scale transitions |
+| **Data** | `bar`, `gauge`, `sparkline` (line chart), `list` (one row per item) |
+| **Interaction** | `button`: open a link, an app or a file, run one of your scripts, refresh |
+| **Style** | colors, system materials, gradients, shadows, rounded corners, light and dark themes |
+| **Placement** | nine anchor points, offsets, any display |
+
+Templates (`{{ cpu.percent | round(0) }}`) support comparisons, conditions and a few filters. They are deliberately small and cannot run code.
+
+References: [configuration](docs/configuration.md) · [components](docs/components.md) · [writing scripts and templates](docs/writing-scripts.md)
+
+## Command line
+
+```bash
+swift run deskwidgets new hello                     # create a new widget from a template
+swift run deskwidgets validate path/to/widget.yaml  # errors with line and column, warnings for risky scripts
 swift run deskwidgets run path/to/widget.yaml       # preview one widget (Ctrl-C to quit)
-swift run deskwidgets list
-swift test                                          # unit tests
+swift run deskwidgets list                          # list your widgets
 ```
 
-`run` runs the widget's script on its interval and updates the widget live; edits to the file are applied automatically.
-**Using an AI agent?** Point it at [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md) (also indexed in [llms.txt](llms.txt)): it holds everything needed to write widgets that validate.
+## Security
 
-See [configuration](docs/configuration.md), [components](docs/components.md) and [writing scripts](docs/writing-scripts.md).
+Widget scripts run **with your permissions**: the app is deliberately not sandboxed, because a widget that reads your battery, music or calendar needs that access. Scripts get a clean environment, a timeout and an output limit, must live in the widget's folder, and buttons can only perform a fixed set of actions. `validate` warns about risky patterns such as `curl | sh`, but that is a heuristic, **not a sandbox**.
 
-## Examples
+The app itself makes no network requests. Two examples do, from their scripts: weather and picture of the day. Details in [SECURITY.md](SECURITY.md).
 
-A ready-made desktop (`./Examples/install.sh --setup calm`) and fifteen example widgets live in [`Examples/`](Examples/README.md): clock, month calendar, photo slideshow, pomodoro timer, to-do notes, network speed, picture of the day, CPU/memory (bars, gauges and line charts), busiest apps, battery, now playing, weather and next calendar event.
+## Under the hood
+
+Written in Swift, with SwiftUI for the widgets and AppKit for the desktop windows. The code is split in layers, each depending only on the ones before it:
+
+| Module | Does |
+|---|---|
+| `WidgetCore` | Reads and checks YAML, templates, placement math. No UI, no processes |
+| `WidgetRuntime` | Runs scripts on a schedule, watches files for changes |
+| `WidgetUI` | Draws widgets and manages the desktop windows |
+| `deskwidgets-cli`, `deskwidgets/` | The command line tool and the menu bar app |
+
+The only dependency is [Yams](https://github.com/jpsim/Yams) (MIT), a YAML parser that keeps line and column numbers for precise error messages.
 
 ```bash
-./Examples/install.sh            # copies them into ~/.config/deskwidgets/widgets
+swift build && swift test     # libraries, command line tool and tests
 ```
 
-<!-- TODO: screenshot / GIF of the examples on a desktop: docs/images/examples.png -->
+## Project status
 
-## Dependencies
+The engine, the examples and the documentation are in place. No release has been published yet; the [release process](docs/releasing.md) is ready for when it is. A Homebrew cask may come later.
 
-- [Yams](https://github.com/jpsim/Yams) (MIT): YAML parser that keeps line/column marks, used for precise error messages. No other dependencies.
+## Contributing
 
-`validate` warns about risky patterns such as `curl | sh`. This is a heuristic, **not a sandbox**: widget scripts run with your permissions.
+Bug reports, ideas and new example widgets are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Roadmap
+## License
 
-1. Prototype (done): menu bar app + hardcoded clock panel
-2. Config and layout (done): YAML parser, validation, SwiftUI renderer, CLI
-3. Scripts and templates (done): script runner with timeout and process-group kill, template engine, live updates
-4. Hot reload and error handling (done): FSEvents watcher, last-valid fallback, error list in the menu, `config.yaml`
-5. Multi-monitor and polish (done): display selection with fallback, light/dark and accent themes, `gauge`, `sparkline`, `list`, `zstack`, `image`, text `shadow` and gradient backgrounds (with fade/slide/scale transitions), `button`, Reduce Motion / Increase Contrast
-6. Examples and docs (done): fifteen tested example widgets with scripts, installer, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates
-7. Distribution (done): CI on GitHub Actions, a release workflow with signing and notarization ([how to release](docs/releasing.md)). A Homebrew cask is left for later
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
-
-License: MIT.
+MIT. See [LICENSE](LICENSE). The slideshow photos are public domain ([credits](Examples/widgets/images/slideshow/CREDITS.md)).

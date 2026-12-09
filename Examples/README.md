@@ -43,7 +43,7 @@ This copies files into `~/.config/deskwidgets/widgets/` and never overwrites. Th
 
 ![The top processes widget](../docs/images/top-processes.png)
 
-<!-- TODO: screenshot / GIF of all the examples together: docs/images/examples.png -->
+![Several widgets together on a desktop](../docs/images/desktop.jpg)
 
 ## Setups: a whole desktop
 
