@@ -1,0 +1,43 @@
+# AGENTS.md
+
+Guidance for AI agents (and humans) working on DeskWidgets: a scriptable desktop widget engine for macOS. See `README.md` for what it is and `CONTRIBUTING.md` for the code rules; this file holds what is easy to get wrong.
+
+## Build and test
+
+```bash
+swift build && swift test                      # libraries, CLI, all tests
+xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration Debug \
+  -derivedDataPath .build/xcode build           # the menu bar app
+```
+
+- Xcode scheme **DeskWidgetsApp** is the menu bar app (product `DeskWidgets.app`). Scheme **deskwidgets** is the CLI. The app target used to share the CLI's name and Xcode ran the CLI instead; do not rename it back.
+- When filtering build output use `grep -E "^\*\* BUILD|error:"`: a plain `grep error` matches Yams' `-Werror` flags.
+- Tests that read internals need `@testable import WidgetCore` (the `TemplateValue` helpers are internal).
+
+## Layout
+
+`WidgetCore` (YAML, models, templates, placement math; no UI, no processes) → `WidgetRuntime` (script runner, scheduler, file watcher, `WidgetManager`) → `WidgetUI` (SwiftUI + AppKit panels) → `deskwidgets-cli` and the app in `deskwidgets/`. Keep the dependency direction. Yams is the only dependency.
+
+## Decisions that are not obvious from the code
+
+- The app is **not sandboxed** on purpose: scripts run with the user's permissions. Do not enable App Sandbox. Security model is in `SECURITY.md`; `validate` is a heuristic, not a sandbox.
+- No network requests and no telemetry in the engine. Only example scripts (`weather.sh`) touch the network, and say so.
+- `deskwidgets.xcodeproj/project.pbxproj` was written by hand (objectVersion 110, synchronized folder `deskwidgets/`, local package reference `.`). Edit it with care; `xcodegen` is not available.
+- Main display = `NSScreen.screens.first` (the one with the menu bar), not `NSScreen.main`.
+- Placement offsets: positive `x` right, positive `y` **down**, measured from the anchor. A bottom or right anchor needs negative values. Widgets mostly off screen are reported as a `.placement` issue.
+- Panels sit at `desktopIcon + 1`, join all Spaces, and resize with their content (`FittingHostingView`); `Stack` children get layout priority so text is not squeezed by a `spacer`.
+- The `hudWindow` material is always dark; light widgets need `popover`, `sidebar` or `windowBackground`.
+- Example scripts must set `LC_ALL=C` when they print numbers (a comma decimal breaks JSON) and must degrade to a JSON `error` when a tool is missing.
+- `Examples/` is tested by `ExamplesTests`: name equals file name, scripts executable with a shebang, valid JSON out.
+
+## Workflow
+
+- Work in milestones (see the roadmap in `README.md`): plan, build, test, update docs, commit once per milestone, then summarize what works, what is missing and a recommendation.
+- Stay on the current branch (`main`) unless told otherwise. Do not push.
+- Verify UI changes in the real app, not only in tests: run the built `DeskWidgets.app` with `XDG_CONFIG_HOME` pointing at a temporary config, and capture windows with `screencapture -x -o -l <windowID>`. Never touch the user's `~/.config/deskwidgets` for experiments.
+- Do not run `brew install` or other global installs; tell the user what is needed instead.
+- Commit messages end with the `Co-Authored-By` trailer given by the session's attribution reminder.
+
+## Status
+
+Milestones 1–6 are done. Next is 7 (distribution): GitHub Actions build/test, signed and notarized release workflow, Homebrew cask draft. Still missing: `sparkline`, `list` and `button` components, screenshots/GIF for the README.
