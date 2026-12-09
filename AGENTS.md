@@ -25,6 +25,7 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 - `deskwidgets.xcodeproj/project.pbxproj` was written by hand (objectVersion 110, synchronized folder `deskwidgets/`, local package reference `.`). Edit it with care; `xcodegen` is not available.
 - Main display = `NSScreen.screens.first` (the one with the menu bar), not `NSScreen.main`.
 - Placement offsets: positive `x` right, positive `y` **down**, measured from the anchor. A bottom or right anchor needs negative values. Widgets partly or fully off screen are reported as a `.placement` issue.
+- Shadows are drawn inside the panel's own window, so `LayoutNode.shadowMargins` makes the window bigger by what the shadows need (minus padding already around them) and `Placement.windowFrame` keeps `position`/`offset` measured from the visible content. Do not place by the window frame.
 - Panels sit at `desktopIcon + 1`, join all Spaces, and resize with their content (`FittingHostingView`); `Stack` children get layout priority so text is not squeezed by a `spacer`.
 - The `hudWindow` material is always dark; light widgets need `popover`, `sidebar` or `windowBackground`.
 - In `sh` scripts always write `${var}` before a non-ASCII character (`$dots●` breaks in a UTF-8 locale; the engine passes the user's `LANG`).
