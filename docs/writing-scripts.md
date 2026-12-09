@@ -17,7 +17,7 @@ source:
 - Finish before `timeout`, print at most **1 MB**, and not read stdin (it is closed).
 - Not start background daemons: every process the script started is killed when it exits.
 
-If a run fails (non-zero exit, timeout, invalid output), the widget **keeps showing the last good data** and the error is reported (CLI: on stderr; menu bar app: in the errors list, from milestone 4). Runs never overlap: if one is still going when the next tick arrives, that tick is skipped.
+If a run fails (non-zero exit, timeout, invalid output), the widget **keeps showing the last good data** and the error is reported (CLI: on stderr; menu bar app: in the errors list). Runs never overlap: if one is still going when the next tick arrives, that tick is skipped.
 
 ## Formats
 

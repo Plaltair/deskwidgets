@@ -40,7 +40,7 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 ## Workflow
 
-- Work in milestones (see the roadmap in `README.md`): plan, build, test, update docs, commit once per milestone, then summarize what works, what is missing and a recommendation.
+- Work in small steps: plan, build, test, update docs (and `CHANGELOG.md` for changes users notice), commit once per feature, then summarize what works, what is missing and a recommendation.
 - Stay on the current branch (`main`) unless told otherwise. Do not push.
 - Verify UI changes in the real app, not only in tests: run the built `DeskWidgets.app` with `XDG_CONFIG_HOME` pointing at a temporary config, and capture windows with `screencapture -x -o -l <windowID>`. Never touch the user's `~/.config/deskwidgets` for experiments.
 - Do not run `brew install` or other global installs; tell the user what is needed instead.
@@ -48,4 +48,4 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 ## Status
 
-Milestones 1–7 are done, plus the agent guide. The Homebrew cask draft was skipped at the user's request; no release has been published and the repository has no remote yet. Buttons exist, and `image` supports templated paths with a configurable transition (`fade`, `slide`, `scale`, `none`) shown by the `slideshow` example (closed set of actions, see `ActionPolicy`; never add a free command-line action). `Examples/setups/<name>/` holds ready-made desktops (widgets that reuse the scripts in `Examples/widgets/scripts`; `install.sh --setup <name>`; tested by `ExamplesTests`). `sparkline` (engine-side history via `value`, or `values` from the data) and `list` (`item` scoped with `item`, `index`, `number`) exist.
+Milestones 1–7 are done, plus the agent guide. The Homebrew cask draft was skipped at the user's request. The repository is public at `github.com/Plaltair/deskwidgets`; `main` refuses force pushes. v0.1.0 (unsigned) was published with `Tools/publish.sh`; the tag-triggered release build has not run on GitHub yet. Buttons exist, and `image` supports templated paths with a configurable transition (`fade`, `slide`, `scale`, `none`) shown by the `slideshow` example (closed set of actions, see `ActionPolicy`; never add a free command-line action). `Examples/setups/<name>/` holds ready-made desktops (widgets that reuse the scripts in `Examples/widgets/scripts`; `install.sh --setup <name>`; tested by `ExamplesTests`). `sparkline` (engine-side history via `value`, or `values` from the data) and `list` (`item` scoped with `item`, `index`, `number`) exist.
