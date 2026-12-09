@@ -142,6 +142,19 @@ final class ExamplesTests: XCTestCase {
         XCTAssertEqual(v.lookup([.key("error")]), .string("bad month, use YYYY-MM"))
     }
 
+    func testMusicControlRejectsUnknownCommandsWithoutTouchingAPlayer() async throws {
+        // Only the invalid-argument path is run: the other commands would really play, pause or skip a track.
+        let script = Self.widgets.appendingPathComponent("scripts/music-control.sh")
+        let env = ScriptEnvironment.make(widgetName: "music", configDirectory: Self.widgets)
+        do {
+            _ = try await ScriptRunner.run(ScriptRequest(executable: script, arguments: ["explode"], workingDirectory: Self.widgets, environment: env))
+            XCTFail("an unknown command must fail")
+        } catch ScriptError.failed(let code, let stderr) {
+            XCTAssertEqual(code, 2)
+            XCTAssertTrue(stderr.contains("usage:"))
+        }
+    }
+
     // MARK: Weather (parsing only: no network in tests)
 
     private func weather(stdin: String) throws -> TemplateValue {
