@@ -78,3 +78,6 @@ A picture chosen in the editor (*Add > Picture > Choose File…*) is copied into
 While *Move Widgets* is checked, widgets float above other windows and can be dragged (their buttons do nothing until you uncheck it). Dropping one rewrites only the `offset` in its file; `position` stays, and the widget stays on its display.
 
 While you drag, the widget snaps to the edges and center of the screen, to a 24-point margin, to the edges and centers of other widgets, and next to them with a 12-point gap; pink lines show what it is aligned with, and a label shows the offset. Hold ⌘ to move it freely.
+
+
+In the same mode each widget has two controls. The blue corner, on the side away from its anchor, resizes it: this sets `width` and `height` on the outermost element of `layout`. A side dragged down to the size of its content is removed from the file, so it follows the content again (double-click the corner to do it for both). The red ✕ deletes the widget after a confirmation.

@@ -20,11 +20,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         presenter.onUpdate = { [weak self] manager in self?.rebuildMenu(manager) }
         presenter.onMoveError = { error in
             let alert = NSAlert()
-            alert.messageText = "Could not save the new position"
+            alert.messageText = "Could not save the change to the widget"
             alert.informativeText = (error as? WidgetError)?.description ?? error.localizedDescription
             NSApp.activate()
             alert.runModal()
         }
+        presenter.windows.onDelete = { [weak self] name in self?.confirmDelete(widgetNamed: name) }
         self.manager = manager
         editor = WidgetEditorWindowController(manager: manager)
         NSApp.mainMenu = Self.mainMenu()
@@ -94,7 +95,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(edit)
             let move = action("Move Widgets", #selector(toggleMoving))
             move.state = presenter.windows.isArranging ? .on : .off
-            move.toolTip = "Drag widgets to a new place (they snap into line; hold ⌘ to move freely), then choose this again."
+            move.toolTip = "Drag widgets to a new place (they snap into line; hold ⌘ to move freely), "
+                + "resize them from the blue corner or delete them, then choose this again."
             menu.addItem(move)
             let delete = NSMenuItem(title: "Delete Widget", action: nil, keyEquivalent: "")
             let deletable = NSMenu()
@@ -189,7 +191,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func deleteWidget(_ sender: NSMenuItem) {
-        guard let name = sender.representedObject as? String, let manager else { return }
+        guard let name = sender.representedObject as? String else { return }
+        confirmDelete(widgetNamed: name)
+    }
+
+    private func confirmDelete(widgetNamed name: String) {
+        guard let manager else { return }
         let confirm = NSAlert()
         confirm.messageText = "Delete the widget “\(name)”?"
         confirm.informativeText = "Its file is moved to the Trash. Scripts and pictures stay in the config folder."

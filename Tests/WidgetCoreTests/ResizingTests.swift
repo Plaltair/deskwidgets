@@ -1,0 +1,39 @@
+import XCTest
+import WidgetCore
+
+final class ResizingTests: XCTestCase {
+    func testTheHandleIsAwayFromTheAnchor() {
+        XCTAssertEqual(Resizing.handle(for: .topLeft), .init(isLeading: false, isTop: false))
+        XCTAssertEqual(Resizing.handle(for: .topRight), .init(isLeading: true, isTop: false))
+        XCTAssertEqual(Resizing.handle(for: .bottomRight), .init(isLeading: true, isTop: true))
+    }
+
+    func testDraggingAwayFromTheWidgetMakesItBigger() {
+        // Anchored top right: left and down are outwards.
+        XCTAssertEqual(Resizing.growth(anchor: .topRight, drag: CGSize(width: -30, height: 20)),
+                       CGSize(width: 30, height: 20))
+        XCTAssertEqual(Resizing.growth(anchor: .bottomLeft, drag: CGSize(width: 30, height: -20)),
+                       CGSize(width: 30, height: 20))
+        XCTAssertEqual(Resizing.growth(anchor: .center, drag: CGSize(width: 10, height: 10)),
+                       CGSize(width: 20, height: 20))
+    }
+
+    func testASideBecomesFixedWhenBiggerThanItsContent() {
+        XCTAssertEqual(Resizing.side(fixed: nil, start: 100, growth: 60.4, content: 100, limit: 1000), 160)
+    }
+
+    func testASideFollowsItsContentAgainWhenDraggedDownToIt() {
+        XCTAssertNil(Resizing.side(fixed: 200, start: 200, growth: -93, content: 100, limit: 1000))
+        XCTAssertNil(Resizing.side(fixed: 200, start: 200, growth: -500, content: 100, limit: 1000))
+        XCTAssertEqual(Resizing.side(fixed: 200, start: 200, growth: -80, content: 100, limit: 1000), 120)
+    }
+
+    func testASideNotDraggedStaysAsItWas() {
+        XCTAssertNil(Resizing.side(fixed: nil, start: 100, growth: 2, content: 100, limit: 1000))
+        XCTAssertEqual(Resizing.side(fixed: 90, start: 90, growth: 0, content: 100, limit: 1000), 90)
+    }
+
+    func testASideIsNoLongerThanTheLimit() {
+        XCTAssertEqual(Resizing.side(fixed: nil, start: 100, growth: 5000, content: 100, limit: 800), 800)
+    }
+}
