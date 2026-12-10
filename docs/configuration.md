@@ -80,4 +80,4 @@ While *Move Widgets* is checked, widgets float above other windows and can be dr
 While you drag, the widget snaps to the edges and center of the screen, to a 24-point margin, to the edges and centers of other widgets, and next to them with a 12-point gap; pink lines show what it is aligned with, and a label shows the offset. Hold ⌘ to move it freely.
 
 
-In the same mode each widget has two controls. The blue corner, on the side away from its anchor, resizes it: this sets `width` and `height` on the outermost element of `layout`. A side dragged down to the size of its content is removed from the file, so it follows the content again (double-click the corner to do it for both). The red ✕ deletes the widget after a confirmation.
+In the same mode each widget has white squares on the sides away from its anchor: one changes the width, one the height, and the one in the corner both. This sets `width` and `height` on the outermost element of `layout`. A side dragged down to the size of its content is removed from the file, so it follows the content again (double-click a square to do it at once). The red ✕ deletes the widget after a confirmation.

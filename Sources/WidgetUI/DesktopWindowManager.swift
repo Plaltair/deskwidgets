@@ -12,23 +12,22 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     /// or nearby: `snapping` is `false` while ⌘ is held, to place it freely.
     var onDrag: ((_ origin: NSPoint, _ snapping: Bool) -> Void)?
     private(set) var isDragging = false
-    /// Called while the resize handle is dragged, with how far the mouse went (`y` down).
+    /// Called while a resize handle is dragged, with how far the mouse went (`y` down) along the sides
+    /// that handle changes.
     var onResize: ((_ drag: CGSize) -> Void)?
     var onResizeEnd: (() -> Void)?
-    /// Called when the handle is double-clicked, to go back to the content's size.
-    var onResetSize: (() -> Void)?
+    /// Called when a handle is double-clicked, to give its sides back to the content.
+    var onResetSize: ((_ width: Bool, _ height: Bool) -> Void)?
     var onDelete: (() -> Void)?
     private(set) var isResizing = false
     /// Drawn above this view by ``WidgetContainerView``: a hosting view cannot have subviews of its own.
     let controls = ArrangeControls()
-    private var resizeStart: NSPoint?
+    private var resizeStart: (mouse: NSPoint, width: Bool, height: Bool)?
     private var isPressingDelete = false
     /// While arranging, the mouse moves the widget instead of pressing its buttons.
     var isArranging = false {
         didSet {
             wantsLayer = true
-            layer?.borderWidth = isArranging ? 2 : 0
-            layer?.borderColor = NSColor.controlAccentColor.cgColor
             // The tint also makes see-through parts of the widget catch the mouse.
             layer?.backgroundColor = isArranging ? NSColor.controlAccentColor.withAlphaComponent(0.15).cgColor : nil
             layer?.cornerRadius = isArranging ? 8 : 0
@@ -48,11 +47,11 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         case .delete:
             isPressingDelete = true
             return
-        case .resize:
+        case .resize(let width, let height):
             if event.clickCount == 2 {
-                onResetSize?()
+                onResetSize?(width, height)
             } else {
-                resizeStart = NSEvent.mouseLocation
+                resizeStart = (NSEvent.mouseLocation, width, height)
             }
             return
         case nil:
@@ -65,7 +64,8 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         if isArranging, let start = resizeStart {
             let mouse = NSEvent.mouseLocation
             isResizing = true
-            onResize?(CGSize(width: mouse.x - start.x, height: start.y - mouse.y))
+            onResize?(CGSize(width: start.width ? mouse.x - start.mouse.x : 0,
+                             height: start.height ? start.mouse.y - mouse.y : 0))
             return
         }
         guard isArranging, let start = dragStart else { return super.mouseDragged(with: event) }
@@ -108,8 +108,15 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
 final class WidgetContainerView: NSView {
     private let content: NSView
     private let controls: ArrangeControls
-    /// Transparent room around the widget, where no controls go.
+    /// Transparent room the content has around the widget, for shadows.
     private let margins: Insets
+    /// While arranging, the window is bigger so the controls can stick out of the widget.
+    var isArranging = false {
+        didSet {
+            controls.isHidden = !isArranging
+            needsLayout = true
+        }
+    }
 
     init(content: NSView, controls: ArrangeControls, margins: Insets) {
         self.content = content
@@ -128,16 +135,23 @@ final class WidgetContainerView: NSView {
 
     override func layout() {
         super.layout()
-        content.frame = bounds
-        controls.frame = CGRect(x: margins.leading, y: margins.bottom,
-                                width: bounds.width - margins.leading - margins.trailing,
-                                height: bounds.height - margins.top - margins.bottom)
-        controls.needsDisplay = true
+        let room = isArranging ? ArrangeControls.room : 0
+        content.frame = bounds.insetBy(dx: room, dy: room)
+        controls.frame = bounds
+        controls.widget = CGRect(x: room + margins.leading, y: room + margins.top,
+                                 width: bounds.width - 2 * room - margins.leading - margins.trailing,
+                                 height: bounds.height - 2 * room - margins.top - margins.bottom)
     }
 
     override func resizeSubviews(withOldSize oldSize: NSSize) {
         super.resizeSubviews(withOldSize: oldSize)
         needsLayout = true
+    }
+
+    /// The parts of the controls outside the widget belong to it too.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        if isArranging, controls.control(at: controls.convert(point, from: superview)) != nil { return content }
+        return super.hitTest(point)
     }
 }
 
@@ -193,7 +207,11 @@ public final class DesktopWindowManager {
     public var isArranging = false {
         didSet {
             hideGuides()
-            for entry in entries.values { applyArranging(to: entry) }
+            for (id, entry) in entries {
+                applyArranging(to: entry)
+                // The window grows or shrinks around the widget.
+                position(id)
+            }
         }
     }
 
@@ -222,7 +240,10 @@ public final class DesktopWindowManager {
         let panel = DesktopPanel(contentView: container, clickThrough: clickThrough, appearance: appearance)
         let entry = Entry(resizer: nil, panel: panel, view: host, anchor: anchor, offset: offset, display: display,
                           margins: margins, clickThrough: clickThrough,
-                          setArranging: { [weak host] in host?.isArranging = $0 },
+                          setArranging: { [weak host, weak container] in
+                              host?.isArranging = $0
+                              container?.isArranging = $0
+                          },
                           isDragging: { [weak host] in host.map { $0.isDragging || $0.isResizing } ?? false })
         entries[id] = entry
         host.onSizeChange = { [weak self] in self?.sizeChanged(id) }
@@ -230,7 +251,7 @@ public final class DesktopWindowManager {
         host.onDrag = { [weak self] in self?.dragged(id, to: $0, snapping: $1) }
         host.onResize = { [weak self] in self?.resized(id, by: $0) }
         host.onResizeEnd = { [weak self] in self?.resizeEnded(id) }
-        host.onResetSize = { [weak self] in self?.resetSize(id) }
+        host.onResetSize = { [weak self] in self?.resetSize(id, width: $0, height: $1) }
         // After the click is over: the answer may close this view.
         host.onDelete = { [weak self] in DispatchQueue.main.async { self?.onDelete?(id) } }
         host.controls.canDelete = true
@@ -270,7 +291,7 @@ public final class DesktopWindowManager {
                 return CGSize(width: size.width - margins.leading - margins.trailing,
                               height: size.height - margins.top - margins.bottom)
             })
-        host.controls.handle = Resizing.handle(for: definition.position)
+        host.controls.corner = Resizing.handle(for: definition.position)
     }
 
     public func hide(id: String) {
@@ -294,18 +315,26 @@ public final class DesktopWindowManager {
         entry.panel.level = isArranging ? .floating : DesktopPanel.desktopLevel
     }
 
+    /// The transparent room between a widget and the edges of its window.
+    private func windowMargins(_ entry: Entry) -> Insets {
+        let room = isArranging ? Double(ArrangeControls.room) : 0
+        let shadow = entry.margins
+        return Insets(top: shadow.top + room, leading: shadow.leading + room,
+                      bottom: shadow.bottom + room, trailing: shadow.trailing + room)
+    }
+
     private func dragged(_ id: String, to origin: NSPoint, snapping: Bool) {
         guard let entry = entries[id], let visible = visibleFrame(for: entry.display) else { return }
         var content = contentFrame(windowFrame: CGRect(origin: origin, size: entry.panel.frame.size),
-                                   margins: entry.margins)
+                                   margins: windowMargins(entry))
         var lines: [Snapping.Guide] = []
         if snapping {
             let others = entries
                 .filter { $0.key != id && visibleFrame(for: $0.value.display) == visible }
-                .map { contentFrame(windowFrame: $0.value.panel.frame, margins: $0.value.margins) }
+                .map { contentFrame(windowFrame: $0.value.panel.frame, margins: windowMargins($0.value)) }
             (content, lines) = Snapping.snap(content, in: visible, others: others)
         }
-        entry.panel.setFrameOrigin(Placement.windowFrame(contentFrame: content, margins: entry.margins).origin)
+        entry.panel.setFrameOrigin(Placement.windowFrame(contentFrame: content, margins: windowMargins(entry)).origin)
 
         let offset = Placement.offset(of: content, anchor: entry.anchor, in: visible)
         let overlay = guides ?? GuideOverlay()
@@ -319,7 +348,7 @@ public final class DesktopWindowManager {
         guard let entry = entries[id], let resizer = entry.resizer,
               let visible = visibleFrame(for: entry.display) else { return }
         if resizing?.id != id {
-            let start = contentFrame(windowFrame: entry.panel.frame, margins: entry.margins).size
+            let start = contentFrame(windowFrame: entry.panel.frame, margins: windowMargins(entry)).size
             resizing = (id, start, resizer.contentSize(), resizer.width, resizer.height)
         }
         guard var current = resizing else { return }
@@ -334,7 +363,7 @@ public final class DesktopWindowManager {
         let size = CGSize(width: current.width.map { CGFloat($0) } ?? current.content.width,
                           height: current.height.map { CGFloat($0) } ?? current.content.height)
         let content = Placement.frame(anchor: entry.anchor, offset: entry.offset, size: size, in: visible)
-        entry.panel.setFrame(Placement.windowFrame(contentFrame: content, margins: entry.margins), display: true)
+        entry.panel.setFrame(Placement.windowFrame(contentFrame: content, margins: windowMargins(entry)), display: true)
 
         func name(_ side: Double?) -> String { side.map { "\(Int($0))" } ?? "Auto" }
         let overlay = guides ?? GuideOverlay()
@@ -349,8 +378,9 @@ public final class DesktopWindowManager {
         setSize(of: id, width: current.width, height: current.height)
     }
 
-    private func resetSize(_ id: String) {
-        setSize(of: id, width: nil, height: nil)
+    private func resetSize(_ id: String, width: Bool, height: Bool) {
+        guard let resizer = entries[id]?.resizer else { return }
+        setSize(of: id, width: width ? nil : resizer.width, height: height ? nil : resizer.height)
     }
 
     private func setSize(of id: String, width: Double?, height: Double?) {
@@ -382,7 +412,7 @@ public final class DesktopWindowManager {
     private func dragEnded(_ id: String) {
         hideGuides()
         guard let entry = entries[id], let visible = visibleFrame(for: entry.display) else { return }
-        var content = contentFrame(windowFrame: entry.panel.frame, margins: entry.margins)
+        var content = contentFrame(windowFrame: entry.panel.frame, margins: windowMargins(entry))
         content.origin.x = max(visible.minX, min(content.minX, visible.maxX - content.width))
         content.origin.y = max(visible.minY, min(content.minY, visible.maxY - content.height))
         let offset = Placement.offset(of: content, anchor: entry.anchor, in: visible)
@@ -422,10 +452,11 @@ public final class DesktopWindowManager {
         let margins = entry.margins
         let size = CGSize(width: max(0, fitting.width - margins.leading - margins.trailing),
                           height: max(0, fitting.height - margins.top - margins.bottom))
-        // The widget is placed by its visible content; the window is a little bigger, so shadows are not cut off.
+        // The widget is placed by its visible content; the window is a little bigger, so shadows are not cut off
+        // (and, while arranging, so the controls can stick out).
         let frame = Placement.frame(anchor: entry.anchor, offset: entry.offset, size: size,
                                     in: visible)
-        let windowFrame = Placement.windowFrame(contentFrame: frame, margins: margins)
+        let windowFrame = Placement.windowFrame(contentFrame: frame, margins: windowMargins(entry))
         if entry.panel.frame != windowFrame { entry.panel.setFrame(windowFrame, display: true) }
 
         let warning = Placement.offScreenWarning(name: id, anchor: entry.anchor, offset: entry.offset,
