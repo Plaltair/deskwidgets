@@ -29,5 +29,12 @@ public final class DesktopPanel: NSPanel {
     var allowsKey = false
 
     public override var canBecomeKey: Bool { allowsKey }
+
+    /// Called when Esc or Return is pressed while widgets are being arranged.
+    var onDoneKey: (() -> Void)?
+
+    public override func sendEvent(_ event: NSEvent) {
+        if let onDoneKey, ArrangeBar.isDoneKey(event) { onDoneKey() } else { super.sendEvent(event) }
+    }
     public override var canBecomeMain: Bool { false }
 }

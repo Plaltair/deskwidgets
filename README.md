@@ -36,7 +36,7 @@ Choose **New Widget…** from the menu bar. Start from one of fifteen templates,
 
 ### Put it exactly where you want
 
-Choose **Move Widgets** and drag. Guides appear as the widget lines up with the screen or with your other widgets, and it snaps into place. In the same mode you can pull the white squares to resize a widget, or press its ✕ to delete it.
+Choose **Move Widgets** and drag. Guides appear as the widget lines up with the screen or with your other widgets, and it snaps into place. In the same mode you can pull the white squares to resize a widget, or press its ✕ to delete it. Press **Done** or Esc when you are happy.
 
 <p align="center"><img src="docs/images/move.gif" alt="A widget is dragged next to a clock and then under two other widgets; pink guide lines appear and it snaps into line" width="840"></p>
 

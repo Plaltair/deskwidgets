@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             alert.runModal()
         }
         presenter.windows.onDelete = { [weak self] name in self?.confirmDelete(widgetNamed: name) }
+        presenter.windows.onDoneArranging = { [weak self] in self?.toggleMoving() }
         self.manager = manager
         editor = WidgetEditorWindowController(manager: manager)
         NSApp.mainMenu = Self.mainMenu()
@@ -96,7 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let move = action("Move Widgets", #selector(toggleMoving))
             move.state = presenter.windows.isArranging ? .on : .off
             move.toolTip = "Drag widgets to a new place (they snap into line; hold ⌘ to move freely), "
-                + "resize them with the white squares or delete them, then choose this again."
+                + "resize them with the white squares or delete them, then press Done or Esc."
             menu.addItem(move)
             let delete = NSMenuItem(title: "Delete Widget", action: nil, keyEquivalent: "")
             let deletable = NSMenu()

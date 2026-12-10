@@ -236,6 +236,10 @@ public final class DesktopWindowManager {
     public var onResize: ((_ id: String, _ width: Double?, _ height: Double?) -> Bool)?
     /// Called when the user presses a widget's delete button.
     public var onDelete: ((_ id: String) -> Void)?
+    /// Called when the user asks to stop arranging, from the bar or the keyboard. Without it,
+    /// ``isArranging`` is simply set to `false`.
+    public var onDoneArranging: (() -> Void)?
+    private var bar: ArrangeBar?
     /// While `true`, widgets can be dragged around, and they float above other windows so they can be reached.
     public var isArranging = false {
         didSet {
@@ -244,6 +248,13 @@ public final class DesktopWindowManager {
                 applyArranging(to: entry)
                 // The window grows or shrinks around the widget.
                 position(id)
+            }
+            bar?.close()
+            bar = nil
+            if isArranging {
+                let new = ArrangeBar { [weak self] in self?.finishArranging() }
+                bar = new
+                new.show()
             }
         }
     }
@@ -347,11 +358,20 @@ public final class DesktopWindowManager {
         entry.panel.ignoresMouseEvents = isArranging ? false : entry.clickThrough
         entry.panel.level = isArranging ? .floating : DesktopPanel.desktopLevel
         entry.panel.allowsKey = isArranging
+        entry.panel.onDoneKey = isArranging ? { [weak self] in self?.finishArranging() } : nil
         if !isArranging, entry.panel.isKeyWindow {
             // Gives the keyboard back.
             entry.panel.orderOut(nil)
             entry.panel.orderFrontRegardless()
             NSCursor.arrow.set()
+        }
+    }
+
+    private func finishArranging() {
+        // After the click or key press is over: finishing closes the window it happened in.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isArranging else { return }
+            if let done = self.onDoneArranging { done() } else { self.isArranging = false }
         }
     }
 
