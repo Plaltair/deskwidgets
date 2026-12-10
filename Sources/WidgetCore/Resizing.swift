@@ -6,6 +6,66 @@ public enum Resizing {
     /// How close to the content's size a side must come to follow the content again.
     public static let reach: CGFloat = 8
 
+    /// The sides a handle changes.
+    public struct Sides: Equatable, Sendable {
+        public let width: Bool
+        public let height: Bool
+
+        public init(width: Bool, height: Bool) {
+            self.width = width
+            self.height = height
+        }
+
+        public static let both = Sides(width: true, height: true)
+        public static let widthOnly = Sides(width: true, height: false)
+        public static let heightOnly = Sides(width: false, height: true)
+    }
+
+    /// How far from an edge, or from the corner, it can still be grabbed.
+    private static let edgeGrab: CGFloat = 8
+    private static let cornerGrab: CGFloat = 10
+    /// How close the pointer comes before a handle shows itself.
+    private static let nearEdge: CGFloat = 20
+    private static let nearCorner: CGFloat = 16
+
+    /// What pulling at `point` would resize. Coordinates have `y` going down.
+    /// - Parameters:
+    ///   - widget: Where the widget is.
+    ///   - corner: The corner where the two edges that can be pulled meet.
+    public static func grab(at point: CGPoint, widget: CGRect, corner: Corner) -> Sides? {
+        let meet = meeting(widget, corner)
+        let dx = abs(point.x - meet.x), dy = abs(point.y - meet.y)
+        if dx <= cornerGrab && dy <= cornerGrab { return .both }
+        guard widget.insetBy(dx: -edgeGrab, dy: -edgeGrab).contains(point) else { return nil }
+        if dx <= edgeGrab { return .widthOnly }
+        if dy <= edgeGrab { return .heightOnly }
+        return nil
+    }
+
+    /// The handles to show while the pointer is at `point`: those it is coming near.
+    public static func handles(near point: CGPoint, widget: CGRect, corner: Corner) -> [Sides] {
+        guard widget.insetBy(dx: -nearEdge, dy: -nearEdge).contains(point) else { return [] }
+        let meet = meeting(widget, corner)
+        let dx = abs(point.x - meet.x), dy = abs(point.y - meet.y)
+        let nearSide = dx <= nearEdge, nearBase = dy <= nearEdge
+        // On a small widget everything is near everything: show them all.
+        if min(widget.width, widget.height) < 3 * nearEdge {
+            return nearSide || nearBase ? [.both, .widthOnly, .heightOnly] : []
+        }
+        if dx <= nearCorner && dy <= nearCorner { return [.both] }
+        return (nearSide ? [.widthOnly] : []) + (nearBase ? [.heightOnly] : [])
+    }
+
+    /// Where the square of a handle goes: the corner, or the middle of an edge.
+    public static func position(of sides: Sides, widget: CGRect, corner: Corner) -> CGPoint {
+        let meet = meeting(widget, corner)
+        return CGPoint(x: sides.width ? meet.x : widget.midX, y: sides.height ? meet.y : widget.midY)
+    }
+
+    private static func meeting(_ widget: CGRect, _ corner: Corner) -> CGPoint {
+        CGPoint(x: corner.isLeading ? widget.minX : widget.maxX, y: corner.isTop ? widget.minY : widget.maxY)
+    }
+
     /// A corner of a widget.
     public struct Corner: Equatable, Sendable {
         public let isLeading: Bool

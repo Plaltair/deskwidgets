@@ -18,6 +18,39 @@ final class ResizingTests: XCTestCase {
                        CGSize(width: 20, height: 20))
     }
 
+    private let widget = CGRect(x: 100, y: 100, width: 200, height: 100)
+    private let bottomRight = Resizing.Corner(isLeading: false, isTop: false)
+
+    func testTheWholeEdgeCanBeGrabbed() {
+        func grab(_ x: CGFloat, _ y: CGFloat) -> Resizing.Sides? {
+            Resizing.grab(at: CGPoint(x: x, y: y), widget: widget, corner: bottomRight)
+        }
+        XCTAssertEqual(grab(298, 110), .widthOnly)
+        XCTAssertEqual(grab(120, 205), .heightOnly)
+        XCTAssertEqual(grab(305, 196), .both)
+        XCTAssertNil(grab(200, 150))
+        XCTAssertNil(grab(102, 150))  // The left edge cannot be pulled.
+        XCTAssertNil(grab(300, 60))
+    }
+
+    func testAHandleShowsWhenThePointerComesNear() {
+        func shown(_ x: CGFloat, _ y: CGFloat, _ widget: CGRect) -> [Resizing.Sides] {
+            Resizing.handles(near: CGPoint(x: x, y: y), widget: widget, corner: bottomRight)
+        }
+        XCTAssertEqual(shown(285, 120, widget), [.widthOnly])
+        XCTAssertEqual(shown(150, 185, widget), [.heightOnly])
+        XCTAssertEqual(shown(295, 195, widget), [.both])
+        XCTAssertEqual(shown(200, 150, widget), [])
+        let small = CGRect(x: 100, y: 100, width: 80, height: 40)
+        XCTAssertEqual(shown(178, 120, small), [.both, .widthOnly, .heightOnly])
+    }
+
+    func testSquaresSitInTheCornerAndInTheMiddleOfTheEdges() {
+        XCTAssertEqual(Resizing.position(of: .both, widget: widget, corner: bottomRight), CGPoint(x: 300, y: 200))
+        XCTAssertEqual(Resizing.position(of: .widthOnly, widget: widget, corner: bottomRight), CGPoint(x: 300, y: 150))
+        XCTAssertEqual(Resizing.position(of: .heightOnly, widget: widget, corner: bottomRight), CGPoint(x: 200, y: 200))
+    }
+
     func testASideBecomesFixedWhenBiggerThanItsContent() {
         XCTAssertEqual(Resizing.side(fixed: nil, start: 100, growth: 60.4, content: 100, limit: 1000), 160)
     }

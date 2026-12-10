@@ -79,6 +79,8 @@ final class WidgetEditorModel: ObservableObject {
     /// Those changes add, remove or replace things, so they are an undo step of their own.
     private var isStructuralChange = false
     private var isRecording = false
+    /// The preview is being resized: all of it is one undo step.
+    private var isResizing = false
 
     let globalConfig: GlobalConfig
     private let widgetsDirectory: URL
@@ -134,7 +136,7 @@ final class WidgetEditorModel: ObservableObject {
     }
 
     private func recordChange() {
-        guard let before = beforeChange else { return }
+        guard !isResizing, let before = beforeChange else { return }
         beforeChange = nil
         let structural = isStructuralChange
         isStructuralChange = false
@@ -354,6 +356,17 @@ final class WidgetEditorModel: ObservableObject {
             let value = newValue.map { min(max($0, 20), 4000) / customization.scale }
             edit { $0.style[keyPath: side] = value.map { ($0 * 10).rounded() / 10 } }
         }
+    }
+
+    func beginResize() {
+        recordChange()
+        isResizing = true
+    }
+
+    func endResize() {
+        isResizing = false
+        isStructuralChange = true
+        recordChange()
     }
 
     // MARK: Elements

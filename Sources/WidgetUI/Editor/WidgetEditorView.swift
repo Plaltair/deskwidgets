@@ -166,13 +166,13 @@ private struct PreviewArea: View {
                 ScrollView([.horizontal, .vertical]) {
                     Group {
                         if let preview = model.preview {
-                            WidgetPreviewHost(definition: model.definition,
-                                              theme: WidgetTheme(global: model.globalConfig, definition: model.definition),
-                                              store: preview.store, widgetFile: preview.file,
-                                              pictures: model.pictures.waiting)
+                            let host = host(for: model.definition, preview: preview)
+                            host
+                                .padding(PreviewResizer.room)
+                                .overlay { PreviewResizer(model: model) { contentSize(preview: preview) } }
                         }
                     }
-                    .padding(24)
+                    .padding(24 - PreviewResizer.room)
                     .frame(minWidth: proxy.size.width, minHeight: proxy.size.height)
                 }
             }
@@ -190,6 +190,24 @@ private struct PreviewArea: View {
                 PreviewError(store: preview.store)
             }
         }
+    }
+
+    private func host(for definition: WidgetDefinition, preview: WidgetEditorModel.Preview) -> WidgetPreviewHost {
+        WidgetPreviewHost(definition: definition,
+                          theme: WidgetTheme(global: model.globalConfig, definition: definition),
+                          store: preview.store, widgetFile: preview.file,
+                          pictures: model.pictures.waiting)
+    }
+
+    /// How big the widget is when both its sides follow the content.
+    private func contentSize(preview: WidgetEditorModel.Preview) -> CGSize {
+        var definition = model.definition
+        definition.layout.style.width = nil
+        definition.layout.style.height = nil
+        let size = host(for: definition, preview: preview).fittingSize
+        let shadow = definition.layout.shadowMargins
+        return CGSize(width: size.width - shadow.leading - shadow.trailing,
+                      height: size.height - shadow.top - shadow.bottom)
     }
 }
 
@@ -245,6 +263,9 @@ private struct WidgetPreviewHost: NSViewRepresentable {
     let store: WidgetStateStore
     let widgetFile: URL
     let pictures: [String: URL]
+
+    /// The size it takes, measured without showing it.
+    var fittingSize: CGSize { NSHostingView(rootView: content).fittingSize }
 
     func makeNSView(context: Context) -> NSHostingView<AnyView> {
         NSHostingView(rootView: content)
