@@ -15,7 +15,9 @@ let package = Package(
         .package(url: "https://github.com/jpsim/Yams.git", from: "5.1.0"),
     ],
     targets: [
-        .target(name: "WidgetCore", dependencies: [.product(name: "Yams", package: "Yams")]),
+        .target(name: "WidgetCore", dependencies: [.product(name: "Yams", package: "Yams")],
+                // A link to Examples/widgets/scripts: the data catalog installs the same scripts as the examples.
+                resources: [.copy("Resources/scripts")]),
         .target(name: "WidgetRuntime", dependencies: ["WidgetCore"]),
         .target(name: "WidgetUI", dependencies: ["WidgetCore", "WidgetRuntime"]),
         .executableTarget(name: "deskwidgets-cli", dependencies: ["WidgetCore", "WidgetRuntime", "WidgetUI"]),
