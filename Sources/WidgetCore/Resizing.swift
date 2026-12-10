@@ -1,97 +1,104 @@
 import CoreGraphics
 
-/// The math of resizing a widget on the desktop. A side is either a fixed number of points or `nil`,
-/// as big as the content: dragging down to the content's size goes back to `nil`.
+/// The math of resizing a widget by its edges and corners. A side is either a fixed number of points
+/// or `nil`, as big as the content: dragging down to the content's size goes back to `nil`.
 public enum Resizing {
     /// How close to the content's size a side must come to follow the content again.
     public static let reach: CGFloat = 8
 
-    /// The sides a handle changes.
-    public struct Sides: Equatable, Sendable {
-        public let width: Bool
-        public let height: Bool
+    /// An edge or a corner of a widget that can be pulled.
+    public struct Handle: Equatable, Sendable {
+        public enum Horizontal: Sendable { case left, right }
+        public enum Vertical: Sendable { case top, bottom }
+        /// The side pulled to change the width, if this handle changes it.
+        public let horizontal: Horizontal?
+        /// The side pulled to change the height, if this handle changes it.
+        public let vertical: Vertical?
 
-        public init(width: Bool, height: Bool) {
-            self.width = width
-            self.height = height
+        public init(_ horizontal: Horizontal?, _ vertical: Vertical?) {
+            self.horizontal = horizontal
+            self.vertical = vertical
         }
 
-        public static let both = Sides(width: true, height: true)
-        public static let widthOnly = Sides(width: true, height: false)
-        public static let heightOnly = Sides(width: false, height: true)
+        public static let left = Handle(.left, nil)
+        public static let right = Handle(.right, nil)
+        public static let top = Handle(nil, .top)
+        public static let bottom = Handle(nil, .bottom)
+        public static let topLeft = Handle(.left, .top)
+        public static let topRight = Handle(.right, .top)
+        public static let bottomLeft = Handle(.left, .bottom)
+        public static let bottomRight = Handle(.right, .bottom)
+
+        public static let corners = [topLeft, topRight, bottomLeft, bottomRight]
+        /// Corners first: where one overlaps an edge, it wins.
+        public static let all = corners + [left, right, top, bottom]
     }
 
-    /// How far from an edge, or from the corner, it can still be grabbed.
+    /// How far from an edge, or from a corner, it can still be grabbed.
     private static let edgeGrab: CGFloat = 8
     private static let cornerGrab: CGFloat = 10
     /// How close the pointer comes before a handle shows itself.
     private static let nearEdge: CGFloat = 20
     private static let nearCorner: CGFloat = 16
 
-    /// What pulling at `point` would resize. Coordinates have `y` going down.
-    /// - Parameters:
-    ///   - widget: Where the widget is.
-    ///   - corner: The corner where the two edges that can be pulled meet.
-    public static func grab(at point: CGPoint, widget: CGRect, corner: Corner) -> Sides? {
-        let meet = meeting(widget, corner)
-        let dx = abs(point.x - meet.x), dy = abs(point.y - meet.y)
-        if dx <= cornerGrab && dy <= cornerGrab { return .both }
+    // The next three use coordinates with `y` going down.
+
+    /// Where the square of a handle goes: a corner, or the middle of an edge.
+    public static func position(of handle: Handle, in widget: CGRect) -> CGPoint {
+        let x: CGFloat = handle.horizontal.map { $0 == .left ? widget.minX : widget.maxX } ?? widget.midX
+        let y: CGFloat = handle.vertical.map { $0 == .top ? widget.minY : widget.maxY } ?? widget.midY
+        return CGPoint(x: x, y: y)
+    }
+
+    /// What pulling at `point` would resize.
+    public static func grab(at point: CGPoint, widget: CGRect) -> Handle? {
+        if let corner = corner(near: point, widget: widget, within: cornerGrab) { return corner }
         guard widget.insetBy(dx: -edgeGrab, dy: -edgeGrab).contains(point) else { return nil }
-        if dx <= edgeGrab { return .widthOnly }
-        if dy <= edgeGrab { return .heightOnly }
-        return nil
+        // On a tiny widget two opposite edges are both in reach: the nearer one counts.
+        let edges: [(handle: Handle, distance: CGFloat)] = [
+            (.left, abs(point.x - widget.minX)), (.right, abs(point.x - widget.maxX)),
+            (.top, abs(point.y - widget.minY)), (.bottom, abs(point.y - widget.maxY)),
+        ]
+        return edges.filter { $0.distance <= edgeGrab }.min { $0.distance < $1.distance }?.handle
     }
 
     /// The handles to show while the pointer is at `point`: those it is coming near.
-    public static func handles(near point: CGPoint, widget: CGRect, corner: Corner) -> [Sides] {
+    public static func handles(near point: CGPoint, widget: CGRect) -> [Handle] {
         guard widget.insetBy(dx: -nearEdge, dy: -nearEdge).contains(point) else { return [] }
-        let meet = meeting(widget, corner)
-        let dx = abs(point.x - meet.x), dy = abs(point.y - meet.y)
-        let nearSide = dx <= nearEdge, nearBase = dy <= nearEdge
+        let left = abs(point.x - widget.minX) <= nearEdge, right = abs(point.x - widget.maxX) <= nearEdge
+        let top = abs(point.y - widget.minY) <= nearEdge, bottom = abs(point.y - widget.maxY) <= nearEdge
         // On a small widget everything is near everything: show them all.
         if min(widget.width, widget.height) < 3 * nearEdge {
-            return nearSide || nearBase ? [.both, .widthOnly, .heightOnly] : []
+            return left || right || top || bottom ? Handle.all : []
         }
-        if dx <= nearCorner && dy <= nearCorner { return [.both] }
-        return (nearSide ? [.widthOnly] : []) + (nearBase ? [.heightOnly] : [])
+        if let corner = corner(near: point, widget: widget, within: nearCorner) { return [corner] }
+        return [(left, Handle.left), (right, .right), (top, .top), (bottom, .bottom)].filter(\.0).map(\.1)
     }
 
-    /// Where the square of a handle goes: the corner, or the middle of an edge.
-    public static func position(of sides: Sides, widget: CGRect, corner: Corner) -> CGPoint {
-        let meet = meeting(widget, corner)
-        return CGPoint(x: sides.width ? meet.x : widget.midX, y: sides.height ? meet.y : widget.midY)
+    private static func corner(near point: CGPoint, widget: CGRect, within distance: CGFloat) -> Handle? {
+        Handle.corners
+            .map { (handle: $0, at: position(of: $0, in: widget)) }
+            .filter { abs(point.x - $0.at.x) <= distance && abs(point.y - $0.at.y) <= distance }
+            .min { hypot(point.x - $0.at.x, point.y - $0.at.y) < hypot(point.x - $1.at.x, point.y - $1.at.y) }?
+            .handle
     }
 
-    private static func meeting(_ widget: CGRect, _ corner: Corner) -> CGPoint {
-        CGPoint(x: corner.isLeading ? widget.minX : widget.maxX, y: corner.isTop ? widget.minY : widget.maxY)
+    /// How much the size changes when a handle is moved by `drag` (`x` right, `y` down).
+    /// - Parameter centered: The widget stays centered, so it grows on both sides, twice as fast.
+    public static func growth(_ handle: Handle, drag: CGSize, centered: Bool = false) -> CGSize {
+        let factor: CGFloat = centered ? 2 : 1
+        let width = handle.horizontal.map { $0 == .left ? -drag.width : drag.width } ?? 0
+        let height = handle.vertical.map { $0 == .top ? -drag.height : drag.height } ?? 0
+        return CGSize(width: width * factor, height: height * factor)
     }
 
-    /// A corner of a widget.
-    public struct Corner: Equatable, Sendable {
-        public let isLeading: Bool
-        public let isTop: Bool
-
-        public init(isLeading: Bool, isTop: Bool) {
-            self.isLeading = isLeading
-            self.isTop = isTop
-        }
-    }
-
-    /// Where the resize handle goes: away from the anchor, so the widget grows into the screen
-    /// while the side it is anchored by stays still.
-    public static func handle(for anchor: WidgetAnchor) -> Corner {
-        Corner(isLeading: [.topRight, .rightCenter, .bottomRight].contains(anchor),
-               isTop: [.bottomLeft, .bottomCenter, .bottomRight].contains(anchor))
-    }
-
-    /// How much the size changes when the handle is moved by `drag` (`x` right, `y` down).
-    /// A widget centered in a direction grows on both sides, so twice as fast.
-    public static func growth(anchor: WidgetAnchor, drag: CGSize) -> CGSize {
-        let corner = handle(for: anchor)
-        let across: CGFloat = [.topCenter, .center, .bottomCenter].contains(anchor) ? 2 : 1
-        let down: CGFloat = [.leftCenter, .center, .rightCenter].contains(anchor) ? 2 : 1
-        return CGSize(width: drag.width * across * (corner.isLeading ? -1 : 1),
-                      height: drag.height * down * (corner.isTop ? -1 : 1))
+    /// Where a widget is after `handle` gave it a new size: the opposite side stays where it was.
+    /// Coordinates are AppKit's, with `y` going up.
+    public static func frame(_ start: CGRect, resizedTo size: CGSize, by handle: Handle) -> CGRect {
+        CGRect(x: handle.horizontal == .left ? start.maxX - size.width : start.minX,
+               // Without a vertical side to pull, the top stays.
+               y: handle.vertical == .top ? start.minY : start.maxY - size.height,
+               width: size.width, height: size.height)
     }
 
     /// One side after dragging.

@@ -21,10 +21,14 @@ public final class DesktopPresenter: WidgetManagerDelegate {
             guard let manager else { return false }
             return self?.move(widgetNamed: name, to: offset, in: manager) ?? false
         }
-        windows.onResize = { [weak self, weak manager] name, width, height in
+        windows.onResize = { [weak self, weak manager] name, width, height, offset in
             guard let manager else { return false }
             return self?.rewrite(widgetNamed: name, in: manager) { text, file in
-                try SizeRewriter.rewrite(text, width: width, height: height, file: file)
+                let sized = try SizeRewriter.rewrite(text, width: width, height: height, file: file)
+                // Pulling the side the widget is anchored by moves it too.
+                let new = Offset(x: offset.x, y: offset.y)
+                guard try WidgetParser.parse(yaml: sized, file: file).offset != new else { return sized }
+                return try OffsetRewriter.rewrite(sized, offset: new, file: file)
             } ?? false
         }
         windows.show(id: widget.name, definition: widget.definition, store: widget.controller.store,

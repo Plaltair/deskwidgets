@@ -12,17 +12,16 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     /// or nearby: `snapping` is `false` while ⌘ is held, to place it freely.
     var onDrag: ((_ origin: NSPoint, _ snapping: Bool) -> Void)?
     private(set) var isDragging = false
-    /// Called while a resize handle is dragged, with how far the mouse went (`y` down) along the sides
-    /// that handle changes.
-    var onResize: ((_ drag: CGSize) -> Void)?
+    /// Called while an edge or corner is dragged, with how far the mouse went (`y` down).
+    var onResize: ((_ handle: Resizing.Handle, _ drag: CGSize) -> Void)?
     var onResizeEnd: (() -> Void)?
-    /// Called when a handle is double-clicked, to give its sides back to the content.
-    var onResetSize: ((_ width: Bool, _ height: Bool) -> Void)?
+    /// Called when an edge or corner is double-clicked, to give its sides back to the content.
+    var onResetSize: ((_ handle: Resizing.Handle) -> Void)?
     var onDelete: (() -> Void)?
     private(set) var isResizing = false
     /// Drawn above this view by ``WidgetContainerView``: a hosting view cannot have subviews of its own.
     let controls = ArrangeControls()
-    private var resizeStart: (mouse: NSPoint, width: Bool, height: Bool)?
+    private var resizeStart: (mouse: NSPoint, handle: Resizing.Handle)?
     private var resizeCursor = NSCursor.arrow
     private var isPressingDelete = false
     /// While arranging, the mouse moves the widget instead of pressing its buttons.
@@ -53,13 +52,13 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         case .delete:
             isPressingDelete = true
             return
-        case .resize(let width, let height):
+        case .resize(let handle):
             if event.clickCount == 2 {
-                onResetSize?(width, height)
+                onResetSize?(handle)
             } else {
-                resizeStart = (NSEvent.mouseLocation, width, height)
+                resizeStart = (NSEvent.mouseLocation, handle)
                 resizeCursor = controls.cursor(at: point)
-                controls.dragged = .resize(width: width, height: height)
+                controls.dragged = handle
             }
             return
         case nil:
@@ -73,8 +72,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
             let mouse = NSEvent.mouseLocation
             isResizing = true
             resizeCursor.set()
-            onResize?(CGSize(width: start.width ? mouse.x - start.mouse.x : 0,
-                             height: start.height ? start.mouse.y - mouse.y : 0))
+            onResize?(start.handle, CGSize(width: mouse.x - start.mouse.x, height: start.mouse.y - mouse.y))
             return
         }
         guard isArranging, let start = dragStart else { return super.mouseDragged(with: event) }
@@ -231,8 +229,19 @@ public final class DesktopWindowManager {
     }
 
     private var entries: [String: Entry] = [:]
-    /// The widget being resized: what it was when the drag began, and what it is now.
-    private var resizing: (id: String, start: CGSize, content: CGSize, width: Double?, height: Double?)?
+    /// The widget being resized.
+    private var resizing: Resize?
+
+    private struct Resize {
+        let id: String
+        /// Where it was when the drag began, and the size its content needs.
+        let start: CGRect
+        let content: CGSize
+        /// What it is now.
+        var width: Double?
+        var height: Double?
+        var offset: CGPoint
+    }
     private var pendingRepositions = Set<String>()
     private var observer: NSObjectProtocol?
     /// Called with a message when any part of a widget is off its display, and with `nil` when it is back.
@@ -243,9 +252,10 @@ public final class DesktopWindowManager {
     /// Called when the user drags a widget, with its new offset. Return `false` if it could not be kept,
     /// and the widget goes back where it was.
     public var onMove: ((_ id: String, _ offset: CGPoint) -> Bool)?
-    /// Called when the user resizes a widget, with its new sides (`nil` fits the content). Return `false`
-    /// if it could not be kept, and the widget goes back to its size.
-    public var onResize: ((_ id: String, _ width: Double?, _ height: Double?) -> Bool)?
+    /// Called when the user resizes a widget, with its new sides (`nil` fits the content) and the offset
+    /// that keeps the opposite edge where it was. Return `false` if it could not be kept, and the widget
+    /// goes back to how it was.
+    public var onResize: ((_ id: String, _ width: Double?, _ height: Double?, _ offset: CGPoint) -> Bool)?
     /// Called when the user presses a widget's delete button.
     public var onDelete: ((_ id: String) -> Void)?
     /// Called when the user asks to stop arranging, from the bar or the keyboard. Without it,
@@ -313,9 +323,9 @@ public final class DesktopWindowManager {
         host.onSizeChange = { [weak self] in self?.sizeChanged(id) }
         host.onDragEnd = { [weak self] in self?.dragEnded(id) }
         host.onDrag = { [weak self] in self?.dragged(id, to: $0, snapping: $1) }
-        host.onResize = { [weak self] in self?.resized(id, by: $0) }
+        host.onResize = { [weak self] in self?.resized(id, $0, by: $1) }
         host.onResizeEnd = { [weak self] in self?.resizeEnded(id) }
-        host.onResetSize = { [weak self] in self?.resetSize(id, width: $0, height: $1) }
+        host.onResetSize = { [weak self] in self?.resetSize(id, $0) }
         // After the click is over: the answer may close this view.
         host.onDelete = { [weak self] in DispatchQueue.main.async { self?.onDelete?(id) } }
         host.controls.canDelete = true
@@ -355,7 +365,7 @@ public final class DesktopWindowManager {
                 return CGSize(width: size.width - margins.leading - margins.trailing,
                               height: size.height - margins.top - margins.bottom)
             })
-        host.controls.corner = Resizing.handle(for: definition.position)
+        host.controls.canResize = true
     }
 
     public func hide(id: String) {
@@ -431,25 +441,25 @@ public final class DesktopWindowManager {
                      on: visible)
     }
 
-    private func resized(_ id: String, by drag: CGSize) {
+    private func resized(_ id: String, _ handle: Resizing.Handle, by drag: CGSize) {
         guard let entry = entries[id], let resizer = entry.resizer,
               let visible = visibleFrame(for: entry.display) else { return }
         if resizing?.id != id {
-            let start = contentFrame(windowFrame: entry.panel.frame, margins: windowMargins(entry)).size
-            resizing = (id, start, resizer.contentSize(), resizer.width, resizer.height)
+            resizing = Resize(id: id, start: contentFrame(windowFrame: entry.panel.frame, margins: windowMargins(entry)),
+                              content: resizer.contentSize(), width: resizer.width, height: resizer.height,
+                              offset: entry.offset)
         }
         guard var current = resizing else { return }
-        let growth = Resizing.growth(anchor: entry.anchor, drag: drag)
+        let growth = Resizing.growth(handle, drag: drag)
         current.width = Resizing.side(fixed: resizer.width, start: current.start.width, growth: growth.width,
                                       content: current.content.width, limit: visible.width)
         current.height = Resizing.side(fixed: resizer.height, start: current.start.height, growth: growth.height,
                                        content: current.content.height, limit: visible.height)
-        resizing = current
         resizer.redraw(current.width, current.height)
 
-        let size = CGSize(width: current.width.map { CGFloat($0) } ?? current.content.width,
-                          height: current.height.map { CGFloat($0) } ?? current.content.height)
-        let content = Placement.frame(anchor: entry.anchor, offset: entry.offset, size: size, in: visible)
+        let content = frame(of: current, handle: handle)
+        current.offset = offset(of: content, resizedBy: handle, entry: entry, in: visible)
+        resizing = current
         entry.panel.setFrame(Placement.windowFrame(contentFrame: content, margins: windowMargins(entry)), display: true)
 
         func name(_ side: Double?) -> String { side.map { "\(Int($0))" } ?? "Auto" }
@@ -458,23 +468,52 @@ public final class DesktopWindowManager {
         overlay.show([], widget: content, label: "\(name(current.width)) × \(name(current.height))", on: visible)
     }
 
+    /// Where a widget being resized goes: the side opposite the one pulled stays put.
+    private func frame(of resize: Resize, handle: Resizing.Handle) -> CGRect {
+        let size = CGSize(width: resize.width.map { CGFloat($0) } ?? resize.content.width,
+                          height: resize.height.map { CGFloat($0) } ?? resize.content.height)
+        return Resizing.frame(resize.start, resizedTo: size, by: handle)
+    }
+
+    /// The offset that puts a resized widget at `content`.
+    private func offset(of content: CGRect, resizedBy handle: Resizing.Handle, entry: Entry, in visible: CGRect) -> CGPoint {
+        let exact = Placement.offset(of: content, anchor: entry.anchor, in: visible)
+        // A direction that was not resized keeps its offset, without rounding it by a point.
+        return CGPoint(x: handle.horizontal == nil ? entry.offset.x : exact.x.rounded(),
+                       y: handle.vertical == nil ? entry.offset.y : exact.y.rounded())
+    }
+
     private func resizeEnded(_ id: String) {
         hideGuides()
         guard let current = resizing, current.id == id else { return }
         resizing = nil
-        setSize(of: id, width: current.width, height: current.height)
+        setSize(of: id, width: current.width, height: current.height, offset: current.offset)
     }
 
-    private func resetSize(_ id: String, width: Bool, height: Bool) {
-        guard let resizer = entries[id]?.resizer else { return }
-        setSize(of: id, width: width ? nil : resizer.width, height: height ? nil : resizer.height)
+    private func resetSize(_ id: String, _ handle: Resizing.Handle) {
+        guard let entry = entries[id], let resizer = entry.resizer,
+              let visible = visibleFrame(for: entry.display) else { return }
+        let reset = Resize(id: id, start: contentFrame(windowFrame: entry.panel.frame, margins: windowMargins(entry)),
+                           content: resizer.contentSize(),
+                           width: handle.horizontal == nil ? resizer.width : nil,
+                           height: handle.vertical == nil ? resizer.height : nil,
+                           offset: entry.offset)
+        // A side left as it was keeps its length on screen.
+        var shown = reset
+        if handle.horizontal == nil { shown.width = Double(reset.start.width) }
+        if handle.vertical == nil { shown.height = Double(reset.start.height) }
+        let content = frame(of: shown, handle: handle)
+        setSize(of: id, width: reset.width, height: reset.height,
+                offset: offset(of: content, resizedBy: handle, entry: entry, in: visible))
     }
 
-    private func setSize(of id: String, width: Double?, height: Double?) {
-        guard let resizer = entries[id]?.resizer else { return }
-        if (width, height) != (resizer.width, resizer.height), onResize?(id, width, height) == true {
+    private func setSize(of id: String, width: Double?, height: Double?, offset: CGPoint) {
+        guard let entry = entries[id], let resizer = entry.resizer else { return }
+        let changed = (width, height) != (resizer.width, resizer.height)
+        if changed, onResize?(id, width, height, offset) == true {
             entries[id]?.resizer?.width = width
             entries[id]?.resizer?.height = height
+            entries[id]?.offset = offset
             resizer.redraw(width, height)
         } else {
             resizer.redraw(resizer.width, resizer.height)

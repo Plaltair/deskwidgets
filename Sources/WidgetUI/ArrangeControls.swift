@@ -4,12 +4,11 @@ import WidgetCore
 /// The outline, delete button and resize handles drawn around a widget while widgets are being arranged.
 /// It only draws: the widget's view handles the mouse, asking this where things are.
 ///
-/// A widget can be resized by pulling its edges. The square on an edge appears when the pointer comes near.
+/// A widget can be resized by pulling any edge or corner. Its square appears when the pointer comes near.
 final class ArrangeControls: NSView {
     enum Control: Equatable {
         case delete
-        /// A handle, with the sides it changes.
-        case resize(width: Bool, height: Bool)
+        case resize(Resizing.Handle)
     }
 
     /// Transparent room needed around a widget, for the controls that stick out of it.
@@ -17,17 +16,16 @@ final class ArrangeControls: NSView {
 
     private static let deleteDiameter: CGFloat = 20
 
-    private let squares = [Resizing.Sides.both, .widthOnly, .heightOnly].map { (sides: $0, view: HandleSquare()) }
+    private let squares = Resizing.Handle.all.map { (handle: $0, view: HandleSquare()) }
 
     /// Where the widget is, in this view's coordinates.
     var widget = CGRect.zero { didSet { placeSquares(); needsDisplay = true } }
-    /// The corner the resize handles meet in; `nil` if the widget cannot be resized.
-    var corner: Resizing.Corner? { didSet { placeSquares(); showSquares() } }
+    var canResize = false { didSet { showSquares() } }
     var canDelete = false { didSet { needsDisplay = true } }
     /// Where the pointer is, in this view's coordinates; `nil` when it is elsewhere.
     var pointer: CGPoint? { didSet { showSquares() } }
     /// The handle being dragged, the only one shown meanwhile.
-    var dragged: Control? { didSet { showSquares() } }
+    var dragged: Resizing.Handle? { didSet { showSquares() } }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -46,16 +44,15 @@ final class ArrangeControls: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     /// The handles whose squares are showing.
-    var shownHandles: [Control] {
+    var shownHandles: [Resizing.Handle] {
         if let dragged { return [dragged] }
-        guard let pointer, let corner else { return [] }
-        return Resizing.handles(near: pointer, widget: widget, corner: corner).map(Control.init)
+        guard canResize, let pointer else { return [] }
+        return Resizing.handles(near: pointer, widget: widget)
     }
 
     private func placeSquares() {
-        guard let corner else { return }
         for square in squares {
-            let center = Resizing.position(of: square.sides, widget: widget, corner: corner)
+            let center = Resizing.position(of: square.handle, in: widget)
             square.view.frame.origin = CGPoint(x: center.x - HandleSquare.side / 2, y: center.y - HandleSquare.side / 2)
         }
     }
@@ -63,7 +60,7 @@ final class ArrangeControls: NSView {
     private func showSquares() {
         let shown = shownHandles
         for square in squares {
-            let alpha: CGFloat = shown.contains(Control(square.sides)) ? 1 : 0
+            let alpha: CGFloat = shown.contains(square.handle) ? 1 : 0
             guard square.view.target != alpha else { continue }
             square.view.target = alpha
             NSAnimationContext.runAnimationGroup { context in
@@ -73,31 +70,26 @@ final class ArrangeControls: NSView {
         }
     }
 
+    /// Half outside the top edge, a little in from the corner, which belongs to a handle.
     private var deleteCenter: CGPoint {
-        // Just outside a top corner, on the other side from the handles.
-        let isLeading = corner?.isLeading != true
-        return CGPoint(x: isLeading ? widget.minX - 1 : widget.maxX + 1, y: widget.minY - 1)
+        CGPoint(x: widget.minX + 22, y: widget.minY - 1)
     }
 
     /// - Parameter point: In this view's coordinates.
     func control(at point: CGPoint) -> Control? {
-        let half = Self.deleteDiameter / 2 + 1
-        if canDelete, abs(point.x - deleteCenter.x) <= half, abs(point.y - deleteCenter.y) <= half { return .delete }
-        return corner.flatMap { Resizing.grab(at: point, widget: widget, corner: $0) }.map(Control.init)
+        if canDelete, hypot(point.x - deleteCenter.x, point.y - deleteCenter.y) <= Self.deleteDiameter / 2 + 1 {
+            return .delete
+        }
+        return canResize ? Resizing.grab(at: point, widget: widget).map(Control.resize) : nil
     }
 
     /// The pointer that says what dragging or clicking at `point` would do.
     func cursor(at point: CGPoint) -> NSCursor {
         switch control(at: point) {
         case .delete: return .pointingHand
-        case .resize(let width, let height): return resizeCursor(width: width, height: height)
+        case .resize(let handle): return .resize(handle)
         case nil: return widget.contains(point) ? .openHand : .arrow
         }
-    }
-
-    private func resizeCursor(width: Bool, height: Bool) -> NSCursor {
-        guard let corner else { return .arrow }
-        return .resize(Resizing.Sides(width: width, height: height), corner: corner)
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -127,27 +119,26 @@ final class ArrangeControls: NSView {
     }
 }
 
-private extension ArrangeControls.Control {
-    init(_ sides: Resizing.Sides) { self = .resize(width: sides.width, height: sides.height) }
-}
-
 extension NSCursor {
-    /// The pointer for pulling the edges of a widget that meet in `corner`.
-    static func resize(_ sides: Resizing.Sides, corner: Resizing.Corner) -> NSCursor {
+    /// The pointer for pulling an edge or a corner of a widget.
+    static func resize(_ handle: Resizing.Handle) -> NSCursor {
         if #available(macOS 15.0, *) {
             let position: NSCursor.FrameResizePosition
-            switch (sides.width, sides.height) {
-            case (true, false): position = corner.isLeading ? .left : .right
-            case (false, true): position = corner.isTop ? .top : .bottom
-            default:
-                position = corner.isTop ? (corner.isLeading ? .topLeft : .topRight)
-                    : (corner.isLeading ? .bottomLeft : .bottomRight)
+            switch (handle.horizontal, handle.vertical) {
+            case (.left, .top): position = .topLeft
+            case (.right, .top): position = .topRight
+            case (.left, .bottom): position = .bottomLeft
+            case (.right, .bottom): position = .bottomRight
+            case (.left, nil): position = .left
+            case (.right, nil): position = .right
+            case (nil, .top): position = .top
+            default: position = .bottom
             }
             return .frameResize(position: position, directions: .all)
         }
         // macOS 14 has no diagonal resize pointer.
-        if sides.width && sides.height { return .crosshair }
-        return sides.width ? .resizeLeftRight : .resizeUpDown
+        if handle.horizontal != nil && handle.vertical != nil { return .crosshair }
+        return handle.horizontal != nil ? .resizeLeftRight : .resizeUpDown
     }
 }
 

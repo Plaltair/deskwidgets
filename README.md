@@ -116,10 +116,10 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 | **Data** | Date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
 | **Your own script** | Choose **My own script…**: what it prints shows up in the same menus. The editor asks before running it |
 | **Pictures** | **Choose File…** and your photo is copied next to your widgets |
-| **Look** | Colors, fonts, glass or solid background, rounded corners, exact width and height. Pull the edges of the preview, drag a slider or type the number |
+| **Look** | Colors, fonts, glass or solid background, rounded corners, exact width and height. Pull the edges or corners of the preview, drag a slider or type the number |
 | **Later** | **Edit Widget** opens any widget again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
 | **Place** | **Move Widgets**: drag with alignment guides, or hold ⌘ to move freely |
-| **Resize** | In **Move Widgets**, pull an edge or the corner. Pull it back and the widget fits its content again |
+| **Resize** | In **Move Widgets**, pull any edge or corner. Pull it back and the widget fits its content again |
 | **Remove** | The ✕ in **Move Widgets**, or **Delete Widget**. The file goes to the Trash |
 
 ## Ready-made widgets

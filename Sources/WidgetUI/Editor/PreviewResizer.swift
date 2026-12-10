@@ -2,8 +2,7 @@ import AppKit
 import SwiftUI
 import WidgetCore
 
-/// Lets the preview be resized by pulling its right edge, its bottom edge or the corner between them,
-/// like widgets on the desktop.
+/// Lets the preview be resized by pulling any edge or corner, like widgets on the desktop.
 struct PreviewResizer: View {
     @ObservedObject var model: WidgetEditorModel
     /// The size the content needs, without any fixed side.
@@ -12,10 +11,8 @@ struct PreviewResizer: View {
     /// Transparent room around the preview, so an edge can be grabbed from outside too.
     static let room: CGFloat = 12
 
-    private static let corner = Resizing.Corner(isLeading: false, isTop: false)
-
     private struct Drag {
-        let sides: Resizing.Sides
+        let handle: Resizing.Handle
         /// The widget's size and fixed sides when the drag began.
         let start: CGSize
         let content: CGSize
@@ -31,6 +28,7 @@ struct PreviewResizer: View {
     var body: some View {
         GeometryReader { proxy in
             let widget = widgetFrame(in: proxy.size)
+            let shown = shown(widget)
             ZStack(alignment: .topLeading) {
                 Color.clear.contentShape(Rectangle())
                 if pointer != nil || drag != nil {
@@ -39,22 +37,23 @@ struct PreviewResizer: View {
                         .frame(width: widget.width, height: widget.height)
                         .offset(x: widget.minX, y: widget.minY)
                 }
-                ForEach(Array(shown(widget).enumerated()), id: \.offset) { _, sides in
+                ForEach(Resizing.Handle.all.indices, id: \.self) { index in
+                    let handle = Resizing.Handle.all[index]
                     Rectangle()
                         .fill(.white)
                         .overlay(Rectangle().strokeBorder(Color.accentColor, lineWidth: 1.5))
                         .frame(width: 9, height: 9)
-                        .position(Resizing.position(of: sides, widget: widget, corner: Self.corner))
-                        .transition(.opacity)
+                        .position(Resizing.position(of: handle, in: widget))
+                        .opacity(shown.contains(handle) ? 1 : 0)
+                        .animation(.easeOut(duration: 0.12), value: shown.contains(handle))
                 }
                 if drag != nil { label.position(x: widget.midX, y: widget.maxY + 22) }
             }
-            .animation(.easeOut(duration: 0.12), value: shown(widget))
             .onContinuousHover { phase in
                 switch phase {
                 case .active(let point):
                     pointer = point
-                    if drag == nil { cursor(for: grab(point, widget)) }
+                    if drag == nil { cursor(for: Resizing.grab(at: point, widget: widget)) }
                 case .ended:
                     pointer = nil
                     if drag == nil { NSCursor.arrow.set() }
@@ -76,10 +75,10 @@ struct PreviewResizer: View {
             )
             .simultaneousGesture(
                 SpatialTapGesture(count: 2).onEnded { tap in
-                    guard let sides = grab(tap.location, widget) else { return }
+                    guard let handle = Resizing.grab(at: tap.location, widget: widget) else { return }
                     // Back to fitting the content.
-                    if sides.width { model[size: \.width] = nil }
-                    if sides.height { model[size: \.height] = nil }
+                    if handle.horizontal != nil { model[size: \.width] = nil }
+                    if handle.vertical != nil { model[size: \.height] = nil }
                 }
             )
         }
@@ -107,42 +106,36 @@ struct PreviewResizer: View {
                       height: max(0, size.height - 2 * Self.room - shadow.top - shadow.bottom))
     }
 
-    private func grab(_ point: CGPoint, _ widget: CGRect) -> Resizing.Sides? {
-        Resizing.grab(at: point, widget: widget, corner: Self.corner)
+    private func shown(_ widget: CGRect) -> [Resizing.Handle] {
+        if let drag { return [drag.handle] }
+        return pointer.map { Resizing.handles(near: $0, widget: widget) } ?? []
     }
 
-    private func shown(_ widget: CGRect) -> [Resizing.Sides] {
-        if let drag { return [drag.sides] }
-        return pointer.map { Resizing.handles(near: $0, widget: widget, corner: Self.corner) } ?? []
-    }
-
-    private func cursor(for sides: Resizing.Sides?) {
-        (sides.map { NSCursor.resize($0, corner: Self.corner) } ?? .arrow).set()
+    private func cursor(for handle: Resizing.Handle?) {
+        (handle.map { NSCursor.resize($0) } ?? .arrow).set()
     }
 
     private func dragged(_ translation: CGSize, from start: CGPoint, widget: CGRect) {
         guard !isIgnoringDrag else { return }
         if drag == nil {
-            guard let sides = grab(start, widget) else {
+            guard let handle = Resizing.grab(at: start, widget: widget) else {
                 isIgnoringDrag = true
                 return
             }
-            drag = Drag(sides: sides, start: widget.size, content: contentSize(),
+            drag = Drag(handle: handle, start: widget.size, content: contentSize(),
                         width: model[size: \.width], height: model[size: \.height])
             model.beginResize()
         }
         guard let drag else { return }
-        cursor(for: drag.sides)
+        cursor(for: drag.handle)
         // The preview is centered, so it grows on both sides.
-        let growth = Resizing.growth(anchor: .center,
-                                     drag: CGSize(width: drag.sides.width ? translation.width : 0,
-                                                  height: drag.sides.height ? translation.height : 0))
-        if drag.sides.width {
+        let growth = Resizing.growth(drag.handle, drag: translation, centered: true)
+        if drag.handle.horizontal != nil {
             let width = Resizing.side(fixed: drag.width, start: drag.start.width, growth: growth.width,
                                       content: drag.content.width, limit: 4000)
             if width != model[size: \.width] { model[size: \.width] = width }
         }
-        if drag.sides.height {
+        if drag.handle.vertical != nil {
             let height = Resizing.side(fixed: drag.height, start: drag.start.height, growth: growth.height,
                                        content: drag.content.height, limit: 4000)
             if height != model[size: \.height] { model[size: \.height] = height }

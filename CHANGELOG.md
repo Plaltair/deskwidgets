@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- While moving widgets you can also resize them by pulling their edges (width, height, or both from the corner; a white square appears when the pointer comes near), or delete them with the red ✕. Drag a side back to the size of its content and it follows the content again; double-click an edge to do that at once. The pointer shows what each part does. The rest of the screen is dimmed meanwhile. When you are done, press **Done** in the bar at the bottom of the screen, or Esc. Only `width` and `height` change in the file.
+- While moving widgets you can also resize them by pulling any edge (width or height) or corner (both); a white square appears when the pointer comes near, and the opposite side stays where it is. You can also delete them with the red ✕. Drag a side back to the size of its content and it follows the content again; double-click an edge to do that at once. The pointer shows what each part does. The rest of the screen is dimmed meanwhile. When you are done, press **Done** in the bar at the bottom of the screen, or Esc. Only `width`, `height` and, when needed, `offset` change in the file.
 - **Start at Login** in the menu bar, so your widgets come back after a restart.
 - Undo and redo in the editor (⌘Z, ⇧⌘Z, or the arrows at the bottom).
 - **Delete Widget** in the menu bar: after a confirmation, the widget's file goes to the Trash.
@@ -19,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - An element editor in the same window: build a widget from a blank one, or change a template, by adding, reordering and deleting texts, icons, bars, rings, charts, buttons, rows and columns, each with its own settings. Choose where the data comes from in a menu.
 - Every slider in the editor has a field next to it, to type the exact value.
 - Add your own picture in the editor: **Add > Picture**, then **Choose File…**. It is copied next to your widgets when you save.
-- Give a widget an exact width and height in the editor, by pulling the edges of the preview or by typing them under **Dimensions**, or leave it as big as its content.
+- Give a widget an exact width and height in the editor, by pulling any edge or corner of the preview or by typing them under **Dimensions**, or leave it as big as its content.
 - Use your own script in the editor: choose **My own script…** as the data, say how often it runs, and pick the values it prints from the menus. The editor asks before running it, and saves a copy with your widgets.
 - **Edit Widget** in the menu bar opens any widget in the editor. Widgets made there are updated in place; files written by hand are left untouched, and your changes are saved as a copy that takes their place.
 - **Move Widgets**: drag widgets to a new place on their display. Guides appear and the widget snaps into line with the screen's margins and center and with other widgets (hold ⌘ to move freely). Only the `offset` line of the file changes, so comments and formatting stay.
