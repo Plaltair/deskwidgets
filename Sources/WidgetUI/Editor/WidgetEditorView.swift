@@ -82,9 +82,12 @@ struct WidgetEditorView: View {
         let selection = Binding<String?>(
             get: { model.template?.id ?? Self.blankID },
             set: { id in
-                guard let id, id != model.template?.id ?? Self.blankID else { return }
-                let new = WidgetTemplate.all.first { $0.id == id }
-                if model.hasEdits { pending = .some(new) } else { model.select(new) }
+                // The list sets this while it is being updated, when nothing may change yet.
+                DispatchQueue.main.async {
+                    guard let id, id != model.template?.id ?? Self.blankID else { return }
+                    let new = WidgetTemplate.all.first { $0.id == id }
+                    if model.hasEdits { pending = .some(new) } else { model.select(new) }
+                }
             })
         return List(selection: selection) {
             galleryRow("Blank widget", "Build it element by element", "plus.square.dashed")

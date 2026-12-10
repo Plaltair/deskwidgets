@@ -12,7 +12,12 @@ struct ElementsSidebar: View {
 
     var body: some View {
         let rows = model.base.layout.outline.map { Row(id: $0.path, node: $0.node) }
-        let selection = Binding<LayoutPath?>(get: { model.selection }, set: { if let new = $0 { model.selection = new } })
+        let selection = Binding<LayoutPath?>(get: { model.selection }, set: { new in
+            // The list sets this while it is being updated, when nothing may change yet.
+            DispatchQueue.main.async {
+                if let new, new != model.selection { model.selection = new }
+            }
+        })
         VStack(spacing: 0) {
             List(rows, selection: selection) { row in
                 let type = ElementType(of: row.node)

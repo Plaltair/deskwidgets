@@ -14,7 +14,8 @@ public final class WidgetStateStore: ObservableObject {
     @Published public private(set) var lastError: String?
     public private(set) var lastUpdate: Date?
     /// Numbers remembered for `sparkline`s that have a `value`, oldest first, by the expression they come from.
-    @Published public private(set) var series: [String: [Double]] = [:]
+    /// Not `@Published`: ``trackSeries(_:)`` must be able to change it without telling anyone.
+    public private(set) var series: [String: [Double]] = [:]
     private var seriesCapacity: [String: Int] = [:]
 
     private let resolver = TemplateResolver()
@@ -28,6 +29,9 @@ public final class WidgetStateStore: ObservableObject {
     }
 
     /// Starts remembering the numbers the layout's sparklines ask for (see ``LayoutNode/sparklineSeries``).
+    ///
+    /// Publishes nothing, because views call it while they are being built, and they read the result
+    /// right after.
     public func trackSeries(_ wanted: [String: Int]) {
         guard wanted != seriesCapacity else { return }
         seriesCapacity = wanted
@@ -62,6 +66,8 @@ public final class WidgetStateStore: ObservableObject {
             if values.count > capacity { values.removeFirst(values.count - capacity) }
             next[expression] = values
         }
+        guard next != series else { return }
+        objectWillChange.send()
         series = next
     }
 
