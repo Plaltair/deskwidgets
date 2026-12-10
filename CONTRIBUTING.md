@@ -50,7 +50,7 @@ If your change is one users will notice, add a line under **Unreleased** in [CHA
 
 ## Adding a component
 
-1. Add its spec to `Models.swift` and parsing (with unknown-key errors) to `WidgetParser.swift`.
+1. Add its spec to `Models.swift`, parsing (with unknown-key errors) to `WidgetParser.swift` and the reverse to `WidgetWriter.swift`, with a case in `WidgetWriterTests`. The same goes for a new key on an existing component.
 2. Render it in `WidgetView.swift`.
 3. Document it in `docs/components.md` and `docs/AGENT_GUIDE.md`, and add parser tests (`AgentGuideTests` checks the guide lists every component).
 
