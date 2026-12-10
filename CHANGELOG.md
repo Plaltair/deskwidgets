@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
+Make and arrange widgets without writing any YAML.
+
 ### Removed
 
 - **New Example Widget** in the menu bar: **New Widget…** does the same and more.

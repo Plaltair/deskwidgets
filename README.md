@@ -91,7 +91,7 @@ In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, wh
 3. Make it yours while you watch the preview.
 4. Press **Add to Desktop**.
 
-> The visual editor is new: if your downloaded version does not have it yet, [build the app yourself](#install).
+> The visual editor is in version 0.1.1 and later.
 
 **Prefer to edit a file?** Make a widget from the **Clock** template, then choose **Open Config Folder**, open `widgets/clock.yaml` in any text editor, change something and save.
 
