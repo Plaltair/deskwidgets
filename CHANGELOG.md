@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Removed
+
+- **New Example Widget** in the menu bar: **New Widget…** does the same and more.
+
 ### Added
 
 - **New Widget…** in the menu bar: make a widget without writing any YAML. Pick one of fifteen templates, change its size, background, accent color and position while watching a live preview, and add it to your desktop.

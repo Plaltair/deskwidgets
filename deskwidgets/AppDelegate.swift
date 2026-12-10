@@ -96,7 +96,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             move.toolTip = "Drag widgets to a new place (they snap into line; hold ⌘ to move freely), then choose this again."
             menu.addItem(move)
         }
-        menu.addItem(action("New Example Widget", #selector(createExample)))
         let reload = action("Reload All", #selector(reloadAll))
         reload.keyEquivalent = "r"
         menu.addItem(reload)
@@ -166,21 +165,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let manager else { return }
         presenter.windows.isArranging.toggle()
         rebuildMenu(manager)
-    }
-
-    @objc private func createExample() {
-        guard let manager else { return }
-        let name = Scaffold.freeName(base: "example", in: manager.widgetsDirectory)
-        do {
-            let created = try Scaffold.create(name: name, in: manager.widgetsDirectory)
-            manager.reload()
-            NSWorkspace.shared.activateFileViewerSelecting([created.widget])
-        } catch {
-            let alert = NSAlert()
-            alert.messageText = "Could not create the example widget"
-            alert.informativeText = error.localizedDescription
-            alert.runModal()
-        }
     }
 
     @objc private func reloadAll() { manager?.reload() }
