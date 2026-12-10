@@ -19,7 +19,9 @@ struct ElementInspector: View {
 
     /// A binding to one part of the selected element. `build` puts the changed part back.
     private func bind<Spec>(_ spec: Spec, _ build: @escaping (Spec) -> LayoutNode.Kind) -> Binding<Spec> {
-        Binding(get: { spec }, set: { new in
+        let path = model.selection
+        return Binding(get: { spec }, set: { new in
+            guard model.selection == path else { return }
             var node = model.selectedNode
             node.kind = build(new)
             model.replaceSelected(with: node)
@@ -27,7 +29,9 @@ struct ElementInspector: View {
     }
 
     private var style: Binding<LayoutNode> {
-        Binding(get: { model.selectedNode }, set: { model.replaceSelected(with: $0) })
+        let path = model.selection
+        return Binding(get: { model.selectedNode },
+                       set: { if model.selection == path { model.replaceSelected(with: $0) } })
     }
 
     @ViewBuilder private func content(_ node: LayoutNode) -> some View {
@@ -220,16 +224,7 @@ struct ElementInspector: View {
     }
 
     private func number(_ title: String, _ value: Binding<Double>, in range: ClosedRange<Double>) -> some View {
-        LabeledContent(title) {
-            HStack {
-                // Half points are as fine as anyone needs, and keep the file tidy.
-                Slider(value: Binding(get: { min(max(value.wrappedValue, range.lowerBound), range.upperBound) },
-                                      set: { value.wrappedValue = ($0 * 2).rounded() / 2 }), in: range)
-                    .accessibilityLabel(title)
-                Text(value.wrappedValue.formatted(.number.precision(.fractionLength(0...1))))
-                    .monospacedDigit().frame(width: 34, alignment: .trailing)
-            }
-        }
+        SliderRow(title, value: value, in: range)
     }
 
     private func positive(_ value: Binding<Double>) -> Binding<Double> {

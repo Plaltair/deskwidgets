@@ -322,14 +322,9 @@ private struct EditorSettings: View {
             }
 
             Section("Appearance") {
-                LabeledContent("Size") {
-                    HStack {
-                        Slider(value: $model.customization.scale, in: WidgetCustomization.scaleRange)
-                            .accessibilityLabel("Size")
-                        Text("\(Int((model.customization.scale * 100).rounded()))%")
-                            .monospacedDigit().frame(width: 42, alignment: .trailing)
-                    }
-                }
+                SliderRow("Size", value: sizePercent,
+                          in: (WidgetCustomization.scaleRange.lowerBound * 100)...(WidgetCustomization.scaleRange.upperBound * 100),
+                          step: 1, unit: "%")
                 Picker("Background", selection: backgroundKind) {
                     ForEach(BackgroundKind.allCases) { Text($0.rawValue).tag($0) }
                 }
@@ -337,10 +332,7 @@ private struct EditorSettings: View {
                     ColorPicker("Background color", selection: backgroundColor)
                 }
                 if model.customization.background != .none {
-                    LabeledContent("Corners") {
-                        Slider(value: $model.customization.cornerRadius, in: 0...40)
-                            .accessibilityLabel("Corner radius")
-                    }
+                    SliderRow("Corners", value: $model.customization.cornerRadius, in: 0...40, step: 1)
                 }
                 Toggle("Custom accent color", isOn: usesAccent)
                 if model.customization.accent != nil {
@@ -435,14 +427,12 @@ private struct EditorSettings: View {
     }
 
     private func distance(_ title: String, _ value: Binding<Double>) -> some View {
-        LabeledContent(title) {
-            HStack {
-                Slider(value: Binding(get: { value.wrappedValue }, set: { value.wrappedValue = $0.rounded() }),
-                       in: 0...Self.farthest)
-                    .accessibilityLabel(title)
-                Text("\(Int(value.wrappedValue))").monospacedDigit().frame(width: 40, alignment: .trailing)
-            }
-        }
+        SliderRow(title, value: value, in: 0...Self.farthest, step: 1)
+    }
+
+    private var sizePercent: Binding<Double> {
+        Binding(get: { (model.customization.scale * 100).rounded() },
+                set: { model.customization.scale = $0 / 100 })
     }
 
     private enum BackgroundKind: String, CaseIterable, Identifiable {

@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - **New Widget…** in the menu bar: make a widget without writing any YAML. Pick one of fifteen templates, change its size, background, accent color and position while watching a live preview, and add it to your desktop.
 - An element editor in the same window: build a widget from a blank one, or change a template, by adding, reordering and deleting texts, icons, bars, rings, charts, buttons, rows and columns, each with its own settings. Choose where the data comes from in a menu.
+- Every slider in the editor has a field next to it, to type the exact value.
 - Add your own picture in the editor: **Add > Picture**, then **Choose File…**. It is copied next to your widgets when you save.
 - Give a widget an exact width and height in the editor, under **Dimensions**, or leave it as big as its content.
 - Use your own script in the editor: choose **My own script…** as the data, say how often it runs, and pick the values it prints from the menus. The editor asks before running it, and saves a copy with your widgets.
