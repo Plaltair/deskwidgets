@@ -15,6 +15,9 @@ final class ArrangeControls: NSView {
 
     override var isFlipped: Bool { true }
 
+    /// Clicks go through to the widget below.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
     private func frame(in corner: Resizing.Corner) -> CGRect {
         CGRect(x: corner.isLeading ? Self.inset : bounds.width - Self.diameter - Self.inset,
                y: corner.isTop ? Self.inset : bounds.height - Self.diameter - Self.inset,

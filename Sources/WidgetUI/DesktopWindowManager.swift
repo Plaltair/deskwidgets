@@ -19,9 +19,8 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     var onResetSize: (() -> Void)?
     var onDelete: (() -> Void)?
     private(set) var isResizing = false
+    /// Drawn above this view by ``WidgetContainerView``: a hosting view cannot have subviews of its own.
     let controls = ArrangeControls()
-    /// Transparent room around the widget, where no controls go.
-    var margins = Insets.zero
     private var resizeStart: NSPoint?
     private var isPressingDelete = false
     /// While arranging, the mouse moves the widget instead of pressing its buttons.
@@ -33,22 +32,8 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
             // The tint also makes see-through parts of the widget catch the mouse.
             layer?.backgroundColor = isArranging ? NSColor.controlAccentColor.withAlphaComponent(0.15).cgColor : nil
             layer?.cornerRadius = isArranging ? 8 : 0
-            if isArranging {
-                addSubview(controls)
-                needsLayout = true
-            } else {
-                controls.removeFromSuperview()
-            }
+            controls.isHidden = !isArranging
         }
-    }
-
-    override func layout() {
-        super.layout()
-        guard controls.superview === self else { return }
-        controls.frame = CGRect(x: margins.leading, y: isFlipped ? margins.top : margins.bottom,
-                                width: bounds.width - margins.leading - margins.trailing,
-                                height: bounds.height - margins.top - margins.bottom)
-        controls.needsDisplay = true
     }
     private var dragStart: (mouse: NSPoint, window: NSPoint)?
 
@@ -116,6 +101,43 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     override func invalidateIntrinsicContentSize() {
         super.invalidateIntrinsicContentSize()
         onSizeChange?()
+    }
+}
+
+/// A widget's view with the arranging controls above it.
+final class WidgetContainerView: NSView {
+    private let content: NSView
+    private let controls: ArrangeControls
+    /// Transparent room around the widget, where no controls go.
+    private let margins: Insets
+
+    init(content: NSView, controls: ArrangeControls, margins: Insets) {
+        self.content = content
+        self.controls = controls
+        self.margins = margins
+        super.init(frame: CGRect(origin: .zero, size: content.fittingSize))
+        controls.isHidden = true
+        addSubview(content)
+        addSubview(controls)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    override var fittingSize: NSSize { content.fittingSize }
+
+    override func layout() {
+        super.layout()
+        content.frame = bounds
+        controls.frame = CGRect(x: margins.leading, y: margins.bottom,
+                                width: bounds.width - margins.leading - margins.trailing,
+                                height: bounds.height - margins.top - margins.bottom)
+        controls.needsDisplay = true
+    }
+
+    override func resizeSubviews(withOldSize oldSize: NSSize) {
+        super.resizeSubviews(withOldSize: oldSize)
+        needsLayout = true
     }
 }
 
@@ -194,8 +216,10 @@ public final class DesktopWindowManager {
                                     appearance: NSAppearance? = nil, margins: Insets = .zero, @ViewBuilder content: () -> Content) {
         hide(id: id)
         let host = FittingHostingView(rootView: content())
-        host.margins = margins
-        let panel = DesktopPanel(contentView: host, clickThrough: clickThrough, appearance: appearance)
+        // The window's size is decided here, not by the hosting view.
+        host.sizingOptions = [.intrinsicContentSize]
+        let container = WidgetContainerView(content: host, controls: host.controls, margins: margins)
+        let panel = DesktopPanel(contentView: container, clickThrough: clickThrough, appearance: appearance)
         let entry = Entry(resizer: nil, panel: panel, view: host, anchor: anchor, offset: offset, display: display,
                           margins: margins, clickThrough: clickThrough,
                           setArranging: { [weak host] in host?.isArranging = $0 },
