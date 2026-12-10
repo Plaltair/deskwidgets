@@ -293,7 +293,7 @@ public enum WidgetWriter {
     }
 
     private static func isSimpleWord(_ s: String) -> Bool {
-        let reserved: Set<String> = ["true", "false", "null", "yes", "no", "on", "off", "y", "n"]
+        let reserved: Set<String> = ["true", "false", "null", "yes", "no", "on", "off"]
         guard let first = s.first, let last = s.last, !reserved.contains(s.lowercased()) else { return false }
         guard first.isASCII, first.isLetter || s.hasPrefix("./"), last != " " else { return false }
         return s.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || " -_./".contains($0)) }

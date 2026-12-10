@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let presenter = DesktopPresenter()
     private var manager: WidgetManager?
     private var statusItem: NSStatusItem?
+    private var editor: WidgetEditorWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -17,6 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         manager.delegate = presenter
         presenter.onUpdate = { [weak self] manager in self?.rebuildMenu(manager) }
         self.manager = manager
+        editor = WidgetEditorWindowController(manager: manager)
+        NSApp.mainMenu = Self.mainMenu()
         rebuildMenu(manager)
         manager.start()
     }
@@ -68,6 +71,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         menu.addItem(.separator())
+        let new = action("New Widget…", #selector(newWidget))
+        new.keyEquivalent = "n"
+        menu.addItem(new)
         menu.addItem(action("New Example Widget", #selector(createExample)))
         let reload = action("Reload All", #selector(reloadAll))
         reload.keyEquivalent = "r"
@@ -78,6 +84,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         quit.keyEquivalent = "q"
         menu.addItem(quit)
         statusItem?.menu = menu
+    }
+
+    /// A menu bar app shows no main menu, but without one the usual keys (⌘C, ⌘V, ⌘W…) do nothing
+    /// in the editor window.
+    private static func mainMenu() -> NSMenu {
+        let edit = NSMenu(title: "Edit")
+        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        edit.addItem(.separator())
+        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(.separator())
+        edit.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+
+        let main = NSMenu()
+        // The first menu is the app's own; it stays empty.
+        main.addItem(NSMenuItem())
+        let item = NSMenuItem()
+        item.submenu = edit
+        main.addItem(item)
+        return main
     }
 
     private func header(_ title: String) -> NSMenuItem {
@@ -103,6 +132,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let file = sender.representedObject as? URL else { return }
         NSWorkspace.shared.open(file)
     }
+
+    @objc private func newWidget() { editor?.show() }
 
     @objc private func createExample() {
         guard let manager else { return }

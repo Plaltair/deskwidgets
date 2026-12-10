@@ -343,12 +343,25 @@ struct ShadowModifier: ViewModifier {
     }
 }
 
+/// On the desktop a material blurs what is behind the widget's window. A preview inside another
+/// window sets this, so that it blurs the preview's own backdrop instead.
+private struct MaterialBlendsWithinWindowKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var materialBlendsWithinWindow: Bool {
+        get { self[MaterialBlendsWithinWindowKey.self] }
+        set { self[MaterialBlendsWithinWindowKey.self] = newValue }
+    }
+}
+
 struct VisualEffectView: NSViewRepresentable {
     let material: NSVisualEffectView.Material
 
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
-        view.blendingMode = .behindWindow
+        view.blendingMode = context.environment.materialBlendsWithinWindow ? .withinWindow : .behindWindow
         view.state = .active
         view.material = material
         return view

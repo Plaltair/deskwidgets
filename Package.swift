@@ -16,8 +16,8 @@ let package = Package(
     ],
     targets: [
         .target(name: "WidgetCore", dependencies: [.product(name: "Yams", package: "Yams")],
-                // A link to Examples/widgets/scripts: the data catalog installs the same scripts as the examples.
-                resources: [.copy("Resources/scripts")]),
+                // A link to Examples/widgets: the editor's templates and data catalog are the examples themselves.
+                resources: [.copy("Resources/widgets")]),
         .target(name: "WidgetRuntime", dependencies: ["WidgetCore"]),
         .target(name: "WidgetUI", dependencies: ["WidgetCore", "WidgetRuntime"]),
         .executableTarget(name: "deskwidgets-cli", dependencies: ["WidgetCore", "WidgetRuntime", "WidgetUI"]),

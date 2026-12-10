@@ -27,7 +27,7 @@ extension DataSource {
     /// The text of one of the bundled scripts, with `values` filled into its option lines.
     /// Options missing from `values` keep their default.
     public func scriptText(_ name: String, values: [String: String] = [:]) throws -> String {
-        guard let url = Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "scripts"),
+        guard let url = BundledFiles.url("scripts/\(name)"),
               var text = try? String(contentsOf: url, encoding: .utf8) else {
             throw DataSourceError.missingScript(name)
         }
@@ -58,34 +58,16 @@ extension DataSource {
         let folder = widgetsDirectory.appendingPathComponent("scripts", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let installed = try Self.write(main, named: script, in: folder)
+            let installed = try BundledFiles.write(main, named: script, in: folder)
             var paths: [String: String] = [:]
             for (name, text) in controls {
-                paths[name] = "./scripts/\(try Self.write(text, named: name, in: folder))"
+                paths[name] = "./scripts/\(try BundledFiles.write(text, named: name, in: folder))"
             }
             return InstalledDataSource(
                 source: SourceSpec(script: "./scripts/\(installed)", interval: interval, timeout: timeout),
                 controlScripts: paths)
         } catch {
             throw DataSourceError.io(error.localizedDescription)
-        }
-    }
-
-    /// Returns the name the text was found or written under.
-    private static func write(_ text: String, named name: String, in folder: URL) throws -> String {
-        let base = (name as NSString).deletingPathExtension
-        var candidate = name
-        var number = 2
-        while true {
-            let url = folder.appendingPathComponent(candidate)
-            guard FileManager.default.fileExists(atPath: url.path) else {
-                try text.write(to: url, atomically: true, encoding: .utf8)
-                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
-                return candidate
-            }
-            if (try? String(contentsOf: url, encoding: .utf8)) == text { return candidate }
-            candidate = "\(base)-\(number).sh"
-            number += 1
         }
     }
 }

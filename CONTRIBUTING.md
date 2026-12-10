@@ -56,7 +56,7 @@ If your change is one users will notice, add a line under **Unreleased** in [CHA
 
 ## Adding an example
 
-Put `name.yaml` in `Examples/widgets/` (the `name:` must equal the file name) and its script in `Examples/widgets/scripts/`. `ExamplesTests` checks that it validates, the script is executable and has a shebang, and the output parses. A script that needs a third-party tool must say so and degrade to a JSON `error` message when it is missing.
+Put `name.yaml` in `Examples/widgets/` (the `name:` must equal the file name) and its script in `Examples/widgets/scripts/`. Add it to `WidgetTemplate.all` too, so it shows up in the New Widget window. `ExamplesTests` checks that it validates, the script is executable and has a shebang, and the output parses. A script that needs a third-party tool must say so and degrade to a JSON `error` message when it is missing.
 
 ## Pull requests
 
