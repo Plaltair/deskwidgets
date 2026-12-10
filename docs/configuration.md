@@ -76,3 +76,5 @@ In the editor, *Data > My own script…* takes any script that starts with `#!`.
 A picture chosen in the editor (*Add > Picture > Choose File…*) is copied into `widgets/images/` when you save; an existing file is never overwritten.
 
 While *Move Widgets* is checked, widgets float above other windows and can be dragged (their buttons do nothing until you uncheck it). Dropping one rewrites only the `offset` in its file; `position` stays, and the widget stays on its display.
+
+While you drag, the widget snaps to the edges and center of the screen, to a 24-point margin, to the edges and centers of other widgets, and next to them with a 12-point gap; pink lines show what it is aligned with, and a label shows the offset. Hold ⌘ to move it freely.

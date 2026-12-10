@@ -8,6 +8,9 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     var onSizeChange: (() -> Void)?
     /// Called when the user lets go of a widget they dragged to a new place.
     var onDragEnd: (() -> Void)?
+    /// Called while it is dragged, with where the mouse would put the window. The owner moves it there,
+    /// or nearby: `snapping` is `false` while ⌘ is held, to place it freely.
+    var onDrag: ((_ origin: NSPoint, _ snapping: Bool) -> Void)?
     private(set) var isDragging = false
     /// While arranging, the mouse moves the widget instead of pressing its buttons.
     var isArranging = false {
@@ -33,11 +36,11 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard isArranging, let window, let start = dragStart else { return super.mouseDragged(with: event) }
+        guard isArranging, let start = dragStart else { return super.mouseDragged(with: event) }
         let mouse = NSEvent.mouseLocation
         isDragging = true
-        window.setFrameOrigin(NSPoint(x: start.window.x + mouse.x - start.mouse.x,
-                                      y: start.window.y + mouse.y - start.mouse.y))
+        onDrag?(NSPoint(x: start.window.x + mouse.x - start.mouse.x, y: start.window.y + mouse.y - start.mouse.y),
+                !event.modifierFlags.contains(.command))
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -81,12 +84,15 @@ public final class DesktopWindowManager {
     /// Called with a message when any part of a widget is off its display, and with `nil` when it is back.
     public var onPlacementWarning: ((_ id: String, _ message: String?) -> Void)?
     private var lastWarnings: [String: String] = [:]
+    /// The alignment lines shown while a widget is dragged.
+    private var guides: GuideOverlay?
     /// Called when the user drags a widget, with its new offset. Return `false` if it could not be kept,
     /// and the widget goes back where it was.
     public var onMove: ((_ id: String, _ offset: CGPoint) -> Bool)?
     /// While `true`, widgets can be dragged around, and they float above other windows so they can be reached.
     public var isArranging = false {
         didSet {
+            hideGuides()
             for entry in entries.values { applyArranging(to: entry) }
         }
     }
@@ -118,6 +124,7 @@ public final class DesktopWindowManager {
         entries[id] = entry
         host.onSizeChange = { [weak self] in self?.sizeChanged(id) }
         host.onDragEnd = { [weak self] in self?.dragEnded(id) }
+        host.onDrag = { [weak self] in self?.dragged(id, to: $0, snapping: $1) }
         if isArranging { applyArranging(to: entry) }
         position(id)
         panel.orderFrontRegardless()
@@ -139,6 +146,7 @@ public final class DesktopWindowManager {
 
     public func hide(id: String) {
         pendingRepositions.remove(id)
+        if entries[id]?.isDragging() == true { hideGuides() }
         entries.removeValue(forKey: id)?.panel.close()
         if lastWarnings.removeValue(forKey: id) != nil { onPlacementWarning?(id, nil) }
     }
@@ -156,14 +164,44 @@ public final class DesktopWindowManager {
         entry.panel.level = isArranging ? .floating : DesktopPanel.desktopLevel
     }
 
+    private func dragged(_ id: String, to origin: NSPoint, snapping: Bool) {
+        guard let entry = entries[id], let visible = visibleFrame(for: entry.display) else { return }
+        var content = contentFrame(windowFrame: CGRect(origin: origin, size: entry.panel.frame.size),
+                                   margins: entry.margins)
+        var lines: [Snapping.Guide] = []
+        if snapping {
+            let others = entries
+                .filter { $0.key != id && visibleFrame(for: $0.value.display) == visible }
+                .map { contentFrame(windowFrame: $0.value.panel.frame, margins: $0.value.margins) }
+            (content, lines) = Snapping.snap(content, in: visible, others: others)
+        }
+        entry.panel.setFrameOrigin(Placement.windowFrame(contentFrame: content, margins: entry.margins).origin)
+
+        let offset = Placement.offset(of: content, anchor: entry.anchor, in: visible)
+        let overlay = guides ?? GuideOverlay()
+        guides = overlay
+        overlay.show(lines, widget: content,
+                     label: "x \(Int(offset.x))  y \(Int(offset.y))" + (snapping ? "   ⌘ to move freely" : ""),
+                     on: visible)
+    }
+
+    private func hideGuides() {
+        guides?.close()
+        guides = nil
+    }
+
+    /// The part of a window the widget is seen in, without the room for shadows.
+    private func contentFrame(windowFrame window: CGRect, margins: Insets) -> CGRect {
+        CGRect(x: window.minX + margins.leading, y: window.minY + margins.bottom,
+               width: window.width - margins.leading - margins.trailing,
+               height: window.height - margins.top - margins.bottom)
+    }
+
     /// Turns where the window was dropped into an offset from the widget's anchor, keeping it on its display.
     private func dragEnded(_ id: String) {
+        hideGuides()
         guard let entry = entries[id], let visible = visibleFrame(for: entry.display) else { return }
-        let window = entry.panel.frame
-        let margins = entry.margins
-        var content = CGRect(x: window.minX + margins.leading, y: window.minY + margins.bottom,
-                             width: window.width - margins.leading - margins.trailing,
-                             height: window.height - margins.top - margins.bottom)
+        var content = contentFrame(windowFrame: entry.panel.frame, margins: entry.margins)
         content.origin.x = max(visible.minX, min(content.minX, visible.maxX - content.width))
         content.origin.y = max(visible.minY, min(content.minY, visible.maxY - content.height))
         let offset = Placement.offset(of: content, anchor: entry.anchor, in: visible)

@@ -14,7 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Give a widget an exact width and height in the editor, under **Dimensions**, or leave it as big as its content.
 - Use your own script in the editor: choose **My own script…** as the data, say how often it runs, and pick the values it prints from the menus. The editor asks before running it, and saves a copy with your widgets.
 - **Edit Widget** in the menu bar opens any widget in the editor. Widgets made there are updated in place; files written by hand are left untouched, and your changes are saved as a copy that takes their place.
-- **Move Widgets**: drag widgets to a new place on their display. Only the `offset` line of the file changes, so comments and formatting stay.
+- **Move Widgets**: drag widgets to a new place on their display. Guides appear and the widget snaps into line with the screen's margins and center and with other widgets (hold ⌘ to move freely). Only the `offset` line of the file changes, so comments and formatting stay.
 
 ## [0.1.0] - 2026-12-09
 
