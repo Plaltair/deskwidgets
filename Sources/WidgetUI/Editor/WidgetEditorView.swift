@@ -284,6 +284,11 @@ private struct EditorSettings: View {
                 }
             }
 
+            Section("Dimensions") {
+                dimension("Width", \.width, start: 220)
+                dimension("Height", \.height, start: 140)
+            }
+
             Section("Appearance") {
                 LabeledContent("Size") {
                     HStack {
@@ -378,6 +383,18 @@ private struct EditorSettings: View {
     private func value(of option: DataOption) -> Binding<String> {
         Binding(get: { model.values[option.id] ?? option.defaultValue },
                 set: { model.values[option.id] = $0 })
+    }
+
+    /// A switch between "as big as the content" and an exact number of points.
+    @ViewBuilder private func dimension(_ title: String, _ side: WritableKeyPath<Style, Double?>,
+                                        start: Double) -> some View {
+        Toggle("Fixed \(title.lowercased())", isOn: Binding(
+            get: { model[size: side] != nil },
+            set: { model[size: side] = $0 ? start : nil }))
+        if let current = model[size: side] {
+            TextField("\(title) in points", value: Binding(get: { current }, set: { model[size: side] = $0 }),
+                      format: .number)
+        }
     }
 
     /// A widget can be dragged anywhere on the screen, so the sliders must reach that far.

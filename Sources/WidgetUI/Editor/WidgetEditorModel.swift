@@ -237,6 +237,18 @@ final class WidgetEditorModel: ObservableObject {
         reloadPreview()
     }
 
+    // MARK: Size
+
+    /// The fixed width or height of the whole widget, in points as seen on screen (after "Size").
+    /// `nil` fits the content.
+    subscript(size side: WritableKeyPath<Style, Double?>) -> Double? {
+        get { base.layout.style[keyPath: side].map { ($0 * customization.scale).rounded() } }
+        set {
+            let value = newValue.map { min(max($0, 20), 4000) / customization.scale }
+            edit { $0.style[keyPath: side] = value.map { ($0 * 10).rounded() / 10 } }
+        }
+    }
+
     // MARK: Elements
 
     var selectedNode: LayoutNode { base.layout.node(at: selection) ?? base.layout }
