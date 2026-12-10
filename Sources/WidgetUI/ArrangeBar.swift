@@ -62,7 +62,7 @@ private struct ArrangeBarView: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            Text("Drag to move · Pull the squares to resize")
+            Text("Drag to move · Pull the edges to resize")
                 .font(.system(size: 13))
             Button(action: onDone) {
                 Text("Done")

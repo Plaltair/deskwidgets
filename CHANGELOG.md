@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- While moving widgets you can also resize them with the white squares (width, height, or both from the corner), or delete them with the red ✕. Drag a side back to the size of its content and it follows the content again; double-click a square to do that at once. The pointer shows what each part does. The rest of the screen is dimmed meanwhile. When you are done, press **Done** in the bar at the bottom of the screen, or Esc. Only `width` and `height` change in the file.
+- While moving widgets you can also resize them by pulling their edges (width, height, or both from the corner; a white square appears when the pointer comes near), or delete them with the red ✕. Drag a side back to the size of its content and it follows the content again; double-click an edge to do that at once. The pointer shows what each part does. The rest of the screen is dimmed meanwhile. When you are done, press **Done** in the bar at the bottom of the screen, or Esc. Only `width` and `height` change in the file.
 - **Start at Login** in the menu bar, so your widgets come back after a restart.
 - Undo and redo in the editor (⌘Z, ⇧⌘Z, or the arrows at the bottom).
 - **Delete Widget** in the menu bar: after a confirmation, the widget's file goes to the Trash.

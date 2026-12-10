@@ -97,7 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let move = action("Move Widgets", #selector(toggleMoving))
             move.state = presenter.windows.isArranging ? .on : .off
             move.toolTip = "Drag widgets to a new place (they snap into line; hold ⌘ to move freely), "
-                + "resize them with the white squares or delete them, then press Done or Esc."
+                + "resize them by their edges or delete them, then press Done or Esc."
             menu.addItem(move)
             let delete = NSMenuItem(title: "Delete Widget", action: nil, keyEquivalent: "")
             let deletable = NSMenu()

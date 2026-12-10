@@ -33,6 +33,10 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
             layer?.backgroundColor = isArranging ? NSColor.controlAccentColor.withAlphaComponent(0.15).cgColor : nil
             layer?.cornerRadius = isArranging ? 8 : 0
             controls.isHidden = !isArranging
+            if !isArranging {
+                controls.pointer = nil
+                controls.dragged = nil
+            }
         }
     }
     private var dragStart: (mouse: NSPoint, window: NSPoint)?
@@ -55,6 +59,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
             } else {
                 resizeStart = (NSEvent.mouseLocation, width, height)
                 resizeCursor = controls.cursor(at: point)
+                controls.dragged = .resize(width: width, height: height)
             }
             return
         case nil:
@@ -76,12 +81,15 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         let mouse = NSEvent.mouseLocation
         isDragging = true
         NSCursor.closedHand.set()
+        controls.pointer = nil
         onDrag?(NSPoint(x: start.window.x + mouse.x - start.mouse.x, y: start.window.y + mouse.y - start.mouse.y),
                 !event.modifierFlags.contains(.command))
     }
 
     override func mouseUp(with event: NSEvent) {
         guard isArranging else { return super.mouseUp(with: event) }
+        controls.dragged = nil
+        controls.pointer = controls.convert(event.locationInWindow, from: nil)
         if isPressingDelete {
             isPressingDelete = false
             // Moving away before letting go changes one's mind.
@@ -171,14 +179,18 @@ final class WidgetContainerView: NSView {
 
     override func mouseExited(with event: NSEvent) {
         // While a button is down the pointer keeps showing what is being dragged.
-        if isArranging, NSEvent.pressedMouseButtons == 0 { NSCursor.arrow.set() }
+        guard isArranging, NSEvent.pressedMouseButtons == 0 else { return }
+        controls.pointer = nil
+        NSCursor.arrow.set()
     }
 
     private func updatePointer(_ event: NSEvent) {
         guard isArranging, NSEvent.pressedMouseButtons == 0 else { return }
         // macOS only lets the key window change the pointer.
         if window?.isKeyWindow == false { window?.makeKey() }
-        controls.cursor(at: controls.convert(event.locationInWindow, from: nil)).set()
+        let point = controls.convert(event.locationInWindow, from: nil)
+        controls.pointer = point
+        controls.cursor(at: point).set()
     }
 
     /// The parts of the controls outside the widget belong to it too.
