@@ -6,6 +6,47 @@ import WidgetRuntime
 /// A hosting view that tells its owner when its content changes size.
 final class FittingHostingView<Content: View>: NSHostingView<Content> {
     var onSizeChange: (() -> Void)?
+    /// Called when the user lets go of a widget they dragged to a new place.
+    var onDragEnd: (() -> Void)?
+    private(set) var isDragging = false
+    /// While arranging, the mouse moves the widget instead of pressing its buttons.
+    var isArranging = false {
+        didSet {
+            wantsLayer = true
+            layer?.borderWidth = isArranging ? 2 : 0
+            layer?.borderColor = NSColor.controlAccentColor.cgColor
+            // The tint also makes see-through parts of the widget catch the mouse.
+            layer?.backgroundColor = isArranging ? NSColor.controlAccentColor.withAlphaComponent(0.15).cgColor : nil
+            layer?.cornerRadius = isArranging ? 8 : 0
+        }
+    }
+    private var dragStart: (mouse: NSPoint, window: NSPoint)?
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard isArranging else { return super.hitTest(point) }
+        return frame.contains(point) ? self : nil
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard isArranging, let window else { return super.mouseDown(with: event) }
+        dragStart = (NSEvent.mouseLocation, window.frame.origin)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard isArranging, let window, let start = dragStart else { return super.mouseDragged(with: event) }
+        let mouse = NSEvent.mouseLocation
+        isDragging = true
+        window.setFrameOrigin(NSPoint(x: start.window.x + mouse.x - start.mouse.x,
+                                      y: start.window.y + mouse.y - start.mouse.y))
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard isArranging else { return super.mouseUp(with: event) }
+        dragStart = nil
+        guard isDragging else { return }
+        isDragging = false
+        onDragEnd?()
+    }
 
     /// The panel never becomes the key window, so the first click must act on the button directly.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -24,10 +65,14 @@ public final class DesktopWindowManager {
         let panel: DesktopPanel
         let view: NSView
         let anchor: WidgetAnchor
-        let offset: CGPoint
+        var offset: CGPoint
         let display: DisplaySelector
         /// Transparent room around the content, for shadows. `offset` is measured from the content, not from this.
         let margins: Insets
+        let clickThrough: Bool
+        /// Puts the view in or out of arranging mode.
+        let setArranging: (Bool) -> Void
+        let isDragging: () -> Bool
     }
 
     private var entries: [String: Entry] = [:]
@@ -36,6 +81,15 @@ public final class DesktopWindowManager {
     /// Called with a message when any part of a widget is off its display, and with `nil` when it is back.
     public var onPlacementWarning: ((_ id: String, _ message: String?) -> Void)?
     private var lastWarnings: [String: String] = [:]
+    /// Called when the user drags a widget, with its new offset. Return `false` if it could not be kept,
+    /// and the widget goes back where it was.
+    public var onMove: ((_ id: String, _ offset: CGPoint) -> Bool)?
+    /// While `true`, widgets can be dragged around, and they float above other windows so they can be reached.
+    public var isArranging = false {
+        didSet {
+            for entry in entries.values { applyArranging(to: entry) }
+        }
+    }
 
     public init() {
         observer = NotificationCenter.default.addObserver(
@@ -57,8 +111,14 @@ public final class DesktopWindowManager {
         hide(id: id)
         let host = FittingHostingView(rootView: content())
         let panel = DesktopPanel(contentView: host, clickThrough: clickThrough, appearance: appearance)
-        entries[id] = Entry(panel: panel, view: host, anchor: anchor, offset: offset, display: display, margins: margins)
+        let entry = Entry(panel: panel, view: host, anchor: anchor, offset: offset, display: display,
+                          margins: margins, clickThrough: clickThrough,
+                          setArranging: { [weak host] in host?.isArranging = $0 },
+                          isDragging: { [weak host] in host?.isDragging ?? false })
+        entries[id] = entry
         host.onSizeChange = { [weak self] in self?.sizeChanged(id) }
+        host.onDragEnd = { [weak self] in self?.dragEnded(id) }
+        if isArranging { applyArranging(to: entry) }
         position(id)
         panel.orderFrontRegardless()
     }
@@ -88,6 +148,37 @@ public final class DesktopWindowManager {
     /// The panel's frame, for tests and diagnostics.
     public func frame(of id: String) -> CGRect? { entries[id]?.panel.frame }
 
+    // MARK: Arranging
+
+    private func applyArranging(to entry: Entry) {
+        entry.setArranging(isArranging)
+        entry.panel.ignoresMouseEvents = isArranging ? false : entry.clickThrough
+        entry.panel.level = isArranging ? .floating : DesktopPanel.desktopLevel
+    }
+
+    /// Turns where the window was dropped into an offset from the widget's anchor, keeping it on its display.
+    private func dragEnded(_ id: String) {
+        guard let entry = entries[id], let visible = visibleFrame(for: entry.display) else { return }
+        let window = entry.panel.frame
+        let margins = entry.margins
+        var content = CGRect(x: window.minX + margins.leading, y: window.minY + margins.bottom,
+                             width: window.width - margins.leading - margins.trailing,
+                             height: window.height - margins.top - margins.bottom)
+        content.origin.x = max(visible.minX, min(content.minX, visible.maxX - content.width))
+        content.origin.y = max(visible.minY, min(content.minY, visible.maxY - content.height))
+        let offset = Placement.offset(of: content, anchor: entry.anchor, in: visible)
+        if offset != entry.offset, onMove?(id, offset) == true {
+            entries[id]?.offset = offset
+        }
+        position(id)
+    }
+
+    private func visibleFrame(for display: DisplaySelector) -> CGRect? {
+        let infos = NSScreen.screens  // first = the main display (menu bar)
+            .map { DisplayInfo(name: $0.localizedName, visibleFrame: $0.visibleFrame) }
+        return DisplayResolver.resolve(display, in: infos).map { infos[$0.index].visibleFrame }
+    }
+
     // MARK: Positioning
 
     /// Content size changes arrive during layout; apply them on the next turn of the run loop.
@@ -106,22 +197,20 @@ public final class DesktopWindowManager {
     }
 
     private func position(_ id: String) {
-        guard let entry = entries[id] else { return }
-        let screens = NSScreen.screens  // first = the main display (menu bar)
-        let infos = screens.map { DisplayInfo(name: $0.localizedName, visibleFrame: $0.visibleFrame) }
-        guard let resolution = DisplayResolver.resolve(entry.display, in: infos) else { return }
+        // A widget being dragged is where the user holds it.
+        guard let entry = entries[id], !entry.isDragging(), let visible = visibleFrame(for: entry.display) else { return }
         let fitting = entry.view.fittingSize
         let margins = entry.margins
         let size = CGSize(width: max(0, fitting.width - margins.leading - margins.trailing),
                           height: max(0, fitting.height - margins.top - margins.bottom))
         // The widget is placed by its visible content; the window is a little bigger, so shadows are not cut off.
         let frame = Placement.frame(anchor: entry.anchor, offset: entry.offset, size: size,
-                                    in: infos[resolution.index].visibleFrame)
+                                    in: visible)
         let windowFrame = Placement.windowFrame(contentFrame: frame, margins: margins)
         if entry.panel.frame != windowFrame { entry.panel.setFrame(windowFrame, display: true) }
 
         let warning = Placement.offScreenWarning(name: id, anchor: entry.anchor, offset: entry.offset,
-                                                 frame: frame, in: infos[resolution.index].visibleFrame)
+                                                 frame: frame, in: visible)
         if lastWarnings[id] != warning {
             lastWarnings[id] = warning
             onPlacementWarning?(id, warning)

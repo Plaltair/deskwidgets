@@ -73,7 +73,7 @@ In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, wh
 
 ## Your first widget
 
-**Without writing anything:** click the menu bar icon and choose **New Widget…**. Pick a template, adjust its size, colors and position while you watch the preview, then press **Add to Desktop**. To change what is inside, or to build one from a blank widget, switch to **Elements** and add texts, bars, rings, buttons and more. (This is new: if your downloaded version does not have it yet, build the app yourself.)
+**Without writing anything:** click the menu bar icon and choose **New Widget…**. Pick a template, adjust its size, colors and position while you watch the preview, then press **Add to Desktop**. To change what is inside, or to build one from a blank widget, switch to **Elements** and add texts, bars, rings, buttons and more. To change a widget later, use **Edit Widget**; to move it, choose **Move Widgets**, drag it, and choose **Move Widgets** again. (This is new: if your downloaded version does not have it yet, build the app yourself.)
 
 **By editing a file:** choose **New Example Widget**. A clock appears at the top right of your desktop. Choose **Open Config Folder**, open `widgets/example.yaml` in any text editor, change something and save.
 

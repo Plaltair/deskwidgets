@@ -61,6 +61,14 @@ public enum Placement {
         return CGRect(x: x + offset.x, y: y - offset.y, width: size.width, height: size.height)
     }
 
+    /// The reverse of ``frame(anchor:offset:size:in:)``: the offset that puts a widget at `frame`,
+    /// rounded to whole points.
+    public static func offset(of frame: CGRect, anchor: WidgetAnchor, in visibleFrame: CGRect) -> CGPoint {
+        let home = self.frame(anchor: anchor, offset: .zero, size: frame.size, in: visibleFrame)
+        // Adding zero turns -0 into 0.
+        return CGPoint(x: (frame.minX - home.minX).rounded() + 0, y: (home.minY - frame.minY).rounded() + 0)
+    }
+
     /// The share (0...1) of `frame` that lies inside `visibleFrame`.
     public static func visibleFraction(of frame: CGRect, in visibleFrame: CGRect) -> Double {
         let area = frame.width * frame.height

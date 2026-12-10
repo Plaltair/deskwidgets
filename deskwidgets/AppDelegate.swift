@@ -17,6 +17,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let manager = WidgetManager(configDirectory: ConfigPaths.configDirectory())
         manager.delegate = presenter
         presenter.onUpdate = { [weak self] manager in self?.rebuildMenu(manager) }
+        presenter.onMoveError = { error in
+            let alert = NSAlert()
+            alert.messageText = "Could not save the new position"
+            alert.informativeText = (error as? WidgetError)?.description ?? error.localizedDescription
+            NSApp.activate()
+            alert.runModal()
+        }
         self.manager = manager
         editor = WidgetEditorWindowController(manager: manager)
         NSApp.mainMenu = Self.mainMenu()
@@ -74,6 +81,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let new = action("New Widget…", #selector(newWidget))
         new.keyEquivalent = "n"
         menu.addItem(new)
+        if !widgets.isEmpty {
+            let edit = NSMenuItem(title: "Edit Widget", action: nil, keyEquivalent: "")
+            let submenu = NSMenu()
+            for widget in widgets {
+                let entry = action(widget.name, #selector(editWidget(_:)))
+                entry.representedObject = widget.name
+                submenu.addItem(entry)
+            }
+            edit.submenu = submenu
+            menu.addItem(edit)
+            let move = action("Move Widgets", #selector(toggleMoving))
+            move.state = presenter.windows.isArranging ? .on : .off
+            move.toolTip = "Drag widgets to a new place, then choose this again."
+            menu.addItem(move)
+        }
         menu.addItem(action("New Example Widget", #selector(createExample)))
         let reload = action("Reload All", #selector(reloadAll))
         reload.keyEquivalent = "r"
@@ -134,6 +156,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func newWidget() { editor?.show() }
+
+    @objc private func editWidget(_ sender: NSMenuItem) {
+        guard let name = sender.representedObject as? String else { return }
+        editor?.edit(widgetNamed: name)
+    }
+
+    @objc private func toggleMoving() {
+        guard let manager else { return }
+        presenter.windows.isArranging.toggle()
+        rebuildMenu(manager)
+    }
 
     @objc private func createExample() {
         guard let manager else { return }

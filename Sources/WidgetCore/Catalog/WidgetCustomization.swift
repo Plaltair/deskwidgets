@@ -26,12 +26,19 @@ public struct WidgetCustomization: Equatable, Sendable {
     /// `nil` keeps the template's accent (or the one in `config.yaml`).
     public var accent: FixedColor?
 
-    /// Starts from what the template already says.
+    /// A nudge away from the center, on an axis the widget was centered on to begin with.
+    private var centerNudge: Offset
+    private let originalPosition: WidgetAnchor
+
+    /// Starts from what the widget already says.
     public init(for definition: WidgetDefinition) {
         name = definition.name
         position = definition.position
-        horizontalDistance = abs(definition.offset.x)
-        verticalDistance = abs(definition.offset.y)
+        originalPosition = definition.position
+        centerNudge = definition.offset
+        // Negative when the widget reaches past its edge.
+        horizontalDistance = definition.offset.x * (Self.horizontalSign(definition.position) ?? 0) + 0
+        verticalDistance = definition.offset.y * (Self.verticalSign(definition.position) ?? 0) + 0
         scale = 1
         background = .original
         cornerRadius = definition.layout.style.background?.radius ?? 14
@@ -46,7 +53,7 @@ public struct WidgetCustomization: Equatable, Sendable {
         result.accent = accent
         if scale != 1 { result.layout = result.layout.scaled(by: scale) }
 
-        let radius = (cornerRadius * scale).rounded()
+        let radius = scale == 1 ? cornerRadius : (cornerRadius * scale).rounded()
         var panel = result.layout.style.background ?? BackgroundSpec()
         switch background {
         case .original:
@@ -72,18 +79,28 @@ public struct WidgetCustomization: Equatable, Sendable {
 
     /// Offsets are measured from the anchor, positive to the right and down.
     private var offset: Offset {
-        let x: Double, y: Double
-        switch position {
-        case .topLeft, .leftCenter, .bottomLeft: x = horizontalDistance
-        case .topRight, .rightCenter, .bottomRight: x = -horizontalDistance
-        case .topCenter, .center, .bottomCenter: x = 0
-        }
-        switch position {
-        case .topLeft, .topCenter, .topRight: y = verticalDistance
-        case .bottomLeft, .bottomCenter, .bottomRight: y = -verticalDistance
-        case .leftCenter, .center, .rightCenter: y = 0
-        }
+        let x = Self.horizontalSign(position).map { horizontalDistance * $0 + 0 }
+            ?? (Self.horizontalSign(originalPosition) == nil ? centerNudge.x : 0)
+        let y = Self.verticalSign(position).map { verticalDistance * $0 + 0 }
+            ?? (Self.verticalSign(originalPosition) == nil ? centerNudge.y : 0)
         return Offset(x: x, y: y)
+    }
+
+    /// Which way "away from the edge" goes; `nil` when centered on that axis.
+    private static func horizontalSign(_ anchor: WidgetAnchor) -> Double? {
+        switch anchor {
+        case .topLeft, .leftCenter, .bottomLeft: return 1
+        case .topRight, .rightCenter, .bottomRight: return -1
+        case .topCenter, .center, .bottomCenter: return nil
+        }
+    }
+
+    private static func verticalSign(_ anchor: WidgetAnchor) -> Double? {
+        switch anchor {
+        case .topLeft, .topCenter, .topRight: return 1
+        case .bottomLeft, .bottomCenter, .bottomRight: return -1
+        case .leftCenter, .center, .rightCenter: return nil
+        }
     }
 }
 

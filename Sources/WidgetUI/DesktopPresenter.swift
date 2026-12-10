@@ -8,12 +8,18 @@ public final class DesktopPresenter: WidgetManagerDelegate {
     public let windows = DesktopWindowManager()
     /// Called whenever widgets or issues change, for refreshing menus.
     public var onUpdate: ((WidgetManager) -> Void)?
+    /// Called when a widget was dragged but its file could not be changed.
+    public var onMoveError: ((Error) -> Void)?
 
     public init() {}
 
     public func widgetManager(_ manager: WidgetManager, show widget: LoadedWidget) {
         windows.onPlacementWarning = { [weak manager] name, message in
             manager?.setPlacementWarning(message, forWidgetNamed: name)
+        }
+        windows.onMove = { [weak self, weak manager] name, offset in
+            guard let manager else { return false }
+            return self?.move(widgetNamed: name, to: offset, in: manager) ?? false
         }
         windows.show(id: widget.name, definition: widget.definition, store: widget.controller.store,
                      theme: WidgetTheme(global: manager.globalConfig, definition: widget.definition),
@@ -23,6 +29,23 @@ public final class DesktopPresenter: WidgetManagerDelegate {
 
     public func widgetManager(_ manager: WidgetManager, hideWidgetNamed name: String) {
         windows.hide(id: name)
+    }
+
+    /// Writes the new offset into the widget's file, leaving the rest of it as it is.
+    private func move(widgetNamed name: String, to offset: CGPoint, in manager: WidgetManager) -> Bool {
+        guard let widget = manager.widgets.first(where: { $0.name == name }) else { return false }
+        // Writing to a link would replace it with a plain file.
+        let file = widget.file.resolvingSymlinksInPath()
+        do {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            let new = try OffsetRewriter.rewrite(text, offset: Offset(x: offset.x, y: offset.y),
+                                                 file: file.lastPathComponent)
+            try new.write(to: file, atomically: true, encoding: .utf8)
+            return true
+        } catch {
+            onMoveError?(error)
+            return false
+        }
     }
 
     public func widgetManagerDidUpdate(_ manager: WidgetManager) {

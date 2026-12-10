@@ -2,6 +2,9 @@ import Foundation
 
 /// Saves a widget made in the editor.
 public enum WidgetInstaller {
+    /// First line of the files the editor writes.
+    static let header = "# Made with the DeskWidgets editor.\n"
+
     /// Writes `definition` as a new widget in `widgetsDirectory`, with the bundled scripts it runs.
     ///
     /// Existing files are never overwritten; the widget file is named after `definition.name`.
@@ -44,7 +47,7 @@ public enum WidgetInstaller {
             }
             if let pictures { try copy(pictures: pictures, to: widgetsDirectory) }
             let yaml = try WidgetWriter.yaml(for: definition.replacingScriptPaths(installed))
-            try ("# Made with the DeskWidgets editor.\n" + yaml).write(to: file, atomically: true, encoding: .utf8)
+            try (header + yaml).write(to: file, atomically: true, encoding: .utf8)
         } catch {
             throw DataSourceError.io(error.localizedDescription)
         }

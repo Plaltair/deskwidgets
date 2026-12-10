@@ -15,12 +15,14 @@ public final class DesktopPanel: NSPanel {
         hidesOnDeactivate = false
         isMovableByWindowBackground = false
         ignoresMouseEvents = clickThrough
-        // Just above the desktop icons, well below normal windows (level 0).
-        level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+        level = Self.desktopLevel
         collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         self.appearance = appearance
         self.contentView = view
     }
+
+    /// Just above the desktop icons, well below normal windows (level 0).
+    static let desktopLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
 
     public override var canBecomeKey: Bool { false }
     public override var canBecomeMain: Bool { false }

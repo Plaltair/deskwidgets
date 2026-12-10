@@ -67,4 +67,8 @@ Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors;
 
 ## Menu bar app
 
-The menu lists every widget with a checkmark you can click to enable or disable it (remembered across launches), the *Errors* list, *New Example Widget*, *Reload All*, *Open Config Folder* and *Quit*. The icon turns into a warning triangle while there are errors.
+The menu lists every widget with a checkmark you can click to enable or disable it (remembered across launches), the *Errors* list, *New Widget…*, *Edit Widget*, *Move Widgets*, *New Example Widget*, *Reload All*, *Open Config Folder* and *Quit*. The icon turns into a warning triangle while there are errors.
+
+*Edit Widget* opens a widget in the visual editor. A file the editor wrote, and nobody changed by hand since, is updated in place. Any other file stays as it is: the editor saves a copy under a new name and turns the original off.
+
+While *Move Widgets* is checked, widgets float above other windows and can be dragged (their buttons do nothing until you uncheck it). Dropping one rewrites only the `offset` in its file; `position` stays, and the widget stays on its display.

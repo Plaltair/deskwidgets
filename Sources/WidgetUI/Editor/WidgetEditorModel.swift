@@ -3,7 +3,7 @@ import Foundation
 import WidgetCore
 import WidgetRuntime
 
-/// The state of the "New Widget" window: the widget being made, the user's changes and a live preview.
+/// The state of the editor window: the widget being made or changed, the user's changes and a live preview.
 @MainActor
 final class WidgetEditorModel: ObservableObject {
     /// What the preview draws: the data it shows and the file images are looked up next to.
@@ -12,6 +12,23 @@ final class WidgetEditorModel: ObservableObject {
         let file: URL
     }
 
+    /// A widget that already exists and is being changed.
+    struct Original {
+        let name: String
+        let file: URL
+        let definition: WidgetDefinition
+        /// The file is the editor's own work, so it can be updated. Otherwise a copy is made, so that
+        /// nothing written by hand is lost.
+        let canOverwrite: Bool
+        /// The catalog entry its script is, if it is one, and the options the script has.
+        let dataSource: DataSource?
+        let values: [String: String]
+        /// It is on the desktop, so its script is already running.
+        let isRunning: Bool
+    }
+
+    /// `nil` when making a new widget.
+    private(set) var original: Original?
     /// The template it started from; `nil` for a blank widget.
     @Published private(set) var template: WidgetTemplate?
     /// The widget before ``customization``: this is what editing the elements changes.
@@ -38,15 +55,38 @@ final class WidgetEditorModel: ObservableObject {
     private let previewRoot = FileManager.default.temporaryDirectory
         .appendingPathComponent("deskwidgets-editor-\(UUID().uuidString)", isDirectory: true)
 
-    init(widgetsDirectory: URL, globalConfig: GlobalConfig, existingNames: @escaping () -> Set<String>) {
+    init(widgetsDirectory: URL, globalConfig: GlobalConfig, existingNames: @escaping () -> Set<String>,
+         editing widget: LoadedWidget? = nil) {
         self.widgetsDirectory = widgetsDirectory
         self.globalConfig = globalConfig
         self.existingNames = existingNames
         let first = WidgetTemplate.all[0]
-        let start = Self.definition(of: first)
+        let start = widget?.definition ?? Self.definition(of: first)
         base = start
         customization = WidgetCustomization(for: start)
-        select(first)
+        if let widget { open(widget) } else { select(first) }
+    }
+
+    private func open(_ widget: LoadedWidget) {
+        let script = widget.definition.source.map {
+            URL(fileURLWithPath: ($0.script as NSString).expandingTildeInPath,
+                relativeTo: widget.file.deletingLastPathComponent())
+        }
+        let match = script.flatMap(DataCatalog.match(script:))
+        let canOverwrite = WidgetInstaller.isAsTheEditorWroteIt(widget.file)
+        original = Original(name: widget.name, file: widget.file, definition: widget.definition,
+                            canOverwrite: canOverwrite, dataSource: match?.source, values: match?.values ?? [:],
+                            isRunning: widget.isEnabled)
+        dataSource = match?.source
+        values = match?.values ?? [:]
+        if !canOverwrite { customization.name = freeName("\(widget.name)-copy") }
+        reloadPreview()
+    }
+
+    /// The data is still the one the widget came with, so its own script can be used.
+    private var hasOriginalData: Bool {
+        guard let original else { return false }
+        return base.source == original.definition.source && values == original.values
     }
 
     /// The widget as it would be saved now.
@@ -59,9 +99,18 @@ final class WidgetEditorModel: ObservableObject {
 
     /// Live data is waiting for the user's agreement (internet or a macOS permission).
     var isAskingForLiveData: Bool {
-        guard let dataSource else { return false }
-        return dataSource.needsConsentToPreview && !allowedLiveData.contains(dataSource.id)
+        // A widget that is on the desktop already runs this script.
+        if let original, original.isRunning, hasOriginalData { return false }
+        // A script outside the catalog could do anything, so it waits for a yes too.
+        let needsConsent = dataSource?.needsConsentToPreview ?? (original != nil && base.source != nil)
+        return needsConsent && !allowedLiveData.contains(consentKey)
     }
+
+    var consentNotice: String {
+        dataSource?.notice ?? "This widget runs its own script. It will run when you show the live data."
+    }
+
+    private var consentKey: String { dataSource?.id ?? "own-script" }
 
     /// The options differ from what the preview is showing.
     var isPreviewOutdated: Bool { values != previewedValues }
@@ -74,6 +123,7 @@ final class WidgetEditorModel: ObservableObject {
 
     var nameProblem: String? {
         let name = customization.name
+        if let original, original.canOverwrite, name == original.name { return nil }
         if !Scaffold.isValidName(name) { return "Use only letters, numbers, - and _" }
         if isTaken(name) { return "There is already a widget with this name" }
         return nil
@@ -115,9 +165,25 @@ final class WidgetEditorModel: ObservableObject {
     /// Takes the data from another catalog entry, or from nowhere.
     func setDataSource(_ source: DataSource?) {
         dataSource = source
-        base.source = source?.sourceSpec
         hasEdits = true
-        resetValues()
+        if let original, let source, source.id == original.dataSource?.id {
+            // Back to what the widget had, with its own script and timing.
+            base.source = original.definition.source
+            values = original.values
+        } else {
+            base.source = source?.sourceSpec
+            resetValues()
+        }
+        reloadPreview()
+    }
+
+    /// Goes back to the script of the template or widget being edited, after picking other data.
+    func restoreOwnData() {
+        guard dataSource != nil || base.source == nil,
+              let own = original?.definition.source ?? template.map(Self.definition(of:))?.source else { return }
+        dataSource = original?.dataSource
+        base.source = own
+        values = original?.values ?? [:]
         reloadPreview()
     }
 
@@ -175,7 +241,7 @@ final class WidgetEditorModel: ObservableObject {
     // MARK: Preview
 
     func allowLiveData() {
-        if let dataSource { allowedLiveData.insert(dataSource.id) }
+        allowedLiveData.insert(consentKey)
         reloadPreview()
     }
 
@@ -188,9 +254,17 @@ final class WidgetEditorModel: ObservableObject {
         // Only the data is needed: the preview draws the elements itself, as they are edited.
         let dataOnly = WidgetDefinition(name: "preview", source: base.source, layout: LayoutNode(.spacer(minLength: nil)))
         do {
-            let file = try WidgetInstaller.install(dataOnly, dataSource: dataSource, values: values,
+            let file: URL
+            let installed: WidgetDefinition
+            if let original, hasOriginalData {
+                // Its script is where it is, and so are its pictures.
+                file = original.file
+                installed = dataOnly
+            } else {
+                file = try WidgetInstaller.install(dataOnly, dataSource: dataSource, values: values,
                                                    pictures: template?.id, in: root.appendingPathComponent("widgets"))
-            let installed = try WidgetParser.parse(file: file)
+                installed = try WidgetParser.parse(file: file)
+            }
             let new = WidgetController(definition: installed, widgetFile: file, configDirectory: root,
                                        settings: RuntimeSettings(globalConfig))
             new.store.trackSeries(definition.layout.sparklineSeries)
@@ -208,15 +282,33 @@ final class WidgetEditorModel: ObservableObject {
 
     // MARK: Saving
 
-    /// Adds the widget to the user's folder.
-    /// - Returns: Its name, or `nil` if it could not be saved (see ``errorMessage``).
-    func save() -> String? {
+    /// What saving did, so the desktop can be updated to match.
+    struct Saved {
+        let name: String
+        /// A widget the new one takes the place of, to be turned off.
+        let replaces: String?
+        /// Turn it on: it is new.
+        let isNew: Bool
+    }
+
+    /// Adds the widget to the user's folder, or updates it.
+    /// - Returns: `nil` if it could not be saved (see ``errorMessage``).
+    func save() -> Saved? {
         guard canSave else { return nil }
         let definition = definition
         do {
-            try WidgetInstaller.install(definition, dataSource: dataSource, values: values,
-                                        pictures: template?.id, in: widgetsDirectory)
-            return definition.name
+            guard let original else {
+                try WidgetInstaller.install(definition, dataSource: dataSource, values: values,
+                                            pictures: template?.id, in: widgetsDirectory)
+                return Saved(name: definition.name, replaces: nil, isNew: true)
+            }
+            let file = original.canOverwrite
+                ? original.file
+                : original.file.deletingLastPathComponent().appendingPathComponent("\(definition.name).yaml")
+            try WidgetInstaller.save(definition, to: file, overwriting: original.canOverwrite,
+                                     newData: hasOriginalData ? nil : dataSource, values: values)
+            let renamed = definition.name != original.name
+            return Saved(name: definition.name, replaces: renamed ? original.name : nil, isNew: renamed)
         } catch {
             errorMessage = error.localizedDescription
             return nil

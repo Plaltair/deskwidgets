@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetCore
 import WidgetRuntime
 
-/// The "New Widget" window: templates or elements on the left, preview in the middle, settings on the right.
+/// The editor window: templates or elements on the left, preview in the middle, settings on the right.
 struct WidgetEditorView: View {
     @ObservedObject var model: WidgetEditorModel
     let onSave: () -> Void
@@ -12,16 +12,24 @@ struct WidgetEditorView: View {
     private enum Sidebar: String, CaseIterable { case templates = "Templates", elements = "Elements" }
     private enum Panel: String, CaseIterable { case element = "Element", widget = "Widget" }
 
-    @State private var sidebar = Sidebar.templates
+    @State private var sidebar: Sidebar
     @State private var panel = Panel.element
     /// A template waiting for the user to agree to lose their changes. The inner `nil` is the blank one.
     @State private var pending: WidgetTemplate??
+
+    init(model: WidgetEditorModel, onSave: @escaping () -> Void, onCancel: @escaping () -> Void) {
+        self.model = model
+        self.onSave = onSave
+        self.onCancel = onCancel
+        // There is no template to choose for a widget that exists.
+        _sidebar = State(initialValue: model.original == nil ? .templates : .elements)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    switcher("Left panel", Sidebar.allCases, $sidebar)
+                    if model.original == nil { switcher("Left panel", Sidebar.allCases, $sidebar) }
                     switch sidebar {
                     case .templates: gallery
                     case .elements: ElementsSidebar(model: model)
@@ -104,8 +112,21 @@ struct WidgetEditorView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var saveTitle: String {
+        guard let original = model.original else { return "Add to Desktop" }
+        return original.canOverwrite ? "Save" : "Save a Copy"
+    }
+
     private var bottomBar: some View {
         HStack {
+            if let original = model.original, !original.canOverwrite,
+               model.errorMessage == nil, model.layoutProblem == nil {
+                Text("\(original.file.lastPathComponent) was written by hand, so it stays as it is. "
+                     + "The copy takes its place on the desktop.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let message = model.errorMessage ?? model.layoutProblem {
                 Label(message, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
@@ -113,7 +134,7 @@ struct WidgetEditorView: View {
             }
             Spacer()
             Button("Cancel", action: onCancel).keyboardShortcut(.cancelAction)
-            Button("Add to Desktop", action: onSave)
+            Button(saveTitle, action: onSave)
                 .keyboardShortcut(.defaultAction)
                 .disabled(!model.canSave)
         }
@@ -148,7 +169,7 @@ private struct PreviewArea: View {
                                        startPoint: .topLeading, endPoint: .bottomTrailing))
             if model.isAskingForLiveData {
                 HStack {
-                    Text(model.dataSource?.notice ?? "")
+                    Text(model.consentNotice)
                         .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
@@ -217,7 +238,11 @@ private struct EditorSettings: View {
         Binding(
             get: { model.dataSource?.id ?? (model.base.source == nil ? Self.noData : Self.templateData) },
             set: { id in
-                if id != Self.templateData { model.setDataSource(DataCatalog.source(id)) }
+                if id == Self.templateData {
+                    model.restoreOwnData()
+                } else {
+                    model.setDataSource(DataCatalog.source(id))
+                }
             })
     }
 
@@ -227,9 +252,9 @@ private struct EditorSettings: View {
                 Picker("Show", selection: dataChoice) {
                     Text("No data").tag(Self.noData)
                     ForEach(DataCatalog.all) { Text($0.title).tag($0.id) }
-                    // A template with a script of its own, outside the catalog.
-                    if model.dataSource == nil && model.base.source != nil {
-                        Text("The template's own").tag(Self.templateData)
+                    // A template or widget with a script of its own, outside the catalog.
+                    if model.dataSource == nil && (model.base.source != nil || model.original?.definition.source != nil) {
+                        Text(model.original == nil ? "The template's own" : "Its own script").tag(Self.templateData)
                     }
                 }
                 if let source = model.dataSource {
@@ -287,7 +312,10 @@ private struct EditorSettings: View {
             }
 
             Section("Name") {
-                TextField("Name", text: $model.customization.name).labelsHidden()
+                TextField("Name", text: $model.customization.name)
+                    .labelsHidden()
+                    // Renaming would leave the old file behind.
+                    .disabled(model.original?.canOverwrite == true)
                 if let problem = model.nameProblem {
                     Text(problem).font(.caption).foregroundStyle(.red)
                 }
@@ -301,12 +329,18 @@ private struct EditorSettings: View {
                 set: { model.values[option.id] = $0 })
     }
 
+    /// A widget can be dragged anywhere on the screen, so the sliders must reach that far.
+    private static var farthest: Double {
+        max(600, Double(NSScreen.screens.map(\.frame.width).max() ?? 0))
+    }
+
     private func distance(_ title: String, _ value: Binding<Double>) -> some View {
         LabeledContent(title) {
             HStack {
-                Slider(value: Binding(get: { value.wrappedValue }, set: { value.wrappedValue = $0.rounded() }), in: 0...600)
+                Slider(value: Binding(get: { value.wrappedValue }, set: { value.wrappedValue = $0.rounded() }),
+                       in: 0...Self.farthest)
                     .accessibilityLabel(title)
-                Text("\(Int(value.wrappedValue))").monospacedDigit().frame(width: 32, alignment: .trailing)
+                Text("\(Int(value.wrappedValue))").monospacedDigit().frame(width: 40, alignment: .trailing)
             }
         }
     }
