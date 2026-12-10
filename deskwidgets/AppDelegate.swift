@@ -1,10 +1,11 @@
 import AppKit
+import ServiceManagement
 import WidgetCore
 import WidgetRuntime
 import WidgetUI
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let presenter = DesktopPresenter()
     private var manager: WidgetManager?
     private var statusItem: NSStatusItem?
@@ -110,18 +111,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(reload)
         menu.addItem(action("Open Config Folder", #selector(openConfigFolder)))
         menu.addItem(.separator())
+        let login = action("Start at Login", #selector(toggleStartAtLogin))
+        login.identifier = Self.startAtLogin
+        menu.addItem(login)
+        menu.delegate = self
         let quit = action("Quit DeskWidgets", #selector(quit))
         quit.keyEquivalent = "q"
         menu.addItem(quit)
         statusItem?.menu = menu
     }
 
+    private static let startAtLogin = NSUserInterfaceItemIdentifier("startAtLogin")
+
+    /// The choice can also be changed in System Settings, so it is read each time the menu opens.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        guard let item = menu.items.first(where: { $0.identifier == Self.startAtLogin }) else { return }
+        switch SMAppService.mainApp.status {
+        case .enabled: item.state = .on
+        case .requiresApproval: item.state = .mixed
+        default: item.state = .off
+        }
+        item.toolTip = item.state == .mixed ? "Allow DeskWidgets in System Settings > General > Login Items." : nil
+    }
+
     /// A menu bar app shows no main menu, but without one the usual keys (⌘C, ⌘V, ⌘W…) do nothing
     /// in the editor window.
     private static func mainMenu() -> NSMenu {
         let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        edit.addItem(withTitle: "Undo", action: NSSelectorFromString("undo:"), keyEquivalent: "z")
+        edit.addItem(withTitle: "Redo", action: NSSelectorFromString("redo:"), keyEquivalent: "Z")
         edit.addItem(.separator())
         edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
@@ -194,6 +212,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let manager else { return }
         presenter.windows.isArranging.toggle()
         rebuildMenu(manager)
+    }
+
+    @objc private func toggleStartAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            switch service.status {
+            case .enabled:
+                try service.unregister()
+            case .requiresApproval:
+                SMAppService.openSystemSettingsLoginItems()
+            default:
+                try service.register()
+                if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+            }
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Could not change Start at Login"
+            alert.informativeText = error.localizedDescription
+                + "\nYou can also add DeskWidgets in System Settings > General > Login Items."
+            NSApp.activate()
+            alert.runModal()
+        }
     }
 
     @objc private func reloadAll() { manager?.reload() }

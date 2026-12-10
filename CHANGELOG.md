@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Start at Login** in the menu bar, so your widgets come back after a restart.
 - Undo and redo in the editor (⌘Z, ⇧⌘Z, or the arrows at the bottom).
 - **Delete Widget** in the menu bar: after a confirmation, the widget's file goes to the Trash.
 - **New Widget…** in the menu bar: make a widget without writing any YAML. Pick one of fifteen templates, change its size, background, accent color and position while watching a live preview, and add it to your desktop.

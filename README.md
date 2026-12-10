@@ -56,7 +56,7 @@ You need macOS 14 (Sonoma) or later, on Apple silicon or Intel.
 
 1. Download the `.dmg` file from the [latest release](https://github.com/Plaltair/deskwidgets/releases/latest).
 2. Open it and drag **DeskWidgets** to your Applications folder.
-3. Open DeskWidgets. A small grid icon appears in your menu bar (there is no Dock icon).
+3. Open DeskWidgets. A small grid icon appears in your menu bar (there is no Dock icon). To have your widgets back after a restart, choose **Start at Login** from it.
 
 **The first time, macOS will block it** if the file name says `unsigned` or `not-notarized`, because the app is not yet certified by Apple. Go to **System Settings > Privacy & Security**, scroll down and press **Open Anyway**. You only need to do this once. Do it only for a file you downloaded from this repository.
 
