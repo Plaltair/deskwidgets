@@ -1,27 +1,36 @@
 import AppKit
 import WidgetCore
 
-/// The outline, delete button and resize handles drawn around a widget while widgets are being arranged.
+/// The outline, resize handles and buttons drawn around a widget while widgets are being arranged.
 /// It only draws: the widget's view handles the mouse, asking this where things are.
 ///
 /// A widget can be resized by pulling any edge or corner. Its square appears when the pointer comes near.
+/// The buttons to edit and delete it sit beside it.
 final class ArrangeControls: NSView {
     enum Control: Equatable {
+        case edit
         case delete
         case resize(Resizing.Handle)
     }
 
-    /// Transparent room needed around a widget, for the controls that stick out of it.
-    static let room: CGFloat = 12
+    /// Transparent room needed around a widget, for the controls that stick out of it: beside it for the
+    /// buttons, above and below for the handles and for buttons taller than the widget.
+    static let room = CGSize(width: 40, height: 18)
+    /// How far from the widget the buttons stick out.
+    static let buttonReach = buttonGap + buttonDiameter
 
-    private static let deleteDiameter: CGFloat = 20
+    private static let buttonDiameter: CGFloat = 22
+    private static let buttonGap: CGFloat = 12
+    private static let buttonSpacing: CGFloat = 8
 
     private let squares = Resizing.Handle.all.map { (handle: $0, view: HandleSquare()) }
 
     /// Where the widget is, in this view's coordinates.
     var widget = CGRect.zero { didSet { placeSquares(); needsDisplay = true } }
     var canResize = false { didSet { showSquares() } }
+    var canEdit = false { didSet { needsDisplay = true } }
     var canDelete = false { didSet { needsDisplay = true } }
+    var buttonsOnLeft = false { didSet { if buttonsOnLeft != oldValue { needsDisplay = true } } }
     /// Where the pointer is, in this view's coordinates; `nil` when it is elsewhere.
     var pointer: CGPoint? { didSet { showSquares() } }
     /// The handle being dragged, the only one shown meanwhile.
@@ -70,23 +79,33 @@ final class ArrangeControls: NSView {
         }
     }
 
-    /// Half outside the top edge, a little in from the corner, which belongs to a handle.
-    private var deleteCenter: CGPoint {
-        CGPoint(x: widget.minX + 22, y: widget.minY - 1)
+    /// The buttons that are there and where their middles are: beside the widget, from its top down,
+    /// or centered on it when it is shorter than they are.
+    private var buttons: [(control: Control, center: CGPoint)] {
+        let controls = (canEdit ? [Control.edit] : []) + (canDelete ? [.delete] : [])
+        let height = CGFloat(controls.count) * (Self.buttonDiameter + Self.buttonSpacing) - Self.buttonSpacing
+        let top = widget.height >= height ? widget.minY : widget.midY - height / 2
+        let out = Self.buttonGap + Self.buttonDiameter / 2
+        let x = buttonsOnLeft ? widget.minX - out : widget.maxX + out
+        return controls.enumerated().map { index, control in
+            let step = CGFloat(index) * (Self.buttonDiameter + Self.buttonSpacing)
+            return (control, CGPoint(x: x, y: top + Self.buttonDiameter / 2 + step))
+        }
     }
 
     /// - Parameter point: In this view's coordinates.
     func control(at point: CGPoint) -> Control? {
-        if canDelete, hypot(point.x - deleteCenter.x, point.y - deleteCenter.y) <= Self.deleteDiameter / 2 + 1 {
-            return .delete
+        let button = buttons.first {
+            hypot(point.x - $0.center.x, point.y - $0.center.y) <= Self.buttonDiameter / 2 + 1
         }
+        if let button { return button.control }
         return canResize ? Resizing.grab(at: point, widget: widget).map(Control.resize) : nil
     }
 
     /// The pointer that says what dragging or clicking at `point` would do.
     func cursor(at point: CGPoint) -> NSCursor {
         switch control(at: point) {
-        case .delete: return .pointingHand
+        case .edit, .delete: return .pointingHand
         case .resize(let handle): return .resize(handle)
         case nil: return widget.contains(point) ? .openHand : .arrow
         }
@@ -97,21 +116,27 @@ final class ArrangeControls: NSView {
         NSColor.controlAccentColor.setStroke()
         outline.lineWidth = 1.5
         outline.stroke()
-        if canDelete { drawDelete() }
+        for button in buttons {
+            if button.control == .edit {
+                draw("pencil", on: .controlAccentColor, at: button.center)
+            } else {
+                draw("xmark", on: .systemRed, at: button.center)
+            }
+        }
     }
 
-    private func drawDelete() {
-        let frame = CGRect(x: deleteCenter.x - Self.deleteDiameter / 2, y: deleteCenter.y - Self.deleteDiameter / 2,
-                           width: Self.deleteDiameter, height: Self.deleteDiameter)
+    private func draw(_ symbol: String, on color: NSColor, at center: CGPoint) {
+        let frame = CGRect(x: center.x - Self.buttonDiameter / 2, y: center.y - Self.buttonDiameter / 2,
+                           width: Self.buttonDiameter, height: Self.buttonDiameter)
         let circle = NSBezierPath(ovalIn: frame.insetBy(dx: 0.75, dy: 0.75))
-        NSColor.systemRed.setFill()
+        color.setFill()
         circle.fill()
         NSColor.white.setStroke()
         circle.lineWidth = 1.5
         circle.stroke()
-        let configuration = NSImage.SymbolConfiguration(pointSize: 9, weight: .bold)
+        let configuration = NSImage.SymbolConfiguration(pointSize: 10, weight: .bold)
             .applying(.init(paletteColors: [.white]))
-        guard let image = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil)?
+        guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
             .withSymbolConfiguration(configuration) else { return }
         image.draw(in: CGRect(x: frame.midX - image.size.width / 2, y: frame.midY - image.size.height / 2,
                               width: image.size.width, height: image.size.height),

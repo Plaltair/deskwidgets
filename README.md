@@ -36,7 +36,7 @@ Choose **New Widget…** from the menu bar. Start from one of fifteen templates,
 
 ### Arrange them on your desktop
 
-Choose **Move Widgets** and drag. Guides appear as the widget lines up with the screen or with your other widgets, and it snaps into place. In the same mode you can pull its edges to resize a widget, or press its ✕ to delete it. Press **Done** or Esc when you are happy.
+Choose **Move Widgets** and drag. Guides appear as the widget lines up with the screen or with your other widgets, and it snaps into place. In the same mode you can pull its edges to resize a widget, or use the buttons beside it to edit or delete it. Press **Done** or Esc when you are happy.
 
 <p align="center"><img src="docs/images/move.gif" alt="The screen dims and a widget is dragged under two others, snapping into line with pink guides. It is then made wider and taller by pulling its edges, shrunk back to fit its content, and Done is pressed" width="840"></p>
 

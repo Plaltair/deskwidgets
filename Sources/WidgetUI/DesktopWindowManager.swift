@@ -17,13 +17,14 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     var onResizeEnd: (() -> Void)?
     /// Called when an edge or corner is double-clicked, to give its sides back to the content.
     var onResetSize: ((_ handle: Resizing.Handle) -> Void)?
+    var onEdit: (() -> Void)?
     var onDelete: (() -> Void)?
     private(set) var isResizing = false
     /// Drawn above this view by ``WidgetContainerView``: a hosting view cannot have subviews of its own.
     let controls = ArrangeControls()
     private var resizeStart: (mouse: NSPoint, handle: Resizing.Handle)?
     private var resizeCursor = NSCursor.arrow
-    private var isPressingDelete = false
+    private var pressedButton: ArrangeControls.Control?
     /// While arranging, the mouse moves the widget instead of pressing its buttons.
     var isArranging = false {
         didSet {
@@ -49,8 +50,8 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         guard isArranging, let window else { return super.mouseDown(with: event) }
         let point = controls.convert(event.locationInWindow, from: nil)
         switch controls.control(at: point) {
-        case .delete:
-            isPressingDelete = true
+        case .edit, .delete:
+            pressedButton = controls.control(at: point)
             return
         case .resize(let handle):
             if event.clickCount == 2 {
@@ -88,10 +89,11 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         guard isArranging else { return super.mouseUp(with: event) }
         controls.dragged = nil
         controls.pointer = controls.convert(event.locationInWindow, from: nil)
-        if isPressingDelete {
-            isPressingDelete = false
+        if let button = pressedButton {
+            pressedButton = nil
             // Moving away before letting go changes one's mind.
-            if controls.control(at: controls.convert(event.locationInWindow, from: nil)) == .delete { onDelete?() }
+            guard controls.control(at: controls.convert(event.locationInWindow, from: nil)) == button else { return }
+            if button == .edit { onEdit?() } else { onDelete?() }
             return
         }
         resizeStart = nil
@@ -148,12 +150,12 @@ final class WidgetContainerView: NSView {
 
     override func layout() {
         super.layout()
-        let room = isArranging ? ArrangeControls.room : 0
+        let room = isArranging ? ArrangeControls.room : .zero
         // The window can briefly be smaller than the room (`insetBy` would then give an infinite rectangle).
-        let inner = CGSize(width: max(0, bounds.width - 2 * room), height: max(0, bounds.height - 2 * room))
-        content.frame = CGRect(origin: CGPoint(x: room, y: room), size: inner)
+        let inner = CGSize(width: max(0, bounds.width - 2 * room.width), height: max(0, bounds.height - 2 * room.height))
+        content.frame = CGRect(origin: CGPoint(x: room.width, y: room.height), size: inner)
         controls.frame = bounds
-        controls.widget = CGRect(x: room + margins.leading, y: room + margins.top,
+        controls.widget = CGRect(x: room.width + margins.leading, y: room.height + margins.top,
                                  width: max(0, inner.width - margins.leading - margins.trailing),
                                  height: max(0, inner.height - margins.top - margins.bottom))
     }
@@ -226,6 +228,7 @@ public final class DesktopWindowManager {
         /// Puts the view in or out of arranging mode.
         let setArranging: (Bool) -> Void
         let isDragging: () -> Bool
+        let setButtonsOnLeft: (Bool) -> Void
     }
 
     private var entries: [String: Entry] = [:]
@@ -256,6 +259,8 @@ public final class DesktopWindowManager {
     /// that keeps the opposite edge where it was. Return `false` if it could not be kept, and the widget
     /// goes back to how it was.
     public var onResize: ((_ id: String, _ width: Double?, _ height: Double?, _ offset: CGPoint) -> Bool)?
+    /// Called when the user presses a widget's edit button. Arranging is over by then.
+    public var onEdit: ((_ id: String) -> Void)?
     /// Called when the user presses a widget's delete button.
     public var onDelete: ((_ id: String) -> Void)?
     /// Called when the user asks to stop arranging, from the bar or the keyboard. Without it,
@@ -272,6 +277,7 @@ public final class DesktopWindowManager {
                 // The window grows or shrinks around the widget.
                 position(id)
             }
+            placeButtons()
             bar?.close()
             bar = nil
             dim?.close()
@@ -318,7 +324,8 @@ public final class DesktopWindowManager {
                               host?.isArranging = $0
                               container?.isArranging = $0
                           },
-                          isDragging: { [weak host] in host.map { $0.isDragging || $0.isResizing } ?? false })
+                          isDragging: { [weak host] in host.map { $0.isDragging || $0.isResizing } ?? false },
+                          setButtonsOnLeft: { [weak host] in host?.controls.buttonsOnLeft = $0 })
         entries[id] = entry
         host.onSizeChange = { [weak self] in self?.sizeChanged(id) }
         host.onDragEnd = { [weak self] in self?.dragEnded(id) }
@@ -366,6 +373,15 @@ public final class DesktopWindowManager {
                               height: size.height - margins.top - margins.bottom)
             })
         host.controls.canResize = true
+        host.controls.canEdit = true
+        // After the click is over: arranging ends here, since the editor would open under the darkened screen.
+        host.onEdit = { [weak self] in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.finishArranging()
+                DispatchQueue.main.async { self.onEdit?(id) }
+            }
+        }
     }
 
     public func hide(id: String) {
@@ -414,10 +430,21 @@ public final class DesktopWindowManager {
 
     /// The transparent room between a widget and the edges of its window.
     private func windowMargins(_ entry: Entry) -> Insets {
-        let room = isArranging ? Double(ArrangeControls.room) : 0
+        let room = isArranging ? ArrangeControls.room : .zero
         let shadow = entry.margins
-        return Insets(top: shadow.top + room, leading: shadow.leading + room,
-                      bottom: shadow.bottom + room, trailing: shadow.trailing + room)
+        return Insets(top: shadow.top + room.height, leading: shadow.leading + room.width,
+                      bottom: shadow.bottom + room.height, trailing: shadow.trailing + room.width)
+    }
+
+    /// Puts each widget's buttons on the side where they can be reached.
+    private func placeButtons() {
+        guard isArranging else { return }
+        let frames = entries.mapValues { contentFrame(windowFrame: $0.panel.frame, margins: windowMargins($0)) }
+        for (id, entry) in entries {
+            guard let frame = frames[id], let visible = visibleFrame(for: entry.display) else { continue }
+            entry.setButtonsOnLeft(ButtonSide.isLeft(of: frame, others: frames.filter { $0.key != id }.map(\.value),
+                                                     reach: ArrangeControls.buttonReach, in: visible))
+        }
     }
 
     private func dragged(_ id: String, to origin: NSPoint, snapping: Bool) {
@@ -432,6 +459,7 @@ public final class DesktopWindowManager {
             (content, lines) = Snapping.snap(content, in: visible, others: others)
         }
         entry.panel.setFrameOrigin(Placement.windowFrame(contentFrame: content, margins: windowMargins(entry)).origin)
+        placeButtons()
 
         let offset = Placement.offset(of: content, anchor: entry.anchor, in: visible)
         let overlay = guides ?? GuideOverlay()
@@ -584,6 +612,7 @@ public final class DesktopWindowManager {
                                     in: visible)
         let windowFrame = Placement.windowFrame(contentFrame: frame, margins: windowMargins(entry))
         if entry.panel.frame != windowFrame { entry.panel.setFrame(windowFrame, display: true) }
+        placeButtons()
 
         let warning = Placement.offScreenWarning(name: id, anchor: entry.anchor, offset: entry.offset,
                                                  frame: frame, in: visible)
