@@ -24,6 +24,10 @@ public final class DesktopPanel: NSPanel {
     /// Just above the desktop icons, well below normal windows (level 0).
     static let desktopLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
 
-    public override var canBecomeKey: Bool { false }
+    /// A desktop widget never takes the keyboard. While widgets are being arranged it may, because only
+    /// the key window can change the pointer.
+    var allowsKey = false
+
+    public override var canBecomeKey: Bool { allowsKey }
     public override var canBecomeMain: Bool { false }
 }

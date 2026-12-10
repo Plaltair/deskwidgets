@@ -55,6 +55,33 @@ final class ArrangeControls: NSView {
         return handles.first { isNear($0.center, Self.reach) }?.control
     }
 
+    /// The pointer that says what dragging or clicking at `point` would do.
+    func cursor(at point: CGPoint) -> NSCursor {
+        switch control(at: point) {
+        case .delete: return .pointingHand
+        case .resize(let width, let height): return resizeCursor(width: width, height: height)
+        case nil: return widget.contains(point) ? .openHand : .arrow
+        }
+    }
+
+    private func resizeCursor(width: Bool, height: Bool) -> NSCursor {
+        guard let corner else { return .arrow }
+        if #available(macOS 15.0, *) {
+            let position: NSCursor.FrameResizePosition
+            switch (width, height) {
+            case (true, false): position = corner.isLeading ? .left : .right
+            case (false, true): position = corner.isTop ? .top : .bottom
+            default:
+                position = corner.isTop ? (corner.isLeading ? .topLeft : .topRight)
+                    : (corner.isLeading ? .bottomLeft : .bottomRight)
+            }
+            return .frameResize(position: position, directions: .all)
+        }
+        // macOS 14 has no diagonal resize pointer.
+        if width && height { return .crosshair }
+        return width ? .resizeLeftRight : .resizeUpDown
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         let outline = NSBezierPath(roundedRect: widget.insetBy(dx: 0.75, dy: 0.75), xRadius: 4, yRadius: 4)
         NSColor.controlAccentColor.setStroke()

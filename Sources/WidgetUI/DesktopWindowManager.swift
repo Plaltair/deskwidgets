@@ -23,6 +23,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     /// Drawn above this view by ``WidgetContainerView``: a hosting view cannot have subviews of its own.
     let controls = ArrangeControls()
     private var resizeStart: (mouse: NSPoint, width: Bool, height: Bool)?
+    private var resizeCursor = NSCursor.arrow
     private var isPressingDelete = false
     /// While arranging, the mouse moves the widget instead of pressing its buttons.
     var isArranging = false {
@@ -43,7 +44,8 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
 
     override func mouseDown(with event: NSEvent) {
         guard isArranging, let window else { return super.mouseDown(with: event) }
-        switch controls.control(at: controls.convert(event.locationInWindow, from: nil)) {
+        let point = controls.convert(event.locationInWindow, from: nil)
+        switch controls.control(at: point) {
         case .delete:
             isPressingDelete = true
             return
@@ -52,6 +54,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
                 onResetSize?(width, height)
             } else {
                 resizeStart = (NSEvent.mouseLocation, width, height)
+                resizeCursor = controls.cursor(at: point)
             }
             return
         case nil:
@@ -64,6 +67,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         if isArranging, let start = resizeStart {
             let mouse = NSEvent.mouseLocation
             isResizing = true
+            resizeCursor.set()
             onResize?(CGSize(width: start.width ? mouse.x - start.mouse.x : 0,
                              height: start.height ? start.mouse.y - mouse.y : 0))
             return
@@ -71,6 +75,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         guard isArranging, let start = dragStart else { return super.mouseDragged(with: event) }
         let mouse = NSEvent.mouseLocation
         isDragging = true
+        NSCursor.closedHand.set()
         onDrag?(NSPoint(x: start.window.x + mouse.x - start.mouse.x, y: start.window.y + mouse.y - start.mouse.y),
                 !event.modifierFlags.contains(.command))
     }
@@ -92,6 +97,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         dragStart = nil
         guard isDragging else { return }
         isDragging = false
+        NSCursor.openHand.set()
         onDragEnd?()
     }
 
@@ -126,6 +132,7 @@ final class WidgetContainerView: NSView {
         controls.isHidden = true
         addSubview(content)
         addSubview(controls)
+        trackPointer()
     }
 
     @available(*, unavailable)
@@ -136,16 +143,42 @@ final class WidgetContainerView: NSView {
     override func layout() {
         super.layout()
         let room = isArranging ? ArrangeControls.room : 0
-        content.frame = bounds.insetBy(dx: room, dy: room)
+        // The window can briefly be smaller than the room (`insetBy` would then give an infinite rectangle).
+        let inner = CGSize(width: max(0, bounds.width - 2 * room), height: max(0, bounds.height - 2 * room))
+        content.frame = CGRect(origin: CGPoint(x: room, y: room), size: inner)
         controls.frame = bounds
         controls.widget = CGRect(x: room + margins.leading, y: room + margins.top,
-                                 width: bounds.width - 2 * room - margins.leading - margins.trailing,
-                                 height: bounds.height - 2 * room - margins.top - margins.bottom)
+                                 width: max(0, inner.width - margins.leading - margins.trailing),
+                                 height: max(0, inner.height - margins.top - margins.bottom))
     }
 
     override func resizeSubviews(withOldSize oldSize: NSSize) {
         super.resizeSubviews(withOldSize: oldSize)
         needsLayout = true
+    }
+
+    // MARK: Pointer
+
+    private func trackPointer() {
+        // `activeAlways`: a widget's window is hardly ever the active one. `inVisibleRect` follows the size.
+        addTrackingArea(NSTrackingArea(rect: .zero,
+                                       options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
+                                       owner: self))
+    }
+
+    override func mouseEntered(with event: NSEvent) { updatePointer(event) }
+    override func mouseMoved(with event: NSEvent) { updatePointer(event) }
+
+    override func mouseExited(with event: NSEvent) {
+        // While a button is down the pointer keeps showing what is being dragged.
+        if isArranging, NSEvent.pressedMouseButtons == 0 { NSCursor.arrow.set() }
+    }
+
+    private func updatePointer(_ event: NSEvent) {
+        guard isArranging, NSEvent.pressedMouseButtons == 0 else { return }
+        // macOS only lets the key window change the pointer.
+        if window?.isKeyWindow == false { window?.makeKey() }
+        controls.cursor(at: controls.convert(event.locationInWindow, from: nil)).set()
     }
 
     /// The parts of the controls outside the widget belong to it too.
@@ -313,6 +346,13 @@ public final class DesktopWindowManager {
         entry.setArranging(isArranging)
         entry.panel.ignoresMouseEvents = isArranging ? false : entry.clickThrough
         entry.panel.level = isArranging ? .floating : DesktopPanel.desktopLevel
+        entry.panel.allowsKey = isArranging
+        if !isArranging, entry.panel.isKeyWindow {
+            // Gives the keyboard back.
+            entry.panel.orderOut(nil)
+            entry.panel.orderFrontRegardless()
+            NSCursor.arrow.set()
+        }
     }
 
     /// The transparent room between a widget and the edges of its window.
