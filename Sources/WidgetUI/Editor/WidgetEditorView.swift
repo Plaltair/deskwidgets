@@ -101,7 +101,7 @@ struct WidgetEditorView: View {
             Image(systemName: symbol)
                 .font(.system(size: 16))
                 .frame(width: 24)
-                .foregroundStyle(.tint)
+                .modifier(SidebarIconColor())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).fontWeight(.medium)
@@ -162,11 +162,7 @@ private struct PreviewArea: View {
                     .frame(minWidth: proxy.size.width, minHeight: proxy.size.height)
                 }
             }
-            // A colorful backdrop, so glass and transparent backgrounds can be judged.
-            .background(LinearGradient(colors: [Color(red: 0.16, green: 0.27, blue: 0.48),
-                                                Color(red: 0.45, green: 0.31, blue: 0.55),
-                                                Color(red: 0.85, green: 0.52, blue: 0.42)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing))
+            .background(CanvasGrid())
             if model.isAskingForLiveData {
                 HStack {
                     Text(model.consentNotice)
@@ -180,6 +176,36 @@ private struct PreviewArea: View {
                 PreviewError(store: preview.store)
             }
         }
+    }
+}
+
+/// A dark canvas with a grid, as in design tools.
+private struct CanvasGrid: View {
+    private static let step: CGFloat = 20
+
+    var body: some View {
+        Canvas { context, size in
+            // Every fifth line is a little stronger, which helps to judge sizes.
+            var fine = Path(), strong = Path()
+            func add(_ index: Int, _ from: CGPoint, _ to: CGPoint) {
+                if index.isMultiple(of: 5) {
+                    strong.move(to: from); strong.addLine(to: to)
+                } else {
+                    fine.move(to: from); fine.addLine(to: to)
+                }
+            }
+            for (index, x) in stride(from: 0.5, to: size.width, by: Self.step).enumerated() {
+                add(index, CGPoint(x: x, y: 0), CGPoint(x: x, y: size.height))
+            }
+            for (index, y) in stride(from: 0.5, to: size.height, by: Self.step).enumerated() {
+                add(index, CGPoint(x: 0, y: y), CGPoint(x: size.width, y: y))
+            }
+            context.stroke(fine, with: .color(.white.opacity(0.05)), lineWidth: 1)
+            context.stroke(strong, with: .color(.white.opacity(0.1)), lineWidth: 1)
+        }
+        // Darker than a dark glass widget, so its edges show.
+        .background(Color(white: 0.07))
+        .accessibilityHidden(true)
     }
 }
 

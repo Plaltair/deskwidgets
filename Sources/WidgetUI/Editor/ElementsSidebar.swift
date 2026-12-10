@@ -17,7 +17,7 @@ struct ElementsSidebar: View {
             List(rows, selection: selection) { row in
                 let type = ElementType(of: row.node)
                 HStack(spacing: 8) {
-                    Image(systemName: type.symbol).frame(width: 18).foregroundStyle(.tint).accessibilityHidden(true)
+                    Image(systemName: type.symbol).frame(width: 18).modifier(SidebarIconColor()).accessibilityHidden(true)
                     Text(type.title)
                     Text(detail(row.node)).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -83,5 +83,15 @@ struct ElementsSidebar: View {
     private func describe(_ text: String) -> String {
         let fields = model.elementData?.fields ?? []
         return fields.first { $0.text == text || $0.value == text }?.title ?? text
+    }
+}
+
+/// The accent color, except on a selected row: there the highlight has that color, so the icon turns
+/// white like the text next to it.
+struct SidebarIconColor: ViewModifier {
+    @Environment(\.backgroundProminence) private var prominence
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(prominence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
     }
 }
