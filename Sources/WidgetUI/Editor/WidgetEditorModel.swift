@@ -27,29 +27,58 @@ final class WidgetEditorModel: ObservableObject {
         let isRunning: Bool
     }
 
+    /// Everything undo brings back.
+    private struct Snapshot {
+        var template: WidgetTemplate?
+        var base: WidgetDefinition
+        var dataSource: DataSource?
+        var customScript: CustomScript?
+        var customization: WidgetCustomization
+        var pictures: PictureFiles
+        var values: [String: String]
+        var selection: LayoutPath
+        var hasEdits: Bool
+
+        func hasSameData(as other: Snapshot) -> Bool {
+            base.source == other.base.source && dataSource == other.dataSource
+                && customScript == other.customScript && values == other.values
+        }
+
+        func hasSameWidget(as other: Snapshot) -> Bool {
+            template == other.template && base == other.base && customization == other.customization
+                && pictures == other.pictures && hasSameData(as: other)
+        }
+    }
+
     /// `nil` when making a new widget.
     private(set) var original: Original?
     /// The template it started from; `nil` for a blank widget.
-    @Published private(set) var template: WidgetTemplate?
+    @Published private(set) var template: WidgetTemplate? { willSet { willChangeWidget() } }
     /// The widget before ``customization``: this is what editing the elements changes.
-    @Published private(set) var base: WidgetDefinition
+    @Published private(set) var base: WidgetDefinition { willSet { willChangeWidget() } }
     /// The catalog entry behind the data, if there is one.
-    @Published private(set) var dataSource: DataSource?
-    @Published var customization: WidgetCustomization
+    @Published private(set) var dataSource: DataSource? { willSet { willChangeWidget() } }
+    @Published var customization: WidgetCustomization { willSet { willChangeWidget() } }
     /// A script the user chose for the data, instead of a catalog entry.
-    @Published private(set) var customScript: CustomScript?
+    @Published private(set) var customScript: CustomScript? { willSet { willChangeWidget() } }
     /// What a script outside the catalog printed, so its values can be picked by name.
     @Published private var scriptData: DataSource?
     /// Pictures chosen from outside the widgets folder, copied there on save.
-    @Published private(set) var pictures = PictureFiles()
+    @Published private(set) var pictures = PictureFiles() { willSet { willChangeWidget() } }
     /// The data source's options as typed, by option id.
-    @Published var values: [String: String] = [:]
+    @Published var values: [String: String] = [:] { willSet { willChangeWidget() } }
     /// The element being edited.
     @Published var selection: LayoutPath = []
     @Published private(set) var preview: Preview?
     @Published var errorMessage: String?
     /// The elements or the data were changed, so switching template would lose work.
     private(set) var hasEdits = false
+    @Published private var history = EditHistory<Snapshot>()
+    /// What the widget was before the changes being made right now.
+    private var beforeChange: Snapshot?
+    /// Those changes add, remove or replace things, so they are an undo step of their own.
+    private var isStructuralChange = false
+    private var isRecording = false
 
     let globalConfig: GlobalConfig
     private let widgetsDirectory: URL
@@ -72,6 +101,74 @@ final class WidgetEditorModel: ObservableObject {
         base = start
         customization = WidgetCustomization(for: start)
         if let widget { open(widget) } else { select(first) }
+        isRecording = true
+    }
+
+    // MARK: Undo
+
+    var canUndo: Bool { history.canUndo }
+    var canRedo: Bool { history.canRedo }
+
+    func undo() {
+        recordChange()
+        if let earlier = history.undo(from: snapshot) { restore(earlier) }
+    }
+
+    func redo() {
+        recordChange()
+        if let later = history.redo(from: snapshot) { restore(later) }
+    }
+
+    private var snapshot: Snapshot {
+        Snapshot(template: template, base: base, dataSource: dataSource, customScript: customScript,
+                 customization: customization, pictures: pictures, values: values, selection: selection,
+                 hasEdits: hasEdits)
+    }
+
+    /// Called before anything changes. One action may change several things, so the step is recorded
+    /// once they are all done.
+    private func willChangeWidget() {
+        guard isRecording, beforeChange == nil else { return }
+        beforeChange = snapshot
+        DispatchQueue.main.async { [weak self] in self?.recordChange() }
+    }
+
+    private func recordChange() {
+        guard let before = beforeChange else { return }
+        beforeChange = nil
+        let structural = isStructuralChange
+        isStructuralChange = false
+        let now = snapshot
+        guard !before.hasSameWidget(as: now) else { return }
+        // Typing and dragging a slider arrive as many changes of one thing.
+        var group: String?
+        if !structural, before.dataSource == now.dataSource, before.customScript == now.customScript {
+            if before.base != now.base {
+                group = "element \(now.selection)"
+            } else if before.customization != now.customization {
+                group = "widget"
+            } else if before.values != now.values {
+                group = "options"
+            }
+        }
+        history.record(before, group: group)
+    }
+
+    private func restore(_ state: Snapshot) {
+        let reload = !state.hasSameData(as: snapshot)
+        isRecording = false
+        template = state.template
+        base = state.base
+        dataSource = state.dataSource
+        customScript = state.customScript
+        customization = state.customization
+        pictures = state.pictures
+        values = state.values
+        selection = state.base.layout.node(at: state.selection) == nil ? [] : state.selection
+        hasEdits = state.hasEdits
+        errorMessage = nil
+        isRecording = true
+        if reload { reloadPreview() }
     }
 
     private func open(_ widget: LoadedWidget) {
@@ -175,6 +272,8 @@ final class WidgetEditorModel: ObservableObject {
 
     /// Starts over from a template, or from a blank widget.
     func select(_ new: WidgetTemplate?) {
+        willChangeWidget()
+        isStructuralChange = true
         template = new
         customScript = nil
         pictures = PictureFiles()
@@ -280,20 +379,20 @@ final class WidgetEditorModel: ObservableObject {
 
     func add(_ type: ElementType) {
         let element = type.make(with: elementData)
-        edit { selection = $0.insert(element, at: selection) }
+        edit(structural: true) { selection = $0.insert(element, at: selection) }
     }
 
     func removeSelected() {
-        edit { selection = $0.remove(at: selection) }
+        edit(structural: true) { selection = $0.remove(at: selection) }
     }
 
     func moveSelected(by offset: Int) {
-        edit { selection = $0.move(at: selection, by: offset) }
+        edit(structural: true) { selection = $0.move(at: selection, by: offset) }
     }
 
     func duplicateSelected() {
         let copy = selectedNode
-        edit { selection = $0.insert(copy, at: selection.isEmpty ? [] : duplicationPoint) }
+        edit(structural: true) { selection = $0.insert(copy, at: selection.isEmpty ? [] : duplicationPoint) }
     }
 
     /// Shows a file in the selected picture.
@@ -318,7 +417,10 @@ final class WidgetEditorModel: ObservableObject {
         selectedNode.acceptsChildren ? Array(selection.dropLast()) : selection
     }
 
-    private func edit(_ change: (inout LayoutNode) -> Void) {
+    private func edit(structural: Bool = false, _ change: (inout LayoutNode) -> Void) {
+        // Before the change moves the selection.
+        willChangeWidget()
+        if structural { isStructuralChange = true }
         var layout = base.layout
         change(&layout)
         base.layout = layout

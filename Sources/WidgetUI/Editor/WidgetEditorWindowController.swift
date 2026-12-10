@@ -63,7 +63,8 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         let view = WidgetEditorView(model: model,
                                     onSave: { [weak self] in self?.save() },
                                     onCancel: { [weak self] in self?.window?.close() })
-        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        let window = EditorWindow(contentViewController: NSHostingController(rootView: view))
+        window.model = model
         window.title = widget.map { "Edit \($0.name)" } ?? "New Widget"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 1000, height: 640))
@@ -87,5 +88,29 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         model?.close()
         model = nil
         window = nil
+    }
+}
+
+/// Sends the Edit menu's Undo and Redo to the editor, wherever the keyboard focus is.
+private final class EditorWindow: NSWindow {
+    weak var model: WidgetEditorModel?
+
+    @objc func undo(_ sender: Any?) {
+        // A field being typed in would keep showing its old text.
+        makeFirstResponder(nil)
+        model?.undo()
+    }
+
+    @objc func redo(_ sender: Any?) {
+        makeFirstResponder(nil)
+        model?.redo()
+    }
+
+    override func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        switch item.action {
+        case #selector(undo(_:)): return model?.canUndo == true
+        case #selector(redo(_:)): return model?.canRedo == true
+        default: return super.validateMenuItem(item)
+        }
     }
 }

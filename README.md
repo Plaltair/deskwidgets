@@ -112,7 +112,7 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 | | |
 |---|---|
 | **Start** | Fifteen templates, or a blank widget |
-| **Elements** | Text, icon, picture, progress bar, ring, line chart, list, button, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them |
+| **Elements** | Text, icon, picture, progress bar, ring, line chart, list, button, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them, with undo and redo |
 | **Data** | Date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
 | **Your own script** | Choose **My own script…**: what it prints shows up in the same menus. The editor asks before running it |
 | **Pictures** | **Choose File…** and your photo is copied next to your widgets |

@@ -122,6 +122,16 @@ struct WidgetEditorView: View {
 
     private var bottomBar: some View {
         HStack {
+            ControlGroup {
+                Button { model.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                    .disabled(!model.canUndo)
+                    .help("Undo (⌘Z)")
+                Button { model.redo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
+                    .disabled(!model.canRedo)
+                    .help("Redo (⇧⌘Z)")
+            }
+            .labelStyle(.iconOnly)
+            .fixedSize()
             if let original = model.original, !original.canOverwrite,
                model.errorMessage == nil, model.layoutProblem == nil {
                 Text("\(original.file.lastPathComponent) was written by hand, so it stays as it is. "
