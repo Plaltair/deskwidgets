@@ -119,6 +119,7 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 | **Look** | Colors, fonts, glass or solid background, rounded corners, exact width and height. Drag a slider or type the number |
 | **Later** | **Edit Widget** opens any widget again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
 | **Place** | **Move Widgets**: drag with alignment guides, or hold ⌘ to move freely |
+| **Remove** | **Delete Widget** moves it to the Trash |
 
 ## Ready-made widgets
 

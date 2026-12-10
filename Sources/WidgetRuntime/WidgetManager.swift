@@ -153,6 +153,19 @@ public final class WidgetManager {
         delegate?.widgetManagerDidUpdate(self)
     }
 
+    /// Removes a widget by moving its file to the Trash, so it can be recovered. Its scripts and
+    /// pictures stay, because other widgets may use them.
+    /// - Parameter trash: How to dispose of the file; tests replace it.
+    public func delete(widgetNamed name: String,
+                       trash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }) throws {
+        guard let entry = entries.values.first(where: { $0.definition.name == name }) else { return }
+        try trash(entry.file)
+        // A new widget with the same name starts enabled.
+        disabled.remove(name)
+        defaults.set(disabled.sorted(), forKey: Self.disabledKey)
+        reload()
+    }
+
     // MARK: Reloading
 
     private func filesChanged(_ paths: [URL]) {

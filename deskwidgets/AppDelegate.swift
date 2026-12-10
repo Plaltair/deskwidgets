@@ -95,6 +95,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             move.state = presenter.windows.isArranging ? .on : .off
             move.toolTip = "Drag widgets to a new place (they snap into line; hold ⌘ to move freely), then choose this again."
             menu.addItem(move)
+            let delete = NSMenuItem(title: "Delete Widget", action: nil, keyEquivalent: "")
+            let deletable = NSMenu()
+            for widget in widgets {
+                let entry = action(widget.name + "…", #selector(deleteWidget(_:)))
+                entry.representedObject = widget.name
+                deletable.addItem(entry)
+            }
+            delete.submenu = deletable
+            menu.addItem(delete)
         }
         let reload = action("Reload All", #selector(reloadAll))
         reload.keyEquivalent = "r"
@@ -159,6 +168,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func editWidget(_ sender: NSMenuItem) {
         guard let name = sender.representedObject as? String else { return }
         editor?.edit(widgetNamed: name)
+    }
+
+    @objc private func deleteWidget(_ sender: NSMenuItem) {
+        guard let name = sender.representedObject as? String, let manager else { return }
+        let confirm = NSAlert()
+        confirm.messageText = "Delete the widget “\(name)”?"
+        confirm.informativeText = "Its file is moved to the Trash. Scripts and pictures stay in the config folder."
+        confirm.addButton(withTitle: "Move to Trash").hasDestructiveAction = true
+        confirm.addButton(withTitle: "Cancel")
+        NSApp.activate()
+        guard confirm.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            try manager.delete(widgetNamed: name)
+            editor?.widgetWasDeleted(named: name)
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = "Could not delete “\(name)”"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
     }
 
     @objc private func toggleMoving() {

@@ -44,6 +44,35 @@ final class WidgetManagerTests: XCTestCase {
         return (manager, delegate)
     }
 
+    func testDeletingAWidgetTrashesOnlyItsFileAndForgetsItWasOff() throws {
+        try write("a.yaml", yaml("alpha"))
+        try write("b.yaml", yaml("beta"))
+        try write("scripts/shared.sh", "#!/bin/sh\n")
+        let (m, d) = makeManager()
+        m.reload()
+        m.setEnabled(false, widgetNamed: "alpha")
+        var trashed: [String] = []
+        try m.delete(widgetNamed: "alpha") {
+            trashed.append($0.lastPathComponent)
+            try FileManager.default.removeItem(at: $0)
+        }
+        XCTAssertEqual(trashed, ["a.yaml"])
+        XCTAssertEqual(m.widgets.map(\.name), ["beta"])
+        XCTAssertTrue(d.hidden.contains("alpha"))
+        XCTAssertTrue(m.isEnabled("alpha"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("scripts/shared.sh").path))
+        m.stop()
+    }
+
+    func testAWidgetThatCannotBeTrashedStays() throws {
+        try write("a.yaml", yaml("alpha"))
+        let (m, _) = makeManager()
+        m.reload()
+        XCTAssertThrowsError(try m.delete(widgetNamed: "alpha") { _ in throw CocoaError(.fileWriteNoPermission) })
+        XCTAssertEqual(m.widgets.map(\.name), ["alpha"])
+        m.stop()
+    }
+
     func testLoadsValidWidgetsAndReportsInvalidOnes() throws {
         try write("a.yaml", yaml("alpha"))
         try write("b.yml", yaml("beta"))

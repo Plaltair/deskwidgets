@@ -30,6 +30,11 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         bringForward()
     }
 
+    /// Closes the editor if it has the deleted widget in it, so saving cannot bring it back.
+    public func widgetWasDeleted(named name: String) {
+        if model?.original?.name == name { window?.close() }
+    }
+
     private func bringForward() {
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
