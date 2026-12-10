@@ -3,7 +3,7 @@
 <h1 align="center">DeskWidgets</h1>
 
 <p align="center"><b>Make your Mac's desktop useful, with widgets you can build yourself.</b><br>
-A text file describes how a widget looks, a small script tells it what to show.<br>
+Put them together in a visual editor, or write them as a small text file.<br>
 Free and open source, for macOS 14 and later.</p>
 
 <p align="center"><img src="docs/images/desktop.jpg" alt="A desktop with DeskWidgets: a large clock, a calendar, CPU and memory charts, a to-do list, a pomodoro timer, a photo frame and the music that is playing" width="100%"></p>
@@ -14,11 +14,12 @@ DeskWidgets is a small app that lives in your menu bar and puts **widgets on you
 
 A widget can be anything you can get your computer to print: the time, your battery, the song that is playing, your to-do list, the temperature of your home server, how many pull requests are waiting for you.
 
-There is no widget store and no account. A widget is a plain text file in a folder. You can read it, change it, copy it and send it to a friend.
+You can make one without writing any code: pick a template or start from a blank widget, add what you want and watch it take shape. Behind it there is a plain text file in a folder, which you can read, change, copy and send to a friend. There is no widget store and no account.
 
 ## Why would I want it?
 
 - **See things without opening apps.** Time, calendar, system load, music, tasks: one glance at the desktop.
+- **No code needed.** A visual editor with ready-made templates and data, and a live preview.
 - **Make exactly the widget you need.** If you can get a piece of information with a command, you can put it on your desktop.
 - **Change it and see it instantly.** Save the file and the widget updates, with no build step and no restart.
 - **Click it.** Widgets can have buttons: pause the music, start a timer, tick off a task, open a page.
@@ -26,6 +27,18 @@ There is no widget store and no account. A widget is a plain text file in a fold
 - **Keep it private.** The app makes no network requests and has no telemetry.
 
 ## See it in action
+
+### Build a widget without writing code
+
+Choose **New Widget…** from the menu bar. Start from one of fifteen templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
+
+<p align="center"><img src="docs/images/editor.gif" alt="In the editor, a few templates are tried, then a widget is built from a blank one by adding a title, the CPU load, a memory ring, a line chart and a bar, and giving it a blue background" width="1000"></p>
+
+### Put it exactly where you want
+
+Choose **Move Widgets** and drag. Guides appear as the widget lines up with the screen or with your other widgets, and it snaps into place.
+
+<p align="center"><img src="docs/images/move.gif" alt="A widget is dragged next to a clock and then under two other widgets; pink guide lines appear and it snaps into line" width="840"></p>
 
 ### Edit the file, the widget follows
 
@@ -73,9 +86,14 @@ In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, wh
 
 ## Your first widget
 
-**Without writing anything:** click the menu bar icon and choose **New Widget…**. Pick a template, adjust its size, colors and position while you watch the preview, then press **Add to Desktop**. To change what is inside, or to build one from a blank widget, switch to **Elements** and add texts, bars, rings, buttons and more. If you have a script of your own, choose **My own script…** under **Data**. To change a widget later, use **Edit Widget**; to move it, choose **Move Widgets**, drag it, and choose **Move Widgets** again. (This is new: if your downloaded version does not have it yet, build the app yourself.)
+1. Click the menu bar icon and choose **New Widget…**.
+2. Pick a template, or **Blank widget**.
+3. Make it yours while you watch the preview.
+4. Press **Add to Desktop**.
 
-**By editing a file:** make a widget from the **Clock** template as above, then choose **Open Config Folder**, open `widgets/clock.yaml` in any text editor, change something and save.
+> The visual editor is new: if your downloaded version does not have it yet, [build the app yourself](#install).
+
+**Prefer to edit a file?** Make a widget from the **Clock** template, then choose **Open Config Folder**, open `widgets/clock.yaml` in any text editor, change something and save.
 
 **Or install the ready-made ones.** They are in this repository: download it (**Code > Download ZIP**, or `git clone`), then run this in its folder:
 
@@ -88,6 +106,19 @@ In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, wh
 They appear by themselves. You can turn each one on or off from the menu bar icon.
 
 > Widgets run scripts with your permissions. Install only widgets you trust, and read their scripts first. See [Security](SECURITY.md).
+
+## What the editor can do
+
+| | |
+|---|---|
+| **Start** | Fifteen templates, or a blank widget |
+| **Elements** | Text, icon, picture, progress bar, ring, line chart, list, button, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them |
+| **Data** | Date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
+| **Your own script** | Choose **My own script…**: what it prints shows up in the same menus. The editor asks before running it |
+| **Pictures** | **Choose File…** and your photo is copied next to your widgets |
+| **Look** | Colors, fonts, glass or solid background, rounded corners, exact width and height. Drag a slider or type the number |
+| **Later** | **Edit Widget** opens any widget again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
+| **Place** | **Move Widgets**: drag with alignment guides, or hold ⌘ to move freely |
 
 ## Ready-made widgets
 
@@ -103,7 +134,7 @@ Also: clock, month calendar, system bars and gauges, battery, now playing, weath
 
 ## Let an AI make your widgets
 
-You don't have to write anything by hand. Give an AI assistant that can edit files on your Mac (such as Claude Code) the [agent guide](docs/AGENT_GUIDE.md), then ask for what you want:
+For something the editor does not cover, such as a source of data you have no script for yet, an AI can write it. Give an AI assistant that can edit files on your Mac (such as Claude Code) the [agent guide](docs/AGENT_GUIDE.md), then ask for what you want:
 
 > Read docs/AGENT_GUIDE.md, then make me a widget in the top left that shows how much free space my disk has, with a bar that turns red under 10%.
 
@@ -149,7 +180,7 @@ Then the data, `~/.config/deskwidgets/widgets/scripts/cpu.sh`:
 top -l 1 -n 0 | awk '/CPU usage/ { gsub("%", "", $3); gsub("%", "", $5); printf "{\"percent\": %.1f}\n", $3 + $5 }'
 ```
 
-Make the script executable (`chmod +x`) and the widget appears. Scripts can be written in shell, Python or anything else that starts with a `#!` line.
+Make the script executable (`chmod +x`) and the widget appears. Scripts can be written in shell, Python or anything else that starts with a `#!` line. They usually print JSON; plain text and one item per line work too (`format: text` or `format: lines`).
 
 ## What you can build with
 
@@ -187,9 +218,9 @@ Written in Swift, with SwiftUI for the widgets and AppKit for the desktop window
 
 | Module | Does |
 |---|---|
-| `WidgetCore` | Reads and checks YAML, templates, placement math. No UI, no processes |
+| `WidgetCore` | Reads, checks and writes YAML, templates, placement math, what the editor does to a widget. No UI, no processes |
 | `WidgetRuntime` | Runs scripts on a schedule, watches files for changes |
-| `WidgetUI` | Draws widgets and manages the desktop windows |
+| `WidgetUI` | Draws widgets, manages the desktop windows and holds the visual editor |
 | `deskwidgets-cli`, `deskwidgets/` | The command line tool and the menu bar app |
 
 The only dependency is [Yams](https://github.com/jpsim/Yams) (MIT), a YAML parser that keeps line and column numbers for precise error messages.
