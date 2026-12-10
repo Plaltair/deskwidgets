@@ -85,7 +85,12 @@ public enum DataCatalog {
             DataField("album", "Album", .text),
             DataField("playing", "Is playing", .flag),
         ],
-        notice: "macOS asks you to allow DeskWidgets to control the music app.")
+        notice: "macOS asks you to allow DeskWidgets to control the music app.",
+        actions: [
+            DataAction("Play or pause", "playpause.fill", "music-control.sh", ["playpause"]),
+            DataAction("Next track", "forward.fill", "music-control.sh", ["next"]),
+            DataAction("Previous track", "backward.fill", "music-control.sh", ["previous"]),
+        ])
 
     static let nextEvent = DataSource(
         id: "next-event", title: "Next event", summary: "The next event in your calendar",
@@ -105,7 +110,8 @@ public enum DataCatalog {
             DataField("done", "Number of done tasks", .number),
         ],
         options: [DataOption("SHOW", "Tasks shown", .wholeNumber(1...20), default: "6")],
-        notice: "The tasks are in notes.txt in the DeskWidgets folder.")
+        notice: "The tasks are in notes.txt in the DeskWidgets folder.",
+        actions: [DataAction("Mark the first task done", "checkmark.circle", "notes-done.sh")])
 
     static let pomodoro = DataSource(
         id: "pomodoro", title: "Pomodoro timer", summary: "25 minutes of focus, 5 of break",
@@ -116,6 +122,11 @@ public enum DataCatalog {
             DataField("phase", "Phase (focus or break)", .text),
             DataField("sessions", "Rounds done", .number),
             DataField("running", "Is running", .flag),
+        ],
+        actions: [
+            DataAction("Start or pause", "playpause.fill", "pomodoro-control.sh", ["toggle"]),
+            DataAction("Skip to the next phase", "forward.end.fill", "pomodoro-control.sh", ["skip"]),
+            DataAction("Reset", "arrow.counterclockwise", "pomodoro-control.sh", ["reset"]),
         ])
 
     static let photoOfTheDay = DataSource(

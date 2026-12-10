@@ -3,57 +3,110 @@ import SwiftUI
 import WidgetCore
 import WidgetRuntime
 
-/// The "New Widget" window: templates on the left, preview in the middle, settings on the right.
+/// The "New Widget" window: templates or elements on the left, preview in the middle, settings on the right.
 struct WidgetEditorView: View {
     @ObservedObject var model: WidgetEditorModel
     let onSave: () -> Void
     let onCancel: () -> Void
 
+    private enum Sidebar: String, CaseIterable { case templates = "Templates", elements = "Elements" }
+    private enum Panel: String, CaseIterable { case element = "Element", widget = "Widget" }
+
+    @State private var sidebar = Sidebar.templates
+    @State private var panel = Panel.element
+    /// A template waiting for the user to agree to lose their changes. The inner `nil` is the blank one.
+    @State private var pending: WidgetTemplate??
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                gallery.frame(width: 230)
+                VStack(spacing: 0) {
+                    switcher("Left panel", Sidebar.allCases, $sidebar)
+                    switch sidebar {
+                    case .templates: gallery
+                    case .elements: ElementsSidebar(model: model)
+                    }
+                }
+                .frame(width: 240)
                 Divider()
                 PreviewArea(model: model).frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
                 Divider()
-                EditorSettings(model: model).frame(width: 300)
+                VStack(spacing: 0) {
+                    if sidebar == .elements { switcher("Right panel", Panel.allCases, $panel) }
+                    if sidebar == .elements && panel == .element {
+                        ElementInspector(model: model)
+                    } else {
+                        EditorSettings(model: model)
+                    }
+                }
+                .frame(width: 300)
             }
             Divider()
             bottomBar
         }
-        .frame(minWidth: 920, minHeight: 560)
+        .frame(minWidth: 940, minHeight: 580)
+        .confirmationDialog("Start over from another template?",
+                            isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } })) {
+            Button("Discard My Changes", role: .destructive) {
+                if let pending { model.select(pending) }
+                pending = nil
+            }
+            Button("Cancel", role: .cancel) { pending = nil }
+        } message: {
+            Text("The changes you made to the elements will be lost.")
+        }
     }
+
+    private func switcher<Value: RawRepresentable & Hashable>(_ title: String, _ values: [Value],
+                                                              _ selection: Binding<Value>) -> some View
+    where Value.RawValue == String {
+        Picker(title, selection: selection) {
+            ForEach(values, id: \.self) { Text($0.rawValue).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .padding(8)
+    }
+
+    private static let blankID = "blank"
 
     private var gallery: some View {
         let selection = Binding<String?>(
-            get: { model.template.id },
+            get: { model.template?.id ?? Self.blankID },
             set: { id in
-                if let id, id != model.template.id, let new = WidgetTemplate.all.first(where: { $0.id == id }) {
-                    model.select(new)
-                }
+                guard let id, id != model.template?.id ?? Self.blankID else { return }
+                let new = WidgetTemplate.all.first { $0.id == id }
+                if model.hasEdits { pending = .some(new) } else { model.select(new) }
             })
-        return List(WidgetTemplate.all, selection: selection) { template in
-            HStack(spacing: 10) {
-                Image(systemName: template.symbol)
-                    .font(.system(size: 16))
-                    .frame(width: 24)
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(template.title).fontWeight(.medium)
-                    Text(template.summary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }
+        return List(selection: selection) {
+            galleryRow("Blank widget", "Build it element by element", "plus.square.dashed")
+                .tag(Self.blankID)
+            ForEach(WidgetTemplate.all) { template in
+                galleryRow(template.title, template.summary, template.symbol).tag(template.id)
             }
-            .padding(.vertical, 3)
-            .tag(template.id)
-            .accessibilityElement(children: .combine)
         }
         .listStyle(.sidebar)
     }
 
+    private func galleryRow(_ title: String, _ summary: String, _ symbol: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 16))
+                .frame(width: 24)
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).fontWeight(.medium)
+                Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .padding(.vertical, 3)
+        .accessibilityElement(children: .combine)
+    }
+
     private var bottomBar: some View {
         HStack {
-            if let message = model.errorMessage {
+            if let message = model.errorMessage ?? model.layoutProblem {
                 Label(message, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
                     .lineLimit(2)
@@ -95,7 +148,7 @@ private struct PreviewArea: View {
                                        startPoint: .topLeading, endPoint: .bottomTrailing))
             if model.isAskingForLiveData {
                 HStack {
-                    Text(model.template.dataSource?.notice ?? "")
+                    Text(model.dataSource?.notice ?? "")
                         .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
@@ -157,11 +210,29 @@ private struct WidgetPreviewHost: NSViewRepresentable {
 private struct EditorSettings: View {
     @ObservedObject var model: WidgetEditorModel
 
+    private static let noData = "none"
+    private static let templateData = "template"
+
+    private var dataChoice: Binding<String> {
+        Binding(
+            get: { model.dataSource?.id ?? (model.base.source == nil ? Self.noData : Self.templateData) },
+            set: { id in
+                if id != Self.templateData { model.setDataSource(DataCatalog.source(id)) }
+            })
+    }
+
     var body: some View {
         Form {
-            if let source = model.template.dataSource,
-               !source.options.isEmpty || (source.notice != nil && !model.isAskingForLiveData) {
-                Section("Data") {
+            Section("Data") {
+                Picker("Show", selection: dataChoice) {
+                    Text("No data").tag(Self.noData)
+                    ForEach(DataCatalog.all) { Text($0.title).tag($0.id) }
+                    // A template with a script of its own, outside the catalog.
+                    if model.dataSource == nil && model.base.source != nil {
+                        Text("The template's own").tag(Self.templateData)
+                    }
+                }
+                if let source = model.dataSource {
                     ForEach(source.options) { option in
                         TextField(option.title, text: value(of: option))
                             .onSubmit { model.reloadPreview() }
@@ -321,7 +392,8 @@ private struct PositionPicker: View {
     }
 }
 
-private extension Color {
+extension Color {
+    /// The color of a fixed value; the system accent for the named ones.
     init(_ fixed: FixedColor) {
         if case .rgba(let r, let g, let b, let a) = fixed {
             self.init(.sRGB, red: r, green: g, blue: b, opacity: a)
@@ -331,7 +403,7 @@ private extension Color {
     }
 }
 
-private extension FixedColor {
+extension FixedColor {
     /// The color as 8-bit sRGB, which is what a widget file can hold.
     init?(_ color: Color) {
         guard let c = NSColor(color).usingColorSpace(.sRGB) else { return nil }

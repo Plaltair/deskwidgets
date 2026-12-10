@@ -19,10 +19,13 @@ public struct DataSource: Identifiable, Equatable, Sendable {
     /// What the user should know before choosing it: network use, a permission, a tool to install.
     public let notice: String?
     public let usesNetwork: Bool
+    /// What a button can do with this data, besides the actions every widget has.
+    public let actions: [DataAction]
 
     init(id: String, title: String, summary: String, symbol: String, script: String, controlScripts: [String] = [],
          interval: TimeInterval, timeout: TimeInterval = 5, fields: [DataField], options: [DataOption] = [],
-         notice: String? = nil, usesNetwork: Bool = false) {
+         notice: String? = nil, usesNetwork: Bool = false, actions: [DataAction] = []) {
+        self.actions = actions
         self.id = id; self.title = title; self.summary = summary; self.symbol = symbol
         self.script = script; self.controlScripts = controlScripts
         self.interval = interval; self.timeout = timeout; self.fields = fields; self.options = options
@@ -30,6 +33,24 @@ public struct DataSource: Identifiable, Equatable, Sendable {
     }
 
     public func field(_ id: String) -> DataField? { fields.first { $0.id == id } }
+}
+
+/// Something a button can do with a ``DataSource``, such as "Next track". It runs one of its control scripts.
+public struct DataAction: Identifiable, Equatable, Sendable {
+    public var id: String { title }
+    public let title: String
+    /// SF Symbol a new button for it shows.
+    public let symbol: String
+    public let script: String
+    public let arguments: [String]
+
+    init(_ title: String, _ symbol: String, _ script: String, _ arguments: [String] = []) {
+        self.title = title; self.symbol = symbol; self.script = script; self.arguments = arguments
+    }
+
+    public var buttonAction: ButtonAction {
+        .runScript(path: "./scripts/\(script)", args: arguments, timeout: 10)
+    }
 }
 
 /// One value a ``DataSource`` provides, such as "Battery level".

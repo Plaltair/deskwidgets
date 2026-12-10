@@ -3,7 +3,7 @@ import Foundation
 import WidgetCore
 import WidgetRuntime
 
-/// The state of the "New Widget" window: the chosen template, the user's changes and a live preview.
+/// The state of the "New Widget" window: the widget being made, the user's changes and a live preview.
 @MainActor
 final class WidgetEditorModel: ObservableObject {
     /// What the preview draws: the data it shows and the file images are looked up next to.
@@ -12,17 +12,25 @@ final class WidgetEditorModel: ObservableObject {
         let file: URL
     }
 
-    @Published private(set) var template: WidgetTemplate
+    /// The template it started from; `nil` for a blank widget.
+    @Published private(set) var template: WidgetTemplate?
+    /// The widget before ``customization``: this is what editing the elements changes.
+    @Published private(set) var base: WidgetDefinition
+    /// The catalog entry behind the data, if there is one.
+    @Published private(set) var dataSource: DataSource?
     @Published var customization: WidgetCustomization
     /// The data source's options as typed, by option id.
     @Published var values: [String: String] = [:]
+    /// The element being edited.
+    @Published var selection: LayoutPath = []
     @Published private(set) var preview: Preview?
     @Published var errorMessage: String?
+    /// The elements or the data were changed, so switching template would lose work.
+    private(set) var hasEdits = false
 
     let globalConfig: GlobalConfig
     private let widgetsDirectory: URL
     private let existingNames: () -> Set<String>
-    private var base: WidgetDefinition
     private var allowedLiveData: Set<String> = []
     private var previewedValues: [String: String] = [:]
     private var controller: WidgetController?
@@ -35,23 +43,31 @@ final class WidgetEditorModel: ObservableObject {
         self.globalConfig = globalConfig
         self.existingNames = existingNames
         let first = WidgetTemplate.all[0]
-        template = first
-        base = Self.definition(of: first)
-        customization = WidgetCustomization(for: base)
+        let start = Self.definition(of: first)
+        base = start
+        customization = WidgetCustomization(for: start)
         select(first)
     }
 
     /// The widget as it would be saved now.
-    var definition: WidgetDefinition { customization.apply(to: base) }
+    var definition: WidgetDefinition {
+        var result = customization.apply(to: base)
+        // A click-through widget ignores the mouse, so its buttons would never work.
+        if !result.layout.buttons.isEmpty { result.clickThrough = false }
+        return result
+    }
 
     /// Live data is waiting for the user's agreement (internet or a macOS permission).
-    var isAskingForLiveData: Bool { template.needsConsentToPreview && !allowedLiveData.contains(template.id) }
+    var isAskingForLiveData: Bool {
+        guard let dataSource else { return false }
+        return dataSource.needsConsentToPreview && !allowedLiveData.contains(dataSource.id)
+    }
 
     /// The options differ from what the preview is showing.
     var isPreviewOutdated: Bool { values != previewedValues }
 
     var optionProblem: String? {
-        template.dataSource?.options.lazy.compactMap { option in
+        dataSource?.options.lazy.compactMap { option in
             self.values[option.id].flatMap(option.problem(with:))
         }.first
     }
@@ -63,35 +79,121 @@ final class WidgetEditorModel: ObservableObject {
         return nil
     }
 
-    var canSave: Bool { nameProblem == nil && optionProblem == nil }
+    /// What the engine would object to in the elements, such as a button with nothing on it.
+    var layoutProblem: String? {
+        var candidate = definition
+        candidate.name = "widget"
+        do {
+            _ = try WidgetParser.parse(yaml: try WidgetWriter.yaml(for: candidate))
+            return nil
+        } catch let error as WidgetError {
+            return error.message
+        } catch {
+            return error.localizedDescription
+        }
+    }
 
-    func select(_ new: WidgetTemplate) {
+    var canSave: Bool { nameProblem == nil && optionProblem == nil && layoutProblem == nil }
+
+    // MARK: Starting point
+
+    /// Starts over from a template, or from a blank widget.
+    func select(_ new: WidgetTemplate?) {
         template = new
-        base = Self.definition(of: new)
+        base = new.map(Self.definition(of:)) ?? Self.blank
+        dataSource = new == nil ? DataCatalog.source("clock") : new?.dataSource
         var fresh = WidgetCustomization(for: base)
-        fresh.name = freeName(new.id)
+        fresh.name = freeName(new?.id ?? "widget")
         customization = fresh
-        values = Dictionary(uniqueKeysWithValues: (new.dataSource?.options ?? []).map { ($0.id, $0.defaultValue) })
+        selection = []
+        hasEdits = false
         errorMessage = nil
+        resetValues()
         reloadPreview()
     }
+
+    /// Takes the data from another catalog entry, or from nowhere.
+    func setDataSource(_ source: DataSource?) {
+        dataSource = source
+        base.source = source?.sourceSpec
+        hasEdits = true
+        resetValues()
+        reloadPreview()
+    }
+
+    // MARK: Elements
+
+    var selectedNode: LayoutNode { base.layout.node(at: selection) ?? base.layout }
+
+    /// The values the selected element can show. Inside a list, they are those of one entry.
+    var availableFields: [DataField] {
+        for length in stride(from: selection.count - 1, through: 0, by: -1) {
+            guard case .list(let list)? = base.layout.node(at: Array(selection.prefix(length)))?.kind else { continue }
+            if let field = dataSource?.listFields.first(where: { $0.value == list.items }),
+               case .list(let itemFields) = field.kind {
+                return itemFields
+            }
+            return []
+        }
+        return dataSource?.fields ?? []
+    }
+
+    func replaceSelected(with node: LayoutNode) {
+        edit { $0.update(at: selection) { $0 = node } }
+    }
+
+    func add(_ type: ElementType) {
+        let element = type.make(with: dataSource)
+        edit { selection = $0.insert(element, at: selection) }
+    }
+
+    func removeSelected() {
+        edit { selection = $0.remove(at: selection) }
+    }
+
+    func moveSelected(by offset: Int) {
+        edit { selection = $0.move(at: selection, by: offset) }
+    }
+
+    func duplicateSelected() {
+        let copy = selectedNode
+        edit { selection = $0.insert(copy, at: selection.isEmpty ? [] : duplicationPoint) }
+    }
+
+    /// Inserting at a container puts the copy inside it, so a container is copied from its last neighbor.
+    private var duplicationPoint: LayoutPath {
+        selectedNode.acceptsChildren ? Array(selection.dropLast()) : selection
+    }
+
+    private func edit(_ change: (inout LayoutNode) -> Void) {
+        var layout = base.layout
+        change(&layout)
+        base.layout = layout
+        hasEdits = true
+    }
+
+    // MARK: Preview
 
     func allowLiveData() {
-        allowedLiveData.insert(template.id)
+        if let dataSource { allowedLiveData.insert(dataSource.id) }
         reloadPreview()
     }
 
-    /// Writes the scripts into a fresh folder and, if allowed, starts running them.
+    /// Writes the data script into a fresh folder and, if allowed, starts running it.
     func reloadPreview() {
         controller?.stop()
         controller = nil
         guard optionProblem == nil else { return }
         let root = previewRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        // Only the data is needed: the preview draws the elements itself, as they are edited.
+        let dataOnly = WidgetDefinition(name: "preview", source: base.source, layout: LayoutNode(.spacer(minLength: nil)))
         do {
-            let file = try template.install(base, values: values, in: root.appendingPathComponent("widgets"))
+            let file = try WidgetInstaller.install(dataOnly, dataSource: dataSource, values: values,
+                                                   pictures: template?.id, in: root.appendingPathComponent("widgets"))
             let installed = try WidgetParser.parse(file: file)
             let new = WidgetController(definition: installed, widgetFile: file, configDirectory: root,
                                        settings: RuntimeSettings(globalConfig))
+            new.store.trackSeries(definition.layout.sparklineSeries)
             preview = Preview(store: new.store, file: file)
             previewedValues = values
             if !isAskingForLiveData {
@@ -104,13 +206,16 @@ final class WidgetEditorModel: ObservableObject {
         }
     }
 
+    // MARK: Saving
+
     /// Adds the widget to the user's folder.
     /// - Returns: Its name, or `nil` if it could not be saved (see ``errorMessage``).
     func save() -> String? {
         guard canSave else { return nil }
         let definition = definition
         do {
-            try template.install(definition, values: values, in: widgetsDirectory)
+            try WidgetInstaller.install(definition, dataSource: dataSource, values: values,
+                                        pictures: template?.id, in: widgetsDirectory)
             return definition.name
         } catch {
             errorMessage = error.localizedDescription
@@ -124,6 +229,12 @@ final class WidgetEditorModel: ObservableObject {
         controller = nil
         preview = nil
         try? FileManager.default.removeItem(at: previewRoot)
+    }
+
+    // MARK: Helpers
+
+    private func resetValues() {
+        values = Dictionary(uniqueKeysWithValues: (dataSource?.options ?? []).map { ($0.id, $0.defaultValue) })
     }
 
     private func isTaken(_ name: String) -> Bool {
@@ -145,5 +256,18 @@ final class WidgetEditorModel: ObservableObject {
         // The templates are bundled and tested; the fallback only keeps the window usable if one is broken.
         (try? template.definition())
             ?? WidgetDefinition(name: template.id, layout: LayoutNode(.text(TextSpec(value: "Template not found"))))
+    }
+
+    /// A panel with a title and the time, to build on.
+    private static var blank: WidgetDefinition {
+        let title = LayoutNode(.text(TextSpec(value: "My widget", font: FontSpec(size: 15, weight: .semibold))))
+        let time = LayoutNode(.text(TextSpec(value: "{{ time | date('HH:mm') }}",
+                                             font: FontSpec(size: 28, weight: .semibold, design: .rounded))))
+        return WidgetDefinition(
+            name: "widget", position: .topRight, offset: Offset(x: -24, y: 24),
+            source: DataCatalog.source("clock")?.sourceSpec,
+            layout: LayoutNode(.vstack(StackSpec(spacing: 4, alignment: .leading, children: [title, time])),
+                               style: Style(padding: Insets(all: 16),
+                                            background: BackgroundSpec(material: .hudWindow, radius: 14))))
     }
 }

@@ -1,0 +1,87 @@
+import SwiftUI
+import WidgetCore
+
+/// The widget's elements as an indented list, with buttons to add, move, copy and remove them.
+struct ElementsSidebar: View {
+    @ObservedObject var model: WidgetEditorModel
+
+    private struct Row: Identifiable {
+        let id: LayoutPath
+        let node: LayoutNode
+    }
+
+    var body: some View {
+        let rows = model.base.layout.outline.map { Row(id: $0.path, node: $0.node) }
+        let selection = Binding<LayoutPath?>(get: { model.selection }, set: { if let new = $0 { model.selection = new } })
+        VStack(spacing: 0) {
+            List(rows, selection: selection) { row in
+                let type = ElementType(of: row.node)
+                HStack(spacing: 8) {
+                    Image(systemName: type.symbol).frame(width: 18).foregroundStyle(.tint).accessibilityHidden(true)
+                    Text(type.title)
+                    Text(detail(row.node)).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .padding(.leading, CGFloat(row.id.count) * 14)
+                .tag(row.id)
+                .accessibilityElement(children: .combine)
+            }
+            .listStyle(.sidebar)
+            Divider()
+            toolbar
+        }
+    }
+
+    private var toolbar: some View {
+        HStack(spacing: 10) {
+            Menu {
+                ForEach(ElementType.allCases.filter { $0.isAvailable(with: model.dataSource) }) { type in
+                    Button { model.add(type) } label: { Label(type.title, systemImage: type.symbol) }
+                }
+            } label: {
+                Label("Add", systemImage: "plus")
+            }
+            .fixedSize()
+            Spacer()
+            icon("arrow.up", "Move up", enabled: model.base.layout.canMove(at: model.selection, by: -1)) {
+                model.moveSelected(by: -1)
+            }
+            icon("arrow.down", "Move down", enabled: model.base.layout.canMove(at: model.selection, by: 1)) {
+                model.moveSelected(by: 1)
+            }
+            icon("plus.square.on.square", "Duplicate", enabled: model.base.layout.canRemove(at: model.selection)) {
+                model.duplicateSelected()
+            }
+            icon("trash", "Delete", enabled: model.base.layout.canRemove(at: model.selection)) {
+                model.removeSelected()
+            }
+        }
+        .padding(8)
+    }
+
+    private func icon(_ symbol: String, _ title: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol) }
+            .buttonStyle(.borderless)
+            .disabled(!enabled)
+            .help(title)
+            .accessibilityLabel(title)
+    }
+
+    /// A few words that tell this element apart from others of its kind.
+    private func detail(_ node: LayoutNode) -> String {
+        switch node.kind {
+        case .text(let s): return describe(s.value)
+        case .icon(let s): return describe(s.name)
+        case .bar(let s): return describe(s.value)
+        case .gauge(let s): return describe(s.value)
+        case .sparkline(let s): return describe(s.value ?? s.values ?? "")
+        case .button(let s): return s.label.map(describe) ?? s.help ?? ""
+        default: return ""
+        }
+    }
+
+    /// Shows the name of a value ("CPU use") instead of its template.
+    private func describe(_ text: String) -> String {
+        let fields = model.dataSource?.fields ?? []
+        return fields.first { $0.text == text || $0.value == text }?.title ?? text
+    }
+}

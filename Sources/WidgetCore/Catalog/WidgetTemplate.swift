@@ -37,13 +37,6 @@ public struct WidgetTemplate: Identifiable, Equatable, Sendable {
         WidgetTemplate("photo-of-the-day", "Picture of the day", "Wikipedia's featured photo", "photo", data: "photo-of-the-day"),
     ]
 
-    /// Whether showing it can reach the internet or make macOS ask for a permission, so a preview
-    /// should wait for the user to agree.
-    public var needsConsentToPreview: Bool {
-        guard let dataSource else { return false }
-        return dataSource.usesNetwork || ["now-playing", "next-event"].contains(dataSource.id)
-    }
-
     /// The widget as shipped, before any change.
     public func definition() throws -> WidgetDefinition {
         guard let url = BundledFiles.url("\(id).yaml") else { throw DataSourceError.missingScript("\(id).yaml") }
@@ -51,59 +44,12 @@ public struct WidgetTemplate: Identifiable, Equatable, Sendable {
     }
 
     /// Writes `definition` (usually ``definition()`` after the user's changes) as a new widget in
-    /// `widgetsDirectory`, together with the scripts and pictures it needs.
-    ///
-    /// Existing files are never overwritten; the widget file is named after `definition.name`.
-    /// - Parameter values: The data source's options, such as the city.
-    /// - Returns: The new widget file.
+    /// `widgetsDirectory`, together with the scripts and pictures it needs. See ``WidgetInstaller``.
     @discardableResult
     public func install(_ definition: WidgetDefinition, values: [String: String] = [:],
                         in widgetsDirectory: URL) throws -> URL {
-        guard Scaffold.isValidName(definition.name) else { throw ScaffoldError.invalidName(definition.name) }
-        let file = widgetsDirectory.appendingPathComponent("\(definition.name).yaml")
-        let fm = FileManager.default
-        guard !fm.fileExists(atPath: file.path) else { throw ScaffoldError.alreadyExists(file.lastPathComponent) }
-
-        // Read and check every script before writing anything.
-        var scripts: [String: String] = [:]
-        for path in definition.scriptPaths {
-            let name = (path as NSString).lastPathComponent
-            if let dataSource, name == dataSource.script {
-                scripts[path] = try dataSource.scriptText(name, values: values)
-            } else {
-                guard let url = BundledFiles.url("scripts/\(name)"),
-                      let text = try? String(contentsOf: url, encoding: .utf8) else {
-                    throw DataSourceError.missingScript(name)
-                }
-                scripts[path] = text
-            }
-        }
-
-        do {
-            let folder = widgetsDirectory.appendingPathComponent("scripts", isDirectory: true)
-            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
-            var installed: [String: String] = [:]
-            for (path, text) in scripts.sorted(by: { $0.key < $1.key }) {
-                let name = try BundledFiles.write(text, named: (path as NSString).lastPathComponent, in: folder)
-                installed[path] = "./scripts/\(name)"
-            }
-            try copyPictures(to: widgetsDirectory)
-            let yaml = try WidgetWriter.yaml(for: definition.replacingScriptPaths(installed))
-            try ("# Made with the DeskWidgets editor.\n" + yaml).write(to: file, atomically: true, encoding: .utf8)
-        } catch {
-            throw DataSourceError.io(error.localizedDescription)
-        }
-        return file
-    }
-
-    /// Copies `images/<id>/` (the photos of the slideshow) unless the folder is already there.
-    private func copyPictures(to widgetsDirectory: URL) throws {
-        guard let pictures = BundledFiles.url("images/\(id)") else { return }
-        let images = widgetsDirectory.appendingPathComponent("images", isDirectory: true)
-        let target = images.appendingPathComponent(id, isDirectory: true)
-        guard !FileManager.default.fileExists(atPath: target.path) else { return }
-        try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
-        try FileManager.default.copyItem(at: pictures, to: target)
+        try WidgetInstaller.install(definition, dataSource: dataSource, values: values, pictures: id,
+                                    in: widgetsDirectory)
     }
 }
 
