@@ -57,10 +57,9 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Pictures and lists only make sense when the data has one.
+    /// A list only makes sense when the data has one.
     public func isAvailable(with source: DataSource?) -> Bool {
         switch self {
-        case .image: return source?.imageFields.isEmpty == false
         case .list: return source?.listFields.isEmpty == false
         default: return true
         }

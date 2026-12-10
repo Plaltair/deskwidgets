@@ -155,7 +155,8 @@ private struct PreviewArea: View {
                         if let preview = model.preview {
                             WidgetPreviewHost(definition: model.definition,
                                               theme: WidgetTheme(global: model.globalConfig, definition: model.definition),
-                                              store: preview.store, widgetFile: preview.file)
+                                              store: preview.store, widgetFile: preview.file,
+                                              pictures: model.pictures.waiting)
                         }
                     }
                     .padding(24)
@@ -230,6 +231,7 @@ private struct WidgetPreviewHost: NSViewRepresentable {
     let theme: WidgetTheme
     let store: WidgetStateStore
     let widgetFile: URL
+    let pictures: [String: URL]
 
     func makeNSView(context: Context) -> NSHostingView<AnyView> {
         NSHostingView(rootView: content)
@@ -248,7 +250,8 @@ private struct WidgetPreviewHost: NSViewRepresentable {
         AnyView(WidgetView(definition: definition, store: store, theme: theme, widgetFile: widgetFile)
             // A new template starts from scratch instead of animating from the previous one.
             .id(ObjectIdentifier(store))
-            .environment(\.materialBlendsWithinWindow, true))
+            .environment(\.materialBlendsWithinWindow, true)
+            .environment(\.pictureOverrides, pictures))
     }
 }
 

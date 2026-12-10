@@ -244,6 +244,7 @@ struct ImageNodeView: View {
     let spec: ImageSpec
     let style: Style
     let context: RenderContext
+    @Environment(\.pictureOverrides) private var pictureOverrides
 
     private var transition: AnyTransition {
         switch spec.transition {
@@ -283,6 +284,7 @@ struct ImageNodeView: View {
     }
 
     private func loadImage() -> NSImage? {
+        if let file = pictureOverrides[context.resolve(spec.path)] { return ImageCache.image(at: file) }
         guard let widgetFile = context.widgetFile,
               let url = ScriptPath.resolve(context.resolve(spec.path), widgetFile: widgetFile) else { return nil }
         return ImageCache.image(at: url)
@@ -349,7 +351,18 @@ private struct MaterialBlendsWithinWindowKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct PictureOverridesKey: EnvironmentKey {
+    static let defaultValue: [String: URL] = [:]
+}
+
 extension EnvironmentValues {
+    /// Files to show for some image paths. Only the editor sets it, for pictures that are chosen but not
+    /// copied into the widget's folder yet.
+    var pictureOverrides: [String: URL] {
+        get { self[PictureOverridesKey.self] }
+        set { self[PictureOverridesKey.self] = newValue }
+    }
+
     var materialBlendsWithinWindow: Bool {
         get { self[MaterialBlendsWithinWindowKey.self] }
         set { self[MaterialBlendsWithinWindowKey.self] = newValue }

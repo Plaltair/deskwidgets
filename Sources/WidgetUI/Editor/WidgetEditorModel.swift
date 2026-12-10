@@ -40,6 +40,8 @@ final class WidgetEditorModel: ObservableObject {
     @Published private(set) var customScript: CustomScript?
     /// What a script outside the catalog printed, so its values can be picked by name.
     @Published private var scriptData: DataSource?
+    /// Pictures chosen from outside the widgets folder, copied there on save.
+    @Published private(set) var pictures = PictureFiles()
     /// The data source's options as typed, by option id.
     @Published var values: [String: String] = [:]
     /// The element being edited.
@@ -150,6 +152,11 @@ final class WidgetEditorModel: ObservableObject {
 
     /// What the engine would object to in the elements, such as a button with nothing on it.
     var layoutProblem: String? {
+        let lacksPicture = base.layout.outline.contains { entry in
+            if case .image(let spec) = entry.node.kind { return spec.path.isEmpty }
+            return false
+        }
+        if lacksPicture { return "Choose a file for the picture" }
         var candidate = definition
         candidate.name = "widget"
         do {
@@ -170,6 +177,7 @@ final class WidgetEditorModel: ObservableObject {
     func select(_ new: WidgetTemplate?) {
         template = new
         customScript = nil
+        pictures = PictureFiles()
         base = new.map(Self.definition(of:)) ?? Self.blank
         dataSource = new == nil ? DataCatalog.source("clock") : new?.dataSource
         var fresh = WidgetCustomization(for: base)
@@ -288,6 +296,23 @@ final class WidgetEditorModel: ObservableObject {
         edit { selection = $0.insert(copy, at: selection.isEmpty ? [] : duplicationPoint) }
     }
 
+    /// Shows a file in the selected picture.
+    func choosePicture(_ file: URL) {
+        var node = selectedNode
+        guard case .image(var spec) = node.kind else { return }
+        do {
+            spec.path = try pictures.add(file, folder: widgetFolder)
+            node.kind = .image(spec)
+            replaceSelected(with: node)
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Where the widget's file is, or is going to be.
+    private var widgetFolder: URL { original?.file.deletingLastPathComponent() ?? widgetsDirectory }
+
     /// Inserting at a container puts the copy inside it, so a container is copied from its last neighbor.
     private var duplicationPoint: LayoutPath {
         selectedNode.acceptsChildren ? Array(selection.dropLast()) : selection
@@ -377,8 +402,8 @@ final class WidgetEditorModel: ObservableObject {
     /// - Returns: `nil` if it could not be saved (see ``errorMessage``).
     func save() -> Saved? {
         guard canSave else { return nil }
-        let definition = definition
         do {
+            let definition = try pictures.copy(for: self.definition, to: widgetFolder)
             guard let original else {
                 try WidgetInstaller.install(definition, dataSource: dataSource, values: values,
                                             script: customScript, pictures: template?.id, in: widgetsDirectory)

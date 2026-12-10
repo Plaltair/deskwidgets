@@ -73,4 +73,6 @@ The menu lists every widget with a checkmark you can click to enable or disable 
 
 In the editor, *Data > My own script…* takes any script that starts with `#!`. One from outside the widgets folder is copied into `widgets/scripts/` when you save (an existing file is never overwritten), so later changes to the original are not picked up. The values it prints are offered in the editor's menus once you have shown the live data.
 
+A picture chosen in the editor (*Add > Picture > Choose File…*) is copied into `widgets/images/` when you save; an existing file is never overwritten.
+
 While *Move Widgets* is checked, widgets float above other windows and can be dragged (their buttons do nothing until you uncheck it). Dropping one rewrites only the `offset` in its file; `position` stays, and the widget stays on its display.

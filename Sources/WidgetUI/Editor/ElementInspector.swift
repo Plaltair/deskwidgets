@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import WidgetCore
 
 /// The settings of the selected element.
@@ -120,12 +121,42 @@ struct ElementInspector: View {
     }
 
     @ViewBuilder private func image(_ spec: Binding<ImageSpec>) -> some View {
-        TextField("Picture", text: spec.path)
+        let path = spec.wrappedValue.path
+        let fields = model.availableFields.filter { $0.kind == .image }
+        LabeledContent("Picture") {
+            HStack {
+                Text(pictureName(path, fields)).lineLimit(1).truncationMode(.middle).help(path)
+                Button("Choose File…") { choosePicture() }
+            }
+        }
+        if !fields.isEmpty {
+            Menu("Use a picture from the data") {
+                ForEach(fields) { field in
+                    Button(field.title) { spec.wrappedValue.path = field.value }
+                }
+            }
+        }
         Picker("Fit", selection: spec.fit) {
             Text("Show all of it").tag(ImageFit.fit)
             Text("Fill the space").tag(ImageFit.fill)
         }
         number("Rounded corners", spec.radius, in: 0...60)
+    }
+
+    private func pictureName(_ path: String, _ fields: [DataField]) -> String {
+        if path.isEmpty { return "None" }
+        if let field = fields.first(where: { $0.value == path }) { return field.title }
+        return path.contains("{{") ? "Changes with the data" : (path as NSString).lastPathComponent
+    }
+
+    private func choosePicture() {
+        let panel = NSOpenPanel()
+        panel.message = "Choose a picture for the widget"
+        panel.prompt = "Use Picture"
+        panel.allowedContentTypes = [.image, .pdf]
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        if panel.runModal() == .OK, let file = panel.url { model.choosePicture(file) }
     }
 
     @ViewBuilder private func list(_ spec: Binding<ListSpec>) -> some View {
