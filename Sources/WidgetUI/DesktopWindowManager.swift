@@ -240,6 +240,7 @@ public final class DesktopWindowManager {
     /// ``isArranging`` is simply set to `false`.
     public var onDoneArranging: (() -> Void)?
     private var bar: ArrangeBar?
+    private var dim: DimOverlay?
     /// While `true`, widgets can be dragged around, and they float above other windows so they can be reached.
     public var isArranging = false {
         didSet {
@@ -251,7 +252,10 @@ public final class DesktopWindowManager {
             }
             bar?.close()
             bar = nil
+            dim?.close()
+            dim = nil
             if isArranging {
+                showDim()
                 let new = ArrangeBar { [weak self] in self?.finishArranging() }
                 bar = new
                 new.show()
@@ -264,7 +268,11 @@ public final class DesktopWindowManager {
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.repositionAll() }
+            MainActor.assumeIsolated {
+                // The screens to darken may be others now.
+                if self?.isArranging == true { self?.showDim() }
+                self?.repositionAll()
+            }
         }
     }
 
@@ -365,6 +373,13 @@ public final class DesktopWindowManager {
             entry.panel.orderFrontRegardless()
             NSCursor.arrow.set()
         }
+    }
+
+    private func showDim() {
+        dim?.close()
+        let new = DimOverlay()
+        dim = new
+        new.show()
     }
 
     private func finishArranging() {
