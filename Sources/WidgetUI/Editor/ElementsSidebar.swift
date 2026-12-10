@@ -34,7 +34,7 @@ struct ElementsSidebar: View {
     private var toolbar: some View {
         HStack(spacing: 10) {
             Menu {
-                ForEach(ElementType.allCases.filter { $0.isAvailable(with: model.dataSource) }) { type in
+                ForEach(ElementType.allCases.filter { $0.isAvailable(with: model.elementData) }) { type in
                     Button { model.add(type) } label: { Label(type.title, systemImage: type.symbol) }
                 }
             } label: {
@@ -81,7 +81,7 @@ struct ElementsSidebar: View {
 
     /// Shows the name of a value ("CPU use") instead of its template.
     private func describe(_ text: String) -> String {
-        let fields = model.dataSource?.fields ?? []
+        let fields = model.elementData?.fields ?? []
         return fields.first { $0.text == text || $0.value == text }?.title ?? text
     }
 }

@@ -19,8 +19,10 @@ extension WidgetInstaller {
     ///   - overwriting: Whether `file` is the widget being changed. If not, it must not exist yet.
     ///   - newData: Set when the user picked other data or other options, so a new data script is needed.
     ///   - values: The options of `newData`.
+    ///   - script: Set when the user picked a script of their own for the data.
     public static func save(_ definition: WidgetDefinition, to file: URL, overwriting: Bool,
-                            newData: DataSource? = nil, values: [String: String] = [:]) throws {
+                            newData: DataSource? = nil, values: [String: String] = [:],
+                            script: CustomScript? = nil) throws {
         guard Scaffold.isValidName(definition.name) else { throw ScaffoldError.invalidName(definition.name) }
         let fm = FileManager.default
         if !overwriting, fm.fileExists(atPath: file.path) { throw ScaffoldError.alreadyExists(file.lastPathComponent) }
@@ -34,7 +36,10 @@ extension WidgetInstaller {
             for path in definition.scriptPaths.sorted() {
                 let name = (path as NSString).lastPathComponent
                 let text: String
-                if let dataScript, path == definition.source?.script {
+                if let script, path == definition.source?.script {
+                    if script.pathInWidgetsFolder == nil { replacements[path] = try script.copy(to: directory) }
+                    continue
+                } else if let dataScript, path == definition.source?.script {
                     text = dataScript.1
                 } else {
                     let existing = URL(fileURLWithPath: path, relativeTo: directory)

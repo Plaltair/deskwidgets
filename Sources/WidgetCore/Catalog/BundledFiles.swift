@@ -14,6 +14,7 @@ enum BundledFiles {
     /// - Returns: The name the text was found or written under.
     static func write(_ text: String, named name: String, in folder: URL) throws -> String {
         let base = (name as NSString).deletingPathExtension
+        let suffix = (name as NSString).pathExtension.isEmpty ? "" : ".\((name as NSString).pathExtension)"
         var candidate = name
         var number = 2
         while true {
@@ -23,8 +24,11 @@ enum BundledFiles {
                 try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
                 return candidate
             }
-            if (try? String(contentsOf: url, encoding: .utf8)) == text { return candidate }
-            candidate = "\(base)-\(number).sh"
+            if (try? String(contentsOf: url, encoding: .utf8)) == text {
+                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+                return candidate
+            }
+            candidate = "\(base)-\(number)\(suffix)"
             number += 1
         }
     }

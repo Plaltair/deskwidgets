@@ -233,12 +233,19 @@ private struct EditorSettings: View {
 
     private static let noData = "none"
     private static let templateData = "template"
+    private static let scriptData = "script"
 
     private var dataChoice: Binding<String> {
         Binding(
-            get: { model.dataSource?.id ?? (model.base.source == nil ? Self.noData : Self.templateData) },
+            get: {
+                if model.customScript != nil { return Self.scriptData }
+                return model.dataSource?.id ?? (model.base.source == nil ? Self.noData : Self.templateData)
+            },
             set: { id in
-                if id == Self.templateData {
+                if id == Self.scriptData {
+                    // After the menu has closed.
+                    DispatchQueue.main.async { chooseScript() }
+                } else if id == Self.templateData {
                     model.restoreOwnData()
                 } else {
                     model.setDataSource(DataCatalog.source(id))
@@ -252,11 +259,14 @@ private struct EditorSettings: View {
                 Picker("Show", selection: dataChoice) {
                     Text("No data").tag(Self.noData)
                     ForEach(DataCatalog.all) { Text($0.title).tag($0.id) }
+                    Divider()
+                    Text("My own script…").tag(Self.scriptData)
                     // A template or widget with a script of its own, outside the catalog.
-                    if model.dataSource == nil && (model.base.source != nil || model.original?.definition.source != nil) {
+                    if model.hasOwnData {
                         Text(model.original == nil ? "The template's own" : "Its own script").tag(Self.templateData)
                     }
                 }
+                if let script = model.customScript { scriptSettings(script) }
                 if let source = model.dataSource {
                     ForEach(source.options) { option in
                         TextField(option.title, text: value(of: option))
@@ -322,6 +332,47 @@ private struct EditorSettings: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    @ViewBuilder private func scriptSettings(_ script: CustomScript) -> some View {
+        LabeledContent("File") {
+            HStack {
+                Text(script.name).lineLimit(1).truncationMode(.middle).help(script.file.path)
+                Button("Change…") { chooseScript() }
+            }
+        }
+        Picker("It prints", selection: Binding(get: { model.base.source?.format ?? .json },
+                                               set: { model.setScript(format: $0) })) {
+            Text("JSON").tag(SourceFormat.json)
+            Text("Plain text").tag(SourceFormat.text)
+            Text("A list, one per line").tag(SourceFormat.lines)
+        }
+        let current = model.base.source?.interval ?? 5
+        Picker("Run it every", selection: Binding(get: { current }, set: { model.setScript(interval: $0) })) {
+            ForEach(Self.intervals, id: \.seconds) { Text($0.title).tag($0.seconds) }
+            // An interval written by hand that the list does not have.
+            if !Self.intervals.contains(where: { $0.seconds == current }) {
+                Text("\(current.formatted()) seconds").tag(current)
+            }
+        }
+        Text(script.pathInWidgetsFolder == nil
+             ? "A copy is saved with your widgets: later changes to the original file are not picked up."
+             : "The script is in your widgets folder and is used from there.")
+            .font(.caption).foregroundStyle(.secondary)
+    }
+
+    private static let intervals: [(title: String, seconds: TimeInterval)] = [
+        ("Second", 1), ("5 seconds", 5), ("30 seconds", 30), ("Minute", 60),
+        ("5 minutes", 300), ("15 minutes", 900), ("Hour", 3600),
+    ]
+
+    private func chooseScript() {
+        let panel = NSOpenPanel()
+        panel.message = "Choose a script that prints your data"
+        panel.prompt = "Use Script"
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        if panel.runModal() == .OK, let file = panel.url { model.useScript(file) }
     }
 
     private func value(of option: DataOption) -> Binding<String> {

@@ -36,7 +36,7 @@ struct ElementInspector: View {
         case .bar(let s): bar(bind(s) { .bar($0) })
         case .gauge(let s): gauge(bind(s) { .gauge($0) })
         case .sparkline(let s): chart(bind(s) { .sparkline($0) })
-        case .button(let s): ButtonSettings(spec: bind(s) { .button($0) }, source: model.dataSource)
+        case .button(let s): ButtonSettings(spec: bind(s) { .button($0) }, source: model.elementData)
         case .image(let s): image(bind(s) { .image($0) })
         case .list(let s): list(bind(s) { .list($0) })
         case .vstack(let s): stack(bind(s) { .vstack($0) }, isRow: false)
@@ -129,7 +129,7 @@ struct ElementInspector: View {
     }
 
     @ViewBuilder private func list(_ spec: Binding<ListSpec>) -> some View {
-        if let fields = model.dataSource?.listFields, !fields.isEmpty {
+        if let fields = model.elementData?.listFields, !fields.isEmpty {
             Picker("Entries", selection: spec.items) {
                 ForEach(fields) { Text($0.title).tag($0.value) }
                 if !fields.contains(where: { $0.value == spec.wrappedValue.items }) {

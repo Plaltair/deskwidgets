@@ -11,12 +11,13 @@ public enum WidgetInstaller {
     /// - Parameters:
     ///   - dataSource: Where the data comes from, so that `values` (its options, such as the city)
     ///     can be filled into its script.
+    ///   - script: The user's own script, when the data comes from one.
     ///   - pictures: Name of a bundled folder of pictures to copy too (the photos of the slideshow).
     /// - Returns: The new widget file.
     @discardableResult
     public static func install(_ definition: WidgetDefinition, dataSource: DataSource? = nil,
-                               values: [String: String] = [:], pictures: String? = nil,
-                               in widgetsDirectory: URL) throws -> URL {
+                               values: [String: String] = [:], script: CustomScript? = nil,
+                               pictures: String? = nil, in widgetsDirectory: URL) throws -> URL {
         guard Scaffold.isValidName(definition.name) else { throw ScaffoldError.invalidName(definition.name) }
         let file = widgetsDirectory.appendingPathComponent("\(definition.name).yaml")
         let fm = FileManager.default
@@ -26,7 +27,10 @@ public enum WidgetInstaller {
         var scripts: [String: String] = [:]
         for path in definition.scriptPaths {
             let name = (path as NSString).lastPathComponent
-            if let dataSource, name == dataSource.script {
+            if let script, path == definition.source?.script {
+                // One that is already in the folder stays where it is.
+                if script.pathInWidgetsFolder == nil { scripts[path] = script.text }
+            } else if let dataSource, name == dataSource.script {
                 scripts[path] = try dataSource.scriptText(name, values: values)
             } else {
                 guard let url = BundledFiles.url("scripts/\(name)"),
@@ -39,7 +43,7 @@ public enum WidgetInstaller {
 
         do {
             let folder = widgetsDirectory.appendingPathComponent("scripts", isDirectory: true)
-            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            try fm.createDirectory(at: scripts.isEmpty ? widgetsDirectory : folder, withIntermediateDirectories: true)
             var installed: [String: String] = [:]
             for (path, text) in scripts.sorted(by: { $0.key < $1.key }) {
                 let name = try BundledFiles.write(text, named: (path as NSString).lastPathComponent, in: folder)

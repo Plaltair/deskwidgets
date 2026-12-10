@@ -36,6 +36,10 @@ final class WidgetEditorModel: ObservableObject {
     /// The catalog entry behind the data, if there is one.
     @Published private(set) var dataSource: DataSource?
     @Published var customization: WidgetCustomization
+    /// A script the user chose for the data, instead of a catalog entry.
+    @Published private(set) var customScript: CustomScript?
+    /// What a script outside the catalog printed, so its values can be picked by name.
+    @Published private var scriptData: DataSource?
     /// The data source's options as typed, by option id.
     @Published var values: [String: String] = [:]
     /// The element being edited.
@@ -51,6 +55,7 @@ final class WidgetEditorModel: ObservableObject {
     private var allowedLiveData: Set<String> = []
     private var previewedValues: [String: String] = [:]
     private var controller: WidgetController?
+    private var dataSubscription: AnyCancellable?
     /// Throwaway config folder the preview's scripts run in, so nothing touches the user's own.
     private let previewRoot = FileManager.default.temporaryDirectory
         .appendingPathComponent("deskwidgets-editor-\(UUID().uuidString)", isDirectory: true)
@@ -85,7 +90,7 @@ final class WidgetEditorModel: ObservableObject {
 
     /// The data is still the one the widget came with, so its own script can be used.
     private var hasOriginalData: Bool {
-        guard let original else { return false }
+        guard let original, customScript == nil else { return false }
         return base.source == original.definition.source && values == original.values
     }
 
@@ -97,20 +102,34 @@ final class WidgetEditorModel: ObservableObject {
         return result
     }
 
+    /// The values the elements can show, from the catalog or read from the user's script.
+    var elementData: DataSource? { dataSource ?? scriptData }
+
+    /// Whether the template or widget being edited came with a script outside the catalog.
+    var hasOwnData: Bool {
+        if let original { return original.dataSource == nil && original.definition.source != nil }
+        guard let template, template.dataSource == nil else { return false }
+        return Self.definition(of: template).source != nil
+    }
+
     /// Live data is waiting for the user's agreement (internet or a macOS permission).
     var isAskingForLiveData: Bool {
         // A widget that is on the desktop already runs this script.
         if let original, original.isRunning, hasOriginalData { return false }
         // A script outside the catalog could do anything, so it waits for a yes too.
-        let needsConsent = dataSource?.needsConsentToPreview ?? (original != nil && base.source != nil)
+        let needsConsent = customScript != nil
+            || (dataSource?.needsConsentToPreview ?? (original != nil && base.source != nil))
         return needsConsent && !allowedLiveData.contains(consentKey)
     }
 
     var consentNotice: String {
-        dataSource?.notice ?? "This widget runs its own script. It will run when you show the live data."
+        if let customScript {
+            return "Showing live data runs \(customScript.name) on your Mac. Only run scripts you trust."
+        }
+        return dataSource?.notice ?? "This widget runs its own script. It will run when you show the live data."
     }
 
-    private var consentKey: String { dataSource?.id ?? "own-script" }
+    private var consentKey: String { customScript.map { "script:\($0.file.path)" } ?? dataSource?.id ?? "own-script" }
 
     /// The options differ from what the preview is showing.
     var isPreviewOutdated: Bool { values != previewedValues }
@@ -150,6 +169,7 @@ final class WidgetEditorModel: ObservableObject {
     /// Starts over from a template, or from a blank widget.
     func select(_ new: WidgetTemplate?) {
         template = new
+        customScript = nil
         base = new.map(Self.definition(of:)) ?? Self.blank
         dataSource = new == nil ? DataCatalog.source("clock") : new?.dataSource
         var fresh = WidgetCustomization(for: base)
@@ -165,6 +185,7 @@ final class WidgetEditorModel: ObservableObject {
     /// Takes the data from another catalog entry, or from nowhere.
     func setDataSource(_ source: DataSource?) {
         dataSource = source
+        customScript = nil
         hasEdits = true
         if let original, let source, source.id == original.dataSource?.id {
             // Back to what the widget had, with its own script and timing.
@@ -179,11 +200,40 @@ final class WidgetEditorModel: ObservableObject {
 
     /// Goes back to the script of the template or widget being edited, after picking other data.
     func restoreOwnData() {
-        guard dataSource != nil || base.source == nil,
+        guard dataSource != nil || customScript != nil || base.source == nil,
               let own = original?.definition.source ?? template.map(Self.definition(of:))?.source else { return }
         dataSource = original?.dataSource
+        customScript = nil
         base.source = own
         values = original?.values ?? [:]
+        reloadPreview()
+    }
+
+    /// Takes the data from a script of the user's own.
+    func useScript(_ file: URL) {
+        do {
+            let script = try CustomScript(file: file, widgetsDirectory: widgetsDirectory)
+            // Changing the file keeps the timing; a catalog entry's timing is not the script's.
+            let interval = customScript == nil ? 5 : base.source?.interval ?? 5
+            customScript = script
+            dataSource = nil
+            values = [:]
+            base.source = SourceSpec(script: script.scriptPath,
+                                     interval: interval,
+                                     timeout: 10)
+            hasEdits = true
+            errorMessage = nil
+            reloadPreview()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// How the script's output is read, and how often it runs.
+    func setScript(format: SourceFormat? = nil, interval: TimeInterval? = nil) {
+        if let format { base.source?.format = format }
+        if let interval { base.source?.interval = interval }
+        hasEdits = true
         reloadPreview()
     }
 
@@ -195,13 +245,13 @@ final class WidgetEditorModel: ObservableObject {
     var availableFields: [DataField] {
         for length in stride(from: selection.count - 1, through: 0, by: -1) {
             guard case .list(let list)? = base.layout.node(at: Array(selection.prefix(length)))?.kind else { continue }
-            if let field = dataSource?.listFields.first(where: { $0.value == list.items }),
+            if let field = elementData?.listFields.first(where: { $0.value == list.items }),
                case .list(let itemFields) = field.kind {
                 return itemFields
             }
             return []
         }
-        return dataSource?.fields ?? []
+        return elementData?.fields ?? []
     }
 
     func replaceSelected(with node: LayoutNode) {
@@ -209,7 +259,7 @@ final class WidgetEditorModel: ObservableObject {
     }
 
     func add(_ type: ElementType) {
-        let element = type.make(with: dataSource)
+        let element = type.make(with: elementData)
         edit { selection = $0.insert(element, at: selection) }
     }
 
@@ -249,6 +299,8 @@ final class WidgetEditorModel: ObservableObject {
     func reloadPreview() {
         controller?.stop()
         controller = nil
+        dataSubscription = nil
+        scriptData = nil
         guard optionProblem == nil else { return }
         let root = previewRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
         // Only the data is needed: the preview draws the elements itself, as they are edited.
@@ -256,7 +308,15 @@ final class WidgetEditorModel: ObservableObject {
         do {
             let file: URL
             let installed: WidgetDefinition
-            if let original, hasOriginalData {
+            if let customScript {
+                // One in the widgets folder runs where it is; any other runs from a copy.
+                let inPlace = customScript.pathInWidgetsFolder != nil
+                let folder = inPlace ? widgetsDirectory : root.appendingPathComponent("widgets")
+                var data = dataOnly
+                if !inPlace { data.source?.script = try customScript.copy(to: folder) }
+                file = folder.appendingPathComponent("preview.yaml")
+                installed = data
+            } else if let original, hasOriginalData {
                 // Its script is where it is, and so are its pictures.
                 file = original.file
                 installed = dataOnly
@@ -270,6 +330,16 @@ final class WidgetEditorModel: ObservableObject {
             new.store.trackSeries(definition.layout.sparklineSeries)
             preview = Preview(store: new.store, file: file)
             previewedValues = values
+            if dataSource == nil, let script = base.source?.script {
+                let name = (script as NSString).lastPathComponent
+                dataSubscription = new.store.$data.removeDuplicates().sink { [weak self] output in
+                    MainActor.assumeIsolated {
+                        let described = DataSource.describing(output, scriptName: name)
+                        let useful = described.fields.isEmpty ? nil : described
+                        if self?.scriptData != useful { self?.scriptData = useful }
+                    }
+                }
+            }
             if !isAskingForLiveData {
                 new.start()
                 controller = new
@@ -299,14 +369,15 @@ final class WidgetEditorModel: ObservableObject {
         do {
             guard let original else {
                 try WidgetInstaller.install(definition, dataSource: dataSource, values: values,
-                                            pictures: template?.id, in: widgetsDirectory)
+                                            script: customScript, pictures: template?.id, in: widgetsDirectory)
                 return Saved(name: definition.name, replaces: nil, isNew: true)
             }
             let file = original.canOverwrite
                 ? original.file
                 : original.file.deletingLastPathComponent().appendingPathComponent("\(definition.name).yaml")
             try WidgetInstaller.save(definition, to: file, overwriting: original.canOverwrite,
-                                     newData: hasOriginalData ? nil : dataSource, values: values)
+                                     newData: hasOriginalData ? nil : dataSource, values: values,
+                                     script: customScript)
             let renamed = definition.name != original.name
             return Saved(name: definition.name, replaces: renamed ? original.name : nil, isNew: renamed)
         } catch {
@@ -317,6 +388,7 @@ final class WidgetEditorModel: ObservableObject {
 
     /// Stops the preview and removes its files.
     func close() {
+        dataSubscription = nil
         controller?.stop()
         controller = nil
         preview = nil
