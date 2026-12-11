@@ -82,7 +82,7 @@ final class ArrangeControls: NSView {
     /// The buttons that are there and where their middles are: beside the widget, from its top down,
     /// or centered on it when it is shorter than they are.
     private var buttons: [(control: Control, center: CGPoint)] {
-        let controls = (canEdit ? [Control.edit] : []) + (canRemove ? [.remove] : [])
+        let controls = (canRemove ? [Control.remove] : []) + (canEdit ? [.edit] : [])
         let height = CGFloat(controls.count) * (Self.buttonDiameter + Self.buttonSpacing) - Self.buttonSpacing
         let top = widget.height >= height ? widget.minY : widget.midY - height / 2
         let out = Self.buttonGap + Self.buttonDiameter / 2
