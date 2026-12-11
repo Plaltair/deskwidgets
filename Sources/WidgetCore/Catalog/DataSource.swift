@@ -116,10 +116,10 @@ public struct DataOption: Identifiable, Equatable, Sendable {
             let valid = value.contains { $0.isLetter || $0.isNumber }
                 && value.count <= 80
                 && value.allSatisfy { $0.isLetter || $0.isNumber || " ',.-".contains($0) }
-            return valid ? nil : "\(title) can only have letters, numbers, spaces, apostrophes, commas, dots and dashes"
+            return valid ? nil : L("%@ can only have letters, numbers, spaces, apostrophes, commas, dots and dashes", title)
         case .wholeNumber(let range):
             if let n = Int(value), range.contains(n) { return nil }
-            return "\(title) must be a whole number from \(range.lowerBound) to \(range.upperBound)"
+            return L("%@ must be a whole number from %lld to %lld", title, range.lowerBound, range.upperBound)
         }
     }
 }

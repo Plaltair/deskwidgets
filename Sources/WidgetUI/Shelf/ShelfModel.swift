@@ -22,9 +22,15 @@ struct ShelfItem: Identifiable {
 @MainActor
 final class ShelfModel: ObservableObject {
     enum Filter: String, CaseIterable {
-        case all = "All Widgets"
-        case onDesktop = "On Desktop"
-        case unused = "Not Used"
+        case all, onDesktop, unused
+
+        var title: String {
+            switch self {
+            case .all: return L("All Widgets")
+            case .onDesktop: return L("On Desktop")
+            case .unused: return L("Not Used")
+            }
+        }
     }
 
     @Published var items: [ShelfItem] = []

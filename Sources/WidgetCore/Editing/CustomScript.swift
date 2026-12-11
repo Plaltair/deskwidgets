@@ -64,10 +64,10 @@ public enum CustomScriptError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .unreadable(let name): return "\(name) cannot be read"
-        case .tooBig(let name): return "\(name) is too big to be a script"
-        case .notAScript(let name): return "\(name) is not a script: its first line must start with #! (such as #!/bin/sh)"
-        case .notExecutable(let path): return "The script is not executable (run: chmod +x \(path))"
+        case .unreadable(let name): return L("%@ cannot be read", name)
+        case .tooBig(let name): return L("%@ is too big to be a script", name)
+        case .notAScript(let name): return L("%@ is not a script: its first line must start with #! (such as #!/bin/sh)", name)
+        case .notExecutable(let path): return L("The script is not executable (run: chmod +x %@)", path)
         }
     }
 }
@@ -75,7 +75,7 @@ public enum CustomScriptError: Error, Equatable, LocalizedError {
 extension DataSource {
     /// Describes what a script of the user's own printed, so the editor can offer its values by name.
     public static func describing(_ output: TemplateValue, scriptName: String) -> DataSource {
-        DataSource(id: "custom-script", title: scriptName, summary: "Your own script", symbol: "terminal",
+        DataSource(id: "custom-script", title: scriptName, summary: L("Your own script"), symbol: "terminal",
                    script: scriptName, interval: 5, fields: fields(of: output, path: "", depth: 0))
     }
 
@@ -89,7 +89,7 @@ extension DataSource {
             }
             if case .array(let entries) = child {
                 var items = fields(of: entries.first ?? .null, path: "item", depth: 1)
-                if items.isEmpty { items = [DataField("item", "Entry", .text)] }
+                if items.isEmpty { items = [DataField("item", L("Entry"), .text)] }
                 return [DataField(full, full, .list(itemFields: items))]
             }
             return [DataField(full, full, kind(of: child, named: key))]

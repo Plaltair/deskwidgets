@@ -236,7 +236,7 @@ struct BarView: View {
             .frame(minWidth: 60, minHeight: spec.height, maxHeight: spec.height)
             .animation(context.animation, value: fraction)
             .accessibilityElement()
-            .accessibilityValue(Text("\(Int((fraction * 100).rounded())) percent"))
+            .accessibilityValue(Text(L("%lld percent", Int((fraction * 100).rounded()))))
     }
 }
 
@@ -266,7 +266,7 @@ struct GaugeView: View {
         .frame(width: spec.size, height: spec.size)
         .animation(context.animation, value: fraction)
         .accessibilityElement()
-        .accessibilityValue(Text("\(Int((fraction * 100).rounded())) percent"))
+        .accessibilityValue(Text(L("%lld percent", Int((fraction * 100).rounded()))))
     }
 }
 
@@ -309,7 +309,7 @@ struct ImageNodeView: View {
             // Missing file, or a path outside the widget's folder.
             Image(systemName: "photo")
                 .foregroundStyle(.secondary)
-                .accessibilityLabel(Text("Image not found"))
+                .accessibilityLabel(Text(L("Image not found")))
         }
     }
 
@@ -484,8 +484,8 @@ struct SparklineView: View {
         }
         .frame(width: width, height: height)
         .accessibilityElement()
-        .accessibilityLabel("Trend")
-        .accessibilityValue(numbers.last.map { TemplateValue.number($0).displayString } ?? "no data")
+        .accessibilityLabel(L("Trend"))
+        .accessibilityValue(numbers.last.map { TemplateValue.number($0).displayString } ?? L("No numbers yet"))
     }
 }
 

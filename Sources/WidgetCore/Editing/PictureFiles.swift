@@ -85,8 +85,8 @@ public enum PictureError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .unreadable(let name): return "\(name) cannot be read"
-        case .tooBig(let name): return "\(name) is too big for a widget (20 MB at most)"
+        case .unreadable(let name): return L("%@ cannot be read", name)
+        case .tooBig(let name): return L("%@ is too big for a widget (20 MB at most)", name)
         }
     }
 }

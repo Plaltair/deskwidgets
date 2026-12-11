@@ -45,6 +45,7 @@ If your change is one users will notice, add a line under **Unreleased** in [CHA
 - Yams is the only dependency. Please do not add another without discussing it first.
 - Keep idle cost low: no polling where an event exists, no work while nothing changed.
 - Anything visible should respect VoiceOver, Reduce Motion and Increase Contrast.
+- Text the user reads goes through `L("…")` and the string catalogs, never a bare literal in a view or a menu; run `python3 Tools/update-strings.py` after changing it (details in `AGENTS.md`). The tests fail if a catalog is out of date.
 - Add tests with your change. Parser changes need a test for the error message too.
 - Scripts must never need the network by default, and the engine must not make network requests.
 

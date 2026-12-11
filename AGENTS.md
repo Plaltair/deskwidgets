@@ -42,12 +42,25 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 
 - Distribution: `.github/workflows/{ci,release}.yml` run on the `xcode-27` runner; `Tools/release.sh <version>` builds the disk image, and `Tools/publish.sh <version>` tests, builds and creates the draft release from the Mac (see `docs/releasing.md`). The hardened runtime needs `packaging/DeskWidgets.entitlements` (Apple events, calendar) plus the usage descriptions in the project, or scripts are refused without a prompt.
 
+## Text the user reads
+
+Every word the user sees (menus, windows, buttons, tooltips, alerts, the editor, template and data names, messages shown in the editor or the *Errors* menu) lives in a string catalog, never as a bare literal in the code. For now the app is in English only; the catalogs are there so a language can be added without touching the code.
+
+- Write `L("Rounded corners")`, a module-private function that looks the text up in that module's `Localizable.xcstrings` (`Sources/WidgetCore/Localization.swift`, `Sources/WidgetUI/Localization.swift`, `deskwidgets/Localization.swift`). **The key is the English text.** A missing translation shows English.
+- Do not write `Text("…")`, `Button("…")`, `Toggle("…")`, `.help("…")`, `NSMenuItem(title: "…")`, `alert.messageText = "…"` and the like: SwiftUI would look the text up in the app's bundle, not the module's. Use `Text(L("…"))`, `Button(L("…")) { }`. `LocalizationTests` fails on a bare literal.
+- Numbers and names go in as arguments with a format specifier in the key, never by interpolation (`L` takes a `StaticString`, so interpolation does not compile): `L("Items: %lld", count)`, `L("Open %@", name)`, `L("%lld%% visible", percent)`. Reword the text rather than build a sentence from pieces: word order differs between languages.
+- A list of choices (an enum with names to show) gets a `title` property that returns `L(…)`; do not use `rawValue` as the shown text.
+- Text a user sees on a screen belongs in a catalog; text for **files and scripts** does not: parser and validator messages, the script runner's errors, CLI output, YAML keys, SF Symbol names, data keys, identifiers and logs stay plain English. They quote YAML and are asserted by tests.
+- After adding, changing or removing text run `python3 Tools/update-strings.py` (it rewrites the three catalogs from the `L("…")` calls; `--check` only reports). Two keys that differ only in case or punctuation make Xcode generate the same symbol and fail the build: the script warns, reword one.
+- To add a language later: translate the keys in the catalogs in Xcode (String Catalog editor), add the language to the project's `knownRegions`; no code changes.
+
 ## Workflow
 
 - Work in small steps: plan, build, test, update docs (and `CHANGELOG.md` for changes users notice), commit once per feature, then summarize what works, what is missing and a recommendation.
 - Stay on the current branch (`main`) unless told otherwise. Do not push.
 - Verify UI changes in the real app, not only in tests: run the built `DeskWidgets.app` with `XDG_CONFIG_HOME` pointing at a temporary config, and capture windows with `screencapture -x -o -l <windowID>`. Never touch the user's `~/.config/deskwidgets` for experiments.
 - Do not run `brew install` or other global installs; tell the user what is needed instead.
+- New text for the user goes through `L("…")` and the catalogs (see "Text the user reads"); run `python3 Tools/update-strings.py`.
 - Commit messages end with the `Co-Authored-By` trailer given by the session's attribution reminder.
 
 ## Status

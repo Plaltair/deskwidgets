@@ -21,19 +21,19 @@ public struct DiagnosticsView: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if current.isEmpty {
-                Text("No widget with a script is running.").foregroundStyle(.secondary)
+                Text(L("No widget with a script is running.")).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Table(current) {
-                    TableColumn("Widget") { Text($0.name).fontWeight(.medium) }.width(min: 100, ideal: 130)
-                    TableColumn("Every") { Text(seconds($0.interval)) }.width(52)
-                    TableColumn("Busy") { Text(percent($0.busyShare)).monospacedDigit() }.width(52)
-                    TableColumn("Average") { Text($0.stats.averageRunTime.map(milliseconds) ?? "–").monospacedDigit() }.width(70)
-                    TableColumn("Longest") { Text($0.stats.runs > 0 ? milliseconds($0.stats.longestRunTime) : "–").monospacedDigit() }.width(70)
-                    TableColumn("Waited") { Text($0.stats.averageWait.map(milliseconds) ?? "–").monospacedDigit() }.width(66)
-                    TableColumn("Runs") { Text("\($0.stats.runs)").monospacedDigit() }.width(56)
-                    TableColumn("Skipped") { Text("\($0.stats.skipped)").monospacedDigit() }.width(60)
-                    TableColumn("Errors") { Text("\($0.stats.failures)").monospacedDigit()
+                    TableColumn(L("Widget")) { Text($0.name).fontWeight(.medium) }.width(min: 100, ideal: 130)
+                    TableColumn(L("Every")) { Text(seconds($0.interval)) }.width(52)
+                    TableColumn(L("Busy")) { Text(percent($0.busyShare)).monospacedDigit() }.width(52)
+                    TableColumn(L("Average")) { Text($0.stats.averageRunTime.map(milliseconds) ?? "–").monospacedDigit() }.width(70)
+                    TableColumn(L("Longest")) { Text($0.stats.runs > 0 ? milliseconds($0.stats.longestRunTime) : "–").monospacedDigit() }.width(70)
+                    TableColumn(L("Waited")) { Text($0.stats.averageWait.map(milliseconds) ?? "–").monospacedDigit() }.width(66)
+                    TableColumn(L("Runs")) { Text("\($0.stats.runs)").monospacedDigit() }.width(56)
+                    TableColumn(L("Skipped")) { Text("\($0.stats.skipped)").monospacedDigit() }.width(60)
+                    TableColumn(L("Errors")) { Text("\($0.stats.failures)").monospacedDigit()
                         .foregroundStyle($0.stats.failures > 0 ? Color.red : Color.secondary) }.width(52)
                 }
             }
@@ -52,19 +52,19 @@ public struct DiagnosticsView: View {
 
     private var summary: String {
         let total = current.reduce(0) { $0 + $1.busyShare }
-        let limitText = limit > 0 ? "at most \(limit) at once" : "no limit"
-        return "Busy is the share of time a script is running (together \(percent(total)) of one core, at most). "
-            + "Now \(now.running) running, \(now.waiting) waiting (\(limitText)). "
-            + "Waited is the time spent in the queue; Skipped counts reads that were late because the last one was still running. "
-            + "To cost less: raise `interval`, or make the script faster."
+        let limitText = limit > 0 ? L("at most %lld at once", limit) : L("no limit")
+        return L("Busy is the share of time a script is running (together %@ of one core, at most).", percent(total)) + " "
+            + L("Now %lld running, %lld waiting (%@).", now.running, now.waiting, limitText) + " "
+            + L("Waited is the time spent in the queue; Skipped counts reads that were late because the last one was still running.") + " "
+            + L("To cost less: raise `interval`, or make the script faster.")
     }
 
     private func seconds(_ value: TimeInterval) -> String {
-        value >= 60 ? "\(Int(value / 60)) min" : value == value.rounded() ? "\(Int(value)) s" : String(format: "%.1f s", value)
+        value >= 60 ? L("%lld min", Int(value / 60)) : value == value.rounded() ? L("%lld s", Int(value)) : L("%.1f s", value)
     }
 
     private func milliseconds(_ value: TimeInterval) -> String {
-        value >= 1 ? String(format: "%.1f s", value) : "\(Int((value * 1000).rounded())) ms"
+        value >= 1 ? L("%.1f s", value) : L("%lld ms", Int((value * 1000).rounded()))
     }
 
     private func percent(_ value: Double) -> String {

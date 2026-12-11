@@ -38,7 +38,7 @@ final class FolderModel: ObservableObject {
                 guard let self, self.spec == spec else { return }
                 switch result {
                 case .success(let contents): self.contents = contents; self.failure = nil
-                case .failure: self.contents = nil; self.failure = "Can't read this folder."
+                case .failure: self.contents = nil; self.failure = L("Can't read this folder.")
                 }
             }
         }
@@ -86,18 +86,18 @@ struct FolderNodeView: View {
     @ViewBuilder private var content: some View {
         if let contents = model.contents {
             if contents.entries.isEmpty {
-                note("This folder is empty.")
+                note(L("This folder is empty."))
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     switch spec.view {
                     case .list: ForEach(contents.entries) { row($0) }
                     case .grid: grid(contents.entries)
                     }
-                    if contents.more > 0 { note("+ \(contents.more) more") }
+                    if contents.more > 0 { note(L("+ %lld more", contents.more)) }
                 }
             }
         } else if let failure = model.failure {
-            note("\(failure) Allow access in System Settings › Privacy & Security › Files and Folders.")
+            note(L("%@ Allow access in System Settings › Privacy & Security › Files and Folders.", failure))
         } else {
             note("")
         }
@@ -177,7 +177,7 @@ private struct DropCopy: ViewModifier {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
                             .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay { Text("Drop to copy here").font(.system(size: 12, weight: .medium)).foregroundStyle(Color.accentColor) }
+                            .overlay { Text(L("Drop to copy here")).font(.system(size: 12, weight: .medium)).foregroundStyle(Color.accentColor) }
                     }
                 }
                 .padding(-6)
@@ -219,9 +219,9 @@ private struct EntryBehavior: ViewModifier {
             .onTapGesture { context.perform?(ButtonInvocation(action: .openPath(entry.url.path))) }
             .onDrag { NSItemProvider(object: entry.url as NSURL) }
             .contextMenu {
-                Button("Open") { context.perform?(ButtonInvocation(action: .openPath(entry.url.path))) }
-                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) }
-                Button("Copy Path") {
+                Button(L("Open")) { context.perform?(ButtonInvocation(action: .openPath(entry.url.path))) }
+                Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([entry.url]) }
+                Button(L("Copy Path")) {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(entry.url.path, forType: .string)
                 }

@@ -108,15 +108,15 @@ public enum Placement {
         let visible = visibleFraction(of: frame, in: visibleFrame)
         // A widget slightly cut by the edge is almost always a sign mistake, so any real overflow counts.
         guard visible < 0.995 else { return nil }
-        let state = visible == 0 ? "is outside the screen" : "is partly outside the screen (\(Int((visible * 100).rounded()))% visible)"
-        var hint = "Offsets are measured from the anchor: positive x moves right, positive y moves down."
+        let state = visible == 0 ? L("is outside the screen") : L("is partly outside the screen (%lld%% visible)", Int((visible * 100).rounded()))
+        var hint = L("Offsets are measured from the anchor: positive x moves right, positive y moves down.")
         switch anchor {
         case .bottomLeft where offset.y > 0, .bottomRight where offset.y > 0, .bottomCenter where offset.y > 0:
-            hint = "On a bottom anchor, a positive y moves down, off the screen: use a negative y."
+            hint = L("On a bottom anchor, a positive y moves down, off the screen: use a negative y.")
         case .topRight where offset.x > 0, .bottomRight where offset.x > 0, .rightCenter where offset.x > 0:
-            hint = "On a right anchor, a positive x moves right, off the screen: use a negative x."
+            hint = L("On a right anchor, a positive x moves right, off the screen: use a negative x.")
         default: break
         }
-        return "\(name): the widget \(state) (position \(anchor.rawValue), offset x \(Int(offset.x)), y \(Int(offset.y))). \(hint)"
+        return L("%@: the widget %@ (position %@, offset x %lld, y %lld). %@", name, state, anchor.rawValue, Int(offset.x), Int(offset.y), hint)
     }
 }

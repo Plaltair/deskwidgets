@@ -23,7 +23,7 @@ struct WidgetShelfView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 4) {
-            TextField("Search widgets", text: $model.search)
+            TextField(L("Search widgets"), text: $model.search)
                 .textFieldStyle(.roundedBorder)
                 .padding(.bottom, 8)
             ForEach(ShelfModel.Filter.allCases, id: \.self) { filter in
@@ -31,7 +31,7 @@ struct WidgetShelfView: View {
                     model.filter = filter
                 } label: {
                     HStack {
-                        Text(filter.rawValue)
+                        Text(filter.title)
                         Spacer()
                         Text("\(model.count(filter))").foregroundStyle(.secondary)
                     }
@@ -64,12 +64,12 @@ struct WidgetShelfView: View {
 
     private var footer: some View {
         HStack {
-            Text("Drag a widget to the desktop · Drag it back here to remove it")
+            Text(L("Drag a widget to the desktop · Drag it back here to remove it"))
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
             Spacer()
             Button(action: model.onDone) {
-                Text("Done")
+                Text(L("Done"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 18)
@@ -78,7 +78,7 @@ struct WidgetShelfView: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .help("Finish (Esc)")
+            .help(L("Finish (Esc)"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -89,7 +89,7 @@ struct WidgetShelfView: View {
     private var dropHint: some View {
         ZStack {
             Color.black.opacity(0.65)
-            Label("Release to remove from the desktop", systemImage: "minus.circle.fill")
+            Label(L("Release to remove from the desktop"), systemImage: "minus.circle.fill")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
         }
@@ -128,14 +128,14 @@ private struct ShelfCard: View {
         .onTapGesture { model.onToggle(item) }
         .gesture(DragGesture(minimumDistance: 6).onChanged { _ in model.onDrag(item.name) })
         .contextMenu {
-            Button(item.isOnDesktop ? "Remove from Desktop" : "Add to Desktop") { model.onToggle(item) }
-            Button("Edit…") { model.onEdit(item.name) }
+            Button(item.isOnDesktop ? L("Remove from Desktop") : L("Add to Desktop")) { model.onToggle(item) }
+            Button(L("Edit…")) { model.onEdit(item.name) }
             Divider()
-            Button("Move to Trash…", role: .destructive) { model.onDelete(item.name) }
+            Button(L("Move to Trash…"), role: .destructive) { model.onDelete(item.name) }
         }
-        .help(item.isOnDesktop ? "Click to remove it from the desktop" : "Click or drag to add it to the desktop")
+        .help(item.isOnDesktop ? L("Click to remove it from the desktop") : L("Click or drag to add it to the desktop"))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.name + (item.isOnDesktop ? ", on the desktop" : ""))
+        .accessibilityLabel(item.isOnDesktop ? L("%@, on the desktop", item.name) : item.name)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.onToggle(item) }
     }
@@ -168,7 +168,7 @@ private struct ShelfPreview: View {
         if item.lacksData {
             VStack(spacing: 6) {
                 Image(systemName: "square.dashed").font(.system(size: 24))
-                Text("Add it to see it").font(.system(size: 10))
+                Text(L("Add it to see it")).font(.system(size: 10))
             }
             .foregroundStyle(.secondary)
         } else {
@@ -208,7 +208,7 @@ private struct NewWidgetCard: View {
                     .frame(maxWidth: .infinity)
                     .overlay(RoundedRectangle(cornerRadius: 12)
                         .strokeBorder(.white.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
-                Text("New Widget…").font(.system(size: 12))
+                Text(L("New Widget…")).font(.system(size: 12))
             }
             .contentShape(Rectangle())
         }

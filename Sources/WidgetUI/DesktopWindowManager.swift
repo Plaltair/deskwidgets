@@ -579,7 +579,7 @@ public final class DesktopWindowManager {
         let overlay = guides ?? GuideOverlay()
         guides = overlay
         overlay.show(lines, widget: content,
-                     label: "x \(Int(offset.x))  y \(Int(offset.y))" + (snapping ? "   ⌘ to move freely" : ""),
+                     label: L("x %lld  y %lld", Int(offset.x), Int(offset.y)) + (snapping ? L("   ⌘ to move freely") : ""),
                      on: visible)
     }
 
@@ -604,7 +604,7 @@ public final class DesktopWindowManager {
         resizing = current
         entry.panel.setFrame(Placement.windowFrame(contentFrame: content, margins: windowMargins(entry)), display: true)
 
-        func name(_ side: Double?) -> String { side.map { "\(Int($0))" } ?? "Auto" }
+        func name(_ side: Double?) -> String { side.map { "\(Int($0))" } ?? L("Auto") }
         let overlay = guides ?? GuideOverlay()
         guides = overlay
         overlay.show([], widget: content, label: "\(name(current.width)) × \(name(current.height))", on: visible)

@@ -49,9 +49,9 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         if model?.hasEdits == true {
             bringForward()
             let alert = NSAlert()
-            alert.messageText = "Discard the changes in the open editor?"
-            alert.addButton(withTitle: "Keep Editing")
-            alert.addButton(withTitle: "Discard Changes")
+            alert.messageText = L("Discard the changes in the open editor?")
+            alert.addButton(withTitle: L("Keep Editing"))
+            alert.addButton(withTitle: L("Discard Changes"))
             if alert.runModal() != .alertSecondButtonReturn { return false }
         }
         window?.close()
@@ -79,7 +79,7 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         let (model, controller) = makeModel(editing: widget)
         let window = EditorWindow(contentViewController: controller)
         window.model = model
-        window.title = widget.map { "Edit \($0.name)" } ?? "New Widget"
+        window.title = widget.map { L("Edit %@", $0.name) } ?? L("Create Widget")
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 1000, height: 640))
         window.isReleasedWhenClosed = false

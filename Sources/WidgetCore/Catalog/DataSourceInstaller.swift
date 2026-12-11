@@ -8,7 +8,7 @@ public enum DataSourceError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidOption(let message): return message
-        case .missingScript(let name): return "the script \(name) is missing from DeskWidgets"
+        case .missingScript(let name): return L("the script %@ is missing from DeskWidgets", name)
         case .io(let message): return message
         }
     }

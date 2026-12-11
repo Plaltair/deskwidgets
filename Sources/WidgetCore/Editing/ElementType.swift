@@ -8,20 +8,20 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .text: return "Text"
-        case .icon: return "Icon"
-        case .bar: return "Progress bar"
-        case .gauge: return "Ring"
-        case .chart: return "Line chart"
-        case .button: return "Button"
-        case .field: return "Text field"
-        case .folder: return "Folder"
-        case .image: return "Picture"
-        case .list: return "List"
-        case .row: return "Row"
-        case .column: return "Column"
-        case .layers: return "Layers"
-        case .spacer: return "Flexible space"
+        case .text: return L("Text")
+        case .icon: return L("Icon")
+        case .bar: return L("Progress bar")
+        case .gauge: return L("Ring")
+        case .chart: return L("Line chart")
+        case .button: return L("Button")
+        case .field: return L("Text field")
+        case .folder: return L("Folder")
+        case .image: return L("Picture")
+        case .list: return L("List")
+        case .row: return L("Row")
+        case .column: return L("Column")
+        case .layers: return L("Layers")
+        case .spacer: return L("Flexible space")
         }
     }
 
@@ -78,7 +78,7 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         let number = source?.numberFields.first?.value ?? "50"
         switch self {
         case .text:
-            return LayoutNode(.text(TextSpec(value: source?.fields.first(where: \.isReadable)?.text ?? "Text")))
+            return LayoutNode(.text(TextSpec(value: source?.fields.first(where: \.isReadable)?.text ?? L("Text"))))
         case .icon:
             return LayoutNode(.icon(IconSpec(name: source?.symbol ?? "star.fill", size: 24)))
         case .bar:
@@ -88,7 +88,7 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .chart:
             return LayoutNode(.sparkline(SparklineSpec(value: number, min: 0, max: 100, fill: true)))
         case .button:
-            return LayoutNode(.button(ButtonSpec(icon: "arrow.clockwise", help: "Refresh", action: .refresh)))
+            return LayoutNode(.button(ButtonSpec(icon: "arrow.clockwise", help: L("Refresh"), action: .refresh)))
         case .field:
             return LayoutNode(.field(FieldSpec(script: "")))
         case .folder:

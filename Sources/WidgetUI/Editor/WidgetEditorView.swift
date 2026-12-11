@@ -9,8 +9,14 @@ struct WidgetEditorView: View {
     let onSave: () -> Void
     let onCancel: () -> Void
 
-    private enum Sidebar: String, CaseIterable { case templates = "Templates", elements = "Elements" }
-    private enum Panel: String, CaseIterable { case element = "Element", widget = "Widget" }
+    private enum Sidebar: String, CaseIterable, Titled {
+        case templates, elements
+        var title: String { self == .templates ? L("Templates") : L("Elements") }
+    }
+    private enum Panel: String, CaseIterable, Titled {
+        case element, widget
+        var title: String { self == .element ? L("Element") : L("Widget") }
+    }
 
     @State private var sidebar: Sidebar
     @State private var panel = Panel.element
@@ -29,7 +35,7 @@ struct WidgetEditorView: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    if model.original == nil { switcher("Left panel", Sidebar.allCases, $sidebar) }
+                    if model.original == nil { switcher(L("Left panel"), Sidebar.allCases, $sidebar) }
                     switch sidebar {
                     case .templates: gallery
                     case .elements: ElementsSidebar(model: model)
@@ -40,7 +46,7 @@ struct WidgetEditorView: View {
                 PreviewArea(model: model).frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
                 Divider()
                 VStack(spacing: 0) {
-                    if sidebar == .elements { switcher("Right panel", Panel.allCases, $panel) }
+                    if sidebar == .elements { switcher(L("Right panel"), Panel.allCases, $panel) }
                     if sidebar == .elements && panel == .element {
                         ElementInspector(model: model)
                     } else {
@@ -53,23 +59,22 @@ struct WidgetEditorView: View {
             bottomBar
         }
         .frame(minWidth: 940, minHeight: 580)
-        .confirmationDialog("Start over from another template?",
+        .confirmationDialog(L("Start over from another template?"),
                             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } })) {
-            Button("Discard My Changes", role: .destructive) {
+            Button(L("Discard My Changes"), role: .destructive) {
                 if let pending { model.select(pending) }
                 pending = nil
             }
-            Button("Cancel", role: .cancel) { pending = nil }
+            Button(L("Cancel"), role: .cancel) { pending = nil }
         } message: {
-            Text("The changes you made to the elements will be lost.")
+            Text(L("The changes you made to the elements will be lost."))
         }
     }
 
-    private func switcher<Value: RawRepresentable & Hashable>(_ title: String, _ values: [Value],
-                                                              _ selection: Binding<Value>) -> some View
-    where Value.RawValue == String {
+    private func switcher<Value: Titled & Hashable>(_ title: String, _ values: [Value],
+                                                    _ selection: Binding<Value>) -> some View {
         Picker(title, selection: selection) {
-            ForEach(values, id: \.self) { Text($0.rawValue).tag($0) }
+            ForEach(values, id: \.self) { Text($0.title).tag($0) }
         }
         .pickerStyle(.segmented)
         .labelsHidden()
@@ -90,7 +95,7 @@ struct WidgetEditorView: View {
                 }
             })
         return List(selection: selection) {
-            galleryRow("Blank widget", "Build it element by element", "plus.square.dashed")
+            galleryRow(L("Blank widget"), L("Build it element by element"), "plus.square.dashed")
                 .tag(Self.blankID)
             ForEach(WidgetTemplate.all) { template in
                 galleryRow(template.title, template.summary, template.symbol).tag(template.id)
@@ -116,26 +121,26 @@ struct WidgetEditorView: View {
     }
 
     private var saveTitle: String {
-        guard let original = model.original else { return "Add to Desktop" }
-        return original.canOverwrite ? "Save" : "Save a Copy"
+        guard let original = model.original else { return L("Add to Desktop") }
+        return original.canOverwrite ? L("Save") : L("Save a Copy")
     }
 
     private var bottomBar: some View {
         HStack {
             ControlGroup {
-                Button { model.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                Button { model.undo() } label: { Label(L("Undo"), systemImage: "arrow.uturn.backward") }
                     .disabled(!model.canUndo)
-                    .help("Undo (⌘Z)")
-                Button { model.redo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
+                    .help(L("Undo (⌘Z)"))
+                Button { model.redo() } label: { Label(L("Redo"), systemImage: "arrow.uturn.forward") }
                     .disabled(!model.canRedo)
-                    .help("Redo (⇧⌘Z)")
+                    .help(L("Redo (⇧⌘Z)"))
             }
             .labelStyle(.iconOnly)
             .fixedSize()
             if let original = model.original, !original.canOverwrite,
                model.errorMessage == nil, model.layoutProblem == nil {
-                Text("\(original.file.lastPathComponent) was written by hand, so it stays as it is. "
-                     + "The copy takes its place on the desktop.")
+                Text(L("%@ was written by hand, so it stays as it is. The copy takes its place on the desktop.",
+                       original.file.lastPathComponent))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -146,7 +151,7 @@ struct WidgetEditorView: View {
                     .lineLimit(2)
             }
             Spacer()
-            Button("Cancel", action: onCancel).keyboardShortcut(.cancelAction)
+            Button(L("Cancel"), action: onCancel).keyboardShortcut(.cancelAction)
             Button(saveTitle, action: onSave)
                 .keyboardShortcut(.defaultAction)
                 .disabled(!model.canSave)
@@ -183,7 +188,7 @@ private struct PreviewArea: View {
                         .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Show Live Data") { model.allowLiveData() }
+                    Button(L("Show Live Data")) { model.allowLiveData() }
                 }
                 .padding(12)
             } else if let preview = model.preview {
@@ -318,15 +323,15 @@ private struct EditorSettings: View {
 
     var body: some View {
         Form {
-            Section("Data") {
-                Picker("Show", selection: dataChoice) {
-                    Text("No data").tag(Self.noData)
+            Section(L("Data")) {
+                Picker(L("Show"), selection: dataChoice) {
+                    Text(L("No data")).tag(Self.noData)
                     ForEach(DataCatalog.all) { Text($0.title).tag($0.id) }
                     Divider()
-                    Text("My own script…").tag(Self.scriptData)
+                    Text(L("My own script…")).tag(Self.scriptData)
                     // A template or widget with a script of its own, outside the catalog.
                     if model.hasOwnData {
-                        Text(model.original == nil ? "The template's own" : "Its own script").tag(Self.templateData)
+                        Text(model.original == nil ? L("The template's own") : L("Its own script")).tag(Self.templateData)
                     }
                 }
                 if let script = model.customScript { scriptSettings(script) }
@@ -338,7 +343,7 @@ private struct EditorSettings: View {
                     if let problem = model.optionProblem {
                         Text(problem).font(.caption).foregroundStyle(.red)
                     } else if model.isPreviewOutdated {
-                        Button("Update Preview") { model.reloadPreview() }
+                        Button(L("Update Preview")) { model.reloadPreview() }
                     }
                     // While the preview is asking for consent, it shows the notice itself.
                     if let notice = source.notice, !model.isAskingForLiveData {
@@ -347,42 +352,42 @@ private struct EditorSettings: View {
                 }
             }
 
-            Section("Dimensions") {
-                dimension("Width", \.width, start: 220)
-                dimension("Height", \.height, start: 140)
+            Section(L("Dimensions")) {
+                dimension(fixed: L("Fixed width"), points: L("Width in points"), \.width, start: 220)
+                dimension(fixed: L("Fixed height"), points: L("Height in points"), \.height, start: 140)
             }
 
-            Section("Appearance") {
-                SliderRow("Size", value: sizePercent,
+            Section(L("Appearance")) {
+                SliderRow(L("Size"), value: sizePercent,
                           in: (WidgetCustomization.scaleRange.lowerBound * 100)...(WidgetCustomization.scaleRange.upperBound * 100),
                           step: 1, unit: "%")
-                Picker("Background", selection: backgroundKind) {
-                    ForEach(BackgroundKind.allCases) { Text($0.rawValue).tag($0) }
+                Picker(L("Background"), selection: backgroundKind) {
+                    ForEach(BackgroundKind.allCases) { Text($0.title).tag($0) }
                 }
                 if case .color = model.customization.background {
-                    ColorPicker("Background color", selection: backgroundColor)
+                    ColorPicker(L("Background color"), selection: backgroundColor)
                 }
                 if model.customization.background != .none {
-                    SliderRow("Corners", value: $model.customization.cornerRadius, in: 0...40, step: 1)
+                    SliderRow(L("Corners"), value: $model.customization.cornerRadius, in: 0...40, step: 1)
                 }
-                Toggle("Custom accent color", isOn: usesAccent)
+                Toggle(L("Custom accent color"), isOn: usesAccent)
                 if model.customization.accent != nil {
-                    ColorPicker("Accent color", selection: accentColor, supportsOpacity: false)
+                    ColorPicker(L("Accent color"), selection: accentColor, supportsOpacity: false)
                 }
             }
 
-            Section("Position on screen") {
+            Section(L("Position on screen")) {
                 PositionPicker(position: $model.customization.position)
                 if ![.topCenter, .center, .bottomCenter].contains(model.customization.position) {
-                    distance("From the side", $model.customization.horizontalDistance)
+                    distance(L("From the side"), $model.customization.horizontalDistance)
                 }
                 if ![.leftCenter, .center, .rightCenter].contains(model.customization.position) {
-                    distance("From top or bottom", $model.customization.verticalDistance)
+                    distance(L("From top or bottom"), $model.customization.verticalDistance)
                 }
             }
 
-            Section("Name") {
-                TextField("Name", text: $model.customization.name)
+            Section(L("Name")) {
+                TextField(L("Name"), text: $model.customization.name)
                     .labelsHidden()
                     // Renaming would leave the old file behind.
                     .disabled(model.original?.canOverwrite == true)
@@ -395,46 +400,46 @@ private struct EditorSettings: View {
     }
 
     @ViewBuilder private func scriptSettings(_ script: CustomScript) -> some View {
-        LabeledContent("File") {
+        LabeledContent(L("File")) {
             HStack {
                 Text(script.name).lineLimit(1).truncationMode(.middle).help(script.file.path)
-                Button("Change…") { chooseScript() }
+                Button(L("Change…")) { chooseScript() }
             }
         }
-        DisclosureGroup("Advanced") {
+        DisclosureGroup(L("Advanced")) {
             // Read by itself as JSON or name=value lines; these are for the other ways to print.
-            Picker("It prints", selection: Binding(get: { model.base.source?.format ?? .auto },
+            Picker(L("It prints"), selection: Binding(get: { model.base.source?.format ?? .auto },
                                                    set: { model.setScript(format: $0) })) {
-                Text("Automatic").tag(SourceFormat.auto)
-                Text("JSON").tag(SourceFormat.json)
-                Text("name=value lines").tag(SourceFormat.keys)
-                Text("Plain text").tag(SourceFormat.text)
-                Text("A list, one per line").tag(SourceFormat.lines)
+                Text(L("Automatic")).tag(SourceFormat.auto)
+                Text(L("JSON")).tag(SourceFormat.json)
+                Text(L("name=value lines")).tag(SourceFormat.keys)
+                Text(L("Plain text")).tag(SourceFormat.text)
+                Text(L("A list, one per line")).tag(SourceFormat.lines)
             }
         }
         let current = model.base.source?.interval ?? 5
-        Picker("Run it every", selection: Binding(get: { current }, set: { model.setScript(interval: $0) })) {
+        Picker(L("Run it every"), selection: Binding(get: { current }, set: { model.setScript(interval: $0) })) {
             ForEach(Self.intervals, id: \.seconds) { Text($0.title).tag($0.seconds) }
             // An interval written by hand that the list does not have.
             if !Self.intervals.contains(where: { $0.seconds == current }) {
-                Text("\(current.formatted()) seconds").tag(current)
+                Text(L("%@ seconds", current.formatted())).tag(current)
             }
         }
         Text(script.pathInWidgetsFolder == nil
-             ? "A copy is saved with your widgets: later changes to the original file are not picked up."
-             : "The script is in your widgets folder and is used from there.")
+             ? L("A copy is saved with your widgets: later changes to the original file are not picked up.")
+             : L("The script is in your widgets folder and is used from there."))
             .font(.caption).foregroundStyle(.secondary)
     }
 
-    private static let intervals: [(title: String, seconds: TimeInterval)] = [
-        ("Second", 1), ("5 seconds", 5), ("30 seconds", 30), ("Minute", 60),
-        ("5 minutes", 300), ("15 minutes", 900), ("Hour", 3600),
-    ]
+    private static var intervals: [(title: String, seconds: TimeInterval)] { [
+        (L("Second"), 1), (L("5 seconds"), 5), (L("30 seconds"), 30), (L("Minute"), 60),
+        (L("5 minutes"), 300), (L("15 minutes"), 900), (L("Hour"), 3600),
+    ] }
 
     private func chooseScript() {
         let panel = NSOpenPanel()
-        panel.message = "Choose a script that prints your data"
-        panel.prompt = "Use Script"
+        panel.message = L("Choose a script that prints your data")
+        panel.prompt = L("Use Script")
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         if panel.runModal() == .OK, let file = panel.url { model.useScript(file) }
@@ -446,13 +451,13 @@ private struct EditorSettings: View {
     }
 
     /// A switch between "as big as the content" and an exact number of points.
-    @ViewBuilder private func dimension(_ title: String, _ side: WritableKeyPath<Style, Double?>,
+    @ViewBuilder private func dimension(fixed: String, points: String, _ side: WritableKeyPath<Style, Double?>,
                                         start: Double) -> some View {
-        Toggle("Fixed \(title.lowercased())", isOn: Binding(
+        Toggle(fixed, isOn: Binding(
             get: { model[size: side] != nil },
             set: { model[size: side] = $0 ? start : nil }))
         if let current = model[size: side] {
-            TextField("\(title) in points", value: Binding(get: { current }, set: { model[size: side] = $0 }),
+            TextField(points, value: Binding(get: { current }, set: { model[size: side] = $0 }),
                       format: .number)
         }
     }
@@ -472,9 +477,17 @@ private struct EditorSettings: View {
     }
 
     private enum BackgroundKind: String, CaseIterable, Identifiable {
-        case original = "As designed", darkGlass = "Dark glass", lightGlass = "Light glass",
-             color = "Color", none = "None"
+        case original, darkGlass, lightGlass, color, none
         var id: Self { self }
+        var title: String {
+            switch self {
+            case .original: return L("As designed")
+            case .darkGlass: return L("Dark glass")
+            case .lightGlass: return L("Light glass")
+            case .color: return L("Color")
+            case .none: return L("None")
+            }
+        }
     }
 
     private var backgroundKind: Binding<BackgroundKind> {
@@ -523,11 +536,11 @@ private struct EditorSettings: View {
 private struct PositionPicker: View {
     @Binding var position: WidgetAnchor
 
-    private static let rows: [[(anchor: WidgetAnchor, name: String)]] = [
-        [(.topLeft, "Top left"), (.topCenter, "Top center"), (.topRight, "Top right")],
-        [(.leftCenter, "Middle left"), (.center, "Center"), (.rightCenter, "Middle right")],
-        [(.bottomLeft, "Bottom left"), (.bottomCenter, "Bottom center"), (.bottomRight, "Bottom right")],
-    ]
+    private static var rows: [[(anchor: WidgetAnchor, name: String)]] { [
+        [(.topLeft, L("Top left")), (.topCenter, L("Top center")), (.topRight, L("Top right"))],
+        [(.leftCenter, L("Middle left")), (.center, L("Center")), (.rightCenter, L("Middle right"))],
+        [(.bottomLeft, L("Bottom left")), (.bottomCenter, L("Bottom center")), (.bottomRight, L("Bottom right"))],
+    ] }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -572,3 +585,6 @@ extension FixedColor {
                      blue: byte(c.blueComponent), alpha: byte(c.alphaComponent))
     }
 }
+
+/// A choice with the words the user reads for it.
+private protocol Titled { var title: String { get } }

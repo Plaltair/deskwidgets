@@ -3,6 +3,8 @@ import PackageDescription
 
 let package = Package(
     name: "DeskWidgetsKit",
+    // The language the keys of every Localizable.xcstrings are written in.
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "WidgetCore", targets: ["WidgetCore"]),
@@ -17,9 +19,10 @@ let package = Package(
     targets: [
         .target(name: "WidgetCore", dependencies: [.product(name: "Yams", package: "Yams")],
                 // A link to Examples/widgets: the editor's templates and data catalog are the examples themselves.
-                resources: [.copy("Resources/widgets")]),
+                resources: [.copy("Resources/widgets"), .process("Resources/Localizable.xcstrings")]),
         .target(name: "WidgetRuntime", dependencies: ["WidgetCore"]),
-        .target(name: "WidgetUI", dependencies: ["WidgetCore", "WidgetRuntime"]),
+        .target(name: "WidgetUI", dependencies: ["WidgetCore", "WidgetRuntime"],
+                resources: [.process("Resources")]),
         .executableTarget(name: "deskwidgets-cli", dependencies: ["WidgetCore", "WidgetRuntime", "WidgetUI"]),
         .testTarget(name: "WidgetCoreTests", dependencies: ["WidgetCore"]),
         .testTarget(name: "WidgetRuntimeTests", dependencies: ["WidgetCore", "WidgetRuntime"]),

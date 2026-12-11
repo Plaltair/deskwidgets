@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         presenter.onUpdate = { [weak self] manager in self?.rebuildMenu(manager) }
         presenter.onMoveError = { error in
             let alert = NSAlert()
-            alert.messageText = "Could not save the change to the widget"
+            alert.messageText = L("Could not save the change to the widget")
             alert.informativeText = (error as? WidgetError)?.description ?? error.localizedDescription
             NSApp.activate()
             alert.runModal()
@@ -51,27 +51,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let issues = manager.issues
         statusItem?.button?.image = NSImage(
             systemSymbolName: issues.isEmpty ? "square.grid.2x2" : "exclamationmark.triangle",
-            accessibilityDescription: issues.isEmpty ? "DeskWidgets" : "DeskWidgets, \(issues.count) problem(s)")
+            accessibilityDescription: issues.isEmpty ? L("DeskWidgets") : L("DeskWidgets, %lld problem(s)", issues.count))
 
         let menu = NSMenu()
-        let edit = action("Edit Widgets", #selector(toggleMoving))
+        let edit = action(L("Edit Widgets"), #selector(toggleMoving))
         edit.state = presenter.windows.isArranging ? .on : .off
-        edit.toolTip = "Add widgets to the desktop or take them off, move and resize them, then press Done or Esc."
+        edit.toolTip = L("Add widgets to the desktop or take them off, move and resize them, then press Done or Esc.")
         menu.addItem(edit)
-        let new = action("New Widget…", #selector(newWidget))
+        let new = action(L("New Widget…"), #selector(newWidget))
         new.keyEquivalent = "n"
         menu.addItem(new)
 
         if !issues.isEmpty {
             menu.addItem(.separator())
-            let errors = NSMenuItem(title: "Errors (\(issues.count))", action: nil, keyEquivalent: "")
+            let errors = NSMenuItem(title: L("Errors (%lld)", issues.count), action: nil, keyEquivalent: "")
             let submenu = NSMenu()
             for issue in issues {
                 let title = issue.text.count > 90 ? String(issue.text.prefix(90)) + "…" : issue.text
                 let entry = NSMenuItem(title: title, action: #selector(openIssue(_:)), keyEquivalent: "")
                 entry.target = self
                 entry.representedObject = issue.file
-                entry.toolTip = issue.text + "\nClick to open the file."
+                entry.toolTip = issue.text + "\n" + L("Click to open the file.")
                 submenu.addItem(entry)
             }
             errors.submenu = submenu
@@ -79,17 +79,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        let reload = action("Reload All", #selector(reloadAll))
+        let reload = action(L("Reload All"), #selector(reloadAll))
         reload.keyEquivalent = "r"
         menu.addItem(reload)
-        menu.addItem(action("Open Config Folder", #selector(openConfigFolder)))
-        menu.addItem(action("Diagnostics…", #selector(showDiagnostics)))
+        menu.addItem(action(L("Open Config Folder"), #selector(openConfigFolder)))
+        menu.addItem(action(L("Diagnostics…"), #selector(showDiagnostics)))
         menu.addItem(.separator())
-        let login = action("Start at Login", #selector(toggleStartAtLogin))
+        let login = action(L("Start at Login"), #selector(toggleStartAtLogin))
         login.identifier = Self.startAtLogin
         menu.addItem(login)
         menu.delegate = self
-        let quit = action("Quit DeskWidgets", #selector(quit))
+        let quit = action(L("Quit DeskWidgets"), #selector(quit))
         quit.keyEquivalent = "q"
         menu.addItem(quit)
         statusItem?.menu = menu
@@ -105,22 +105,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .requiresApproval: item.state = .mixed
         default: item.state = .off
         }
-        item.toolTip = item.state == .mixed ? "Allow DeskWidgets in System Settings > General > Login Items." : nil
+        item.toolTip = item.state == .mixed ? L("Allow DeskWidgets in System Settings > General > Login Items.") : nil
     }
 
     /// A menu bar app shows no main menu, but without one the usual keys (⌘C, ⌘V, ⌘W…) do nothing
     /// in the editor window.
     private static func mainMenu() -> NSMenu {
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: NSSelectorFromString("undo:"), keyEquivalent: "z")
-        edit.addItem(withTitle: "Redo", action: NSSelectorFromString("redo:"), keyEquivalent: "Z")
+        let edit = NSMenu(title: L("Edit"))
+        edit.addItem(withTitle: L("Undo"), action: NSSelectorFromString("undo:"), keyEquivalent: "z")
+        edit.addItem(withTitle: L("Redo"), action: NSSelectorFromString("redo:"), keyEquivalent: "Z")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: L("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        edit.addItem(withTitle: L("Close Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 
         let main = NSMenu()
         // The first menu is the app's own; it stays empty.
@@ -153,10 +153,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func confirmDelete(widgetNamed name: String) {
         guard let manager else { return }
         let confirm = NSAlert()
-        confirm.messageText = "Delete the widget “\(name)”?"
-        confirm.informativeText = "Its file is moved to the Trash. Scripts and pictures stay in the config folder."
-        confirm.addButton(withTitle: "Move to Trash").hasDestructiveAction = true
-        confirm.addButton(withTitle: "Cancel")
+        confirm.messageText = L("Delete the widget “%@”?", name)
+        confirm.informativeText = L("Its file is moved to the Trash. Scripts and pictures stay in the config folder.")
+        confirm.addButton(withTitle: L("Move to Trash")).hasDestructiveAction = true
+        confirm.addButton(withTitle: L("Cancel"))
         NSApp.activate()
         guard confirm.runModal() == .alertFirstButtonReturn else { return }
         do {
@@ -164,7 +164,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             editor?.widgetWasDeleted(named: name)
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Could not delete “\(name)”"
+            alert.messageText = L("Could not delete “%@”", name)
             alert.informativeText = error.localizedDescription
             alert.runModal()
         }
@@ -192,9 +192,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Could not change Start at Login"
+            alert.messageText = L("Could not change Start at Login")
             alert.informativeText = error.localizedDescription
-                + "\nYou can also add DeskWidgets in System Settings > General > Login Items."
+                + "\n" + L("You can also add DeskWidgets in System Settings > General > Login Items.")
             NSApp.activate()
             alert.runModal()
         }
@@ -221,7 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                    load: { await ScriptGate.shared.load },
                                    limit: manager.maxConcurrentScripts)
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-        window.title = "Diagnostics"
+        window.title = L("Widget Diagnostics")
         window.styleMask = [.titled, .closable, .resizable]
         window.isReleasedWhenClosed = false
         window.setContentSize(NSSize(width: 860, height: 340))

@@ -43,20 +43,20 @@ struct ElementsSidebar: View {
                     Button { model.add(type) } label: { Label(type.title, systemImage: type.symbol) }
                 }
             } label: {
-                Label("Add", systemImage: "plus")
+                Label(L("Add"), systemImage: "plus")
             }
             .fixedSize()
             Spacer()
-            icon("arrow.up", "Move up", enabled: model.base.layout.canMove(at: model.selection, by: -1)) {
+            icon("arrow.up", L("Move up"), enabled: model.base.layout.canMove(at: model.selection, by: -1)) {
                 model.moveSelected(by: -1)
             }
-            icon("arrow.down", "Move down", enabled: model.base.layout.canMove(at: model.selection, by: 1)) {
+            icon("arrow.down", L("Move down"), enabled: model.base.layout.canMove(at: model.selection, by: 1)) {
                 model.moveSelected(by: 1)
             }
-            icon("plus.square.on.square", "Duplicate", enabled: model.base.layout.canRemove(at: model.selection)) {
+            icon("plus.square.on.square", L("Duplicate"), enabled: model.base.layout.canRemove(at: model.selection)) {
                 model.duplicateSelected()
             }
-            icon("trash", "Delete", enabled: model.base.layout.canRemove(at: model.selection)) {
+            icon("trash", L("Delete"), enabled: model.base.layout.canRemove(at: model.selection)) {
                 model.removeSelected()
             }
         }

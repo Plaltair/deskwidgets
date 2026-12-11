@@ -225,9 +225,9 @@ final class WidgetEditorModel: ObservableObject {
 
     var consentNotice: String {
         if let customScript {
-            return "Showing live data runs \(customScript.name) on your Mac. Only run scripts you trust."
+            return L("Showing live data runs %@ on your Mac. Only run scripts you trust.", customScript.name)
         }
-        return dataSource?.notice ?? "This widget runs its own script. It will run when you show the live data."
+        return dataSource?.notice ?? L("This widget runs its own script. It will run when you show the live data.")
     }
 
     private var consentKey: String { customScript.map { "script:\($0.file.path)" } ?? dataSource?.id ?? "own-script" }
@@ -244,8 +244,8 @@ final class WidgetEditorModel: ObservableObject {
     var nameProblem: String? {
         let name = customization.name
         if let original, original.canOverwrite, name == original.name { return nil }
-        if !Scaffold.isValidName(name) { return "Use only letters, numbers, - and _" }
-        if isTaken(name) { return "There is already a widget with this name" }
+        if !Scaffold.isValidName(name) { return L("Use only letters, numbers, - and _") }
+        if isTaken(name) { return L("There is already a widget with this name") }
         return nil
     }
 
@@ -255,7 +255,7 @@ final class WidgetEditorModel: ObservableObject {
             if case .image(let spec) = entry.node.kind { return spec.path.isEmpty }
             return false
         }
-        if lacksPicture { return "Choose a file for the picture" }
+        if lacksPicture { return L("Choose a file for the picture") }
         var candidate = definition
         candidate.name = "widget"
         do {
@@ -571,12 +571,12 @@ final class WidgetEditorModel: ObservableObject {
     private static func definition(of template: WidgetTemplate) -> WidgetDefinition {
         // The templates are bundled and tested; the fallback only keeps the window usable if one is broken.
         (try? template.definition())
-            ?? WidgetDefinition(name: template.id, layout: LayoutNode(.text(TextSpec(value: "Template not found"))))
+            ?? WidgetDefinition(name: template.id, layout: LayoutNode(.text(TextSpec(value: L("Template not found")))))
     }
 
     /// A panel with a title and the time, to build on.
     private static var blank: WidgetDefinition {
-        let title = LayoutNode(.text(TextSpec(value: "My widget", font: FontSpec(size: 15, weight: .semibold))))
+        let title = LayoutNode(.text(TextSpec(value: L("My widget"), font: FontSpec(size: 15, weight: .semibold))))
         let time = LayoutNode(.text(TextSpec(value: "{{ time | date('HH:mm') }}",
                                              font: FontSpec(size: 28, weight: .semibold, design: .rounded))))
         return WidgetDefinition(
