@@ -49,7 +49,9 @@ public enum DisplaySelector: Equatable, Sendable {
 /// Light/dark appearance of a widget.
 public enum ThemeMode: String, CaseIterable, Sendable { case system, light, dark }
 
-public enum SourceFormat: String, CaseIterable, Sendable { case json, text, lines }
+/// How a script's output is read. `auto`, the default, is JSON when it starts with `{` or `[`
+/// (or is a lone JSON value) and `name=value` lines otherwise; `text` and `lines` must be asked for.
+public enum SourceFormat: String, CaseIterable, Sendable { case auto, json, keys, text, lines }
 
 /// Where a widget gets its data from.
 public struct SourceSpec: Equatable, Sendable {
@@ -60,7 +62,7 @@ public struct SourceSpec: Equatable, Sendable {
     public var format: SourceFormat
 
     public init(script: String, interval: TimeInterval = 5, timeout: TimeInterval = 5,
-                format: SourceFormat = .json) {
+                format: SourceFormat = .auto) {
         self.script = script
         self.interval = interval
         self.timeout = timeout

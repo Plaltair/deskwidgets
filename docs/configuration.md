@@ -67,17 +67,21 @@ Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors;
 
 ## Menu bar app
 
-The menu lists every widget with a checkmark you can click to enable or disable it (remembered across launches), the *Errors* list, *New Widget…*, *Edit Widget*, *Move Widgets*, *Delete Widget* (moves its file to the Trash), *Reload All*, *Open Config Folder*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
+The menu has *Edit Widgets*, *New Widget…*, the *Errors* list, *Reload All*, *Open Config Folder*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
 
-*Edit Widget* opens a widget in the visual editor. A file the editor wrote, and nobody changed by hand since, is updated in place. Any other file stays as it is: the editor saves a copy under a new name and turns the original off.
+The pencil beside a widget in *Edit Widgets*, or *Edit…* when you right-click it in the shelf, opens it in the visual editor. A file the editor wrote, and nobody changed by hand since, is updated in place. Any other file stays as it is: the editor saves a copy under a new name and turns the original off.
 
 In the editor, *Data > My own script…* takes any script that starts with `#!`. One from outside the widgets folder is copied into `widgets/scripts/` when you save (an existing file is never overwritten), so later changes to the original are not picked up. The values it prints are offered in the editor's menus once you have shown the live data.
 
 A picture chosen in the editor (*Add > Picture > Choose File…*) is copied into `widgets/images/` when you save; an existing file is never overwritten.
 
-While *Move Widgets* is checked, the screen is dimmed, widgets float above other windows and can be dragged (their buttons do nothing until you are done: press *Done* in the bar at the bottom of the screen, press Esc or Return, or uncheck it). Dropping one rewrites only the `offset` in its file; `position` stays, and the widget stays on its display.
+While *Edit Widgets* is checked, the windows of other apps slide to the edges of the screen, as with *Show Desktop* (they come back when you are done), widgets float above other windows and can be dragged (their buttons do nothing until you are done: press *Done*, press Esc, click the desktop, switch to another app, or uncheck it). Starting it closes the widget editor if one is open, after asking when there are unsaved changes.
+
+A shelf at the bottom of the screen shows every widget. Drag one onto the desktop, or click it to put it where its file says; drag it back into the shelf, or click it again, to take it off (the choice is remembered across launches). Right-click one to edit it or move its file to the Trash. Drag the bar under the previews to move the shelf out of the way. To draw the preview of a widget that is off, only scripts that come with DeskWidgets, unchanged, and that neither use the internet nor need a permission are run, once each, when the shelf opens: they do not keep refreshing while it is open.
+
+Dropping a widget rewrites only the `position` and `offset` in its file, and the widget stays on its display. The `position` is the part of the screen it was dropped in (a corner, or a centered one when it sits in the middle), so the offset stays small.
 
 While you drag, the widget snaps to the edges and center of the screen, to a 24-point margin, to the edges and centers of other widgets, and next to them with a 12-point gap; pink lines show what it is aligned with, and a label shows the offset. Hold ⌘ to move it freely.
 
 
-In the same mode you can resize a widget by pulling any of its edges (width or height) or corners (both). A white square appears when the pointer comes near, and the opposite side stays where it is. This sets `width` and `height` on the outermost element of `layout`, and changes `offset` when the widget has to move to keep that side in place. A side dragged down to the size of its content is removed from the file, so it follows the content again (double-click an edge to do it at once). Beside each widget, the pencil leaves this mode and opens the widget in the editor, and the red ✕ takes it off the desktop. The file stays: click the widget's name in the menu bar to bring it back.
+In the same mode you can resize a widget by pulling any of its edges (width or height) or corners (both). A white square appears when the pointer comes near, and the opposite side stays where it is. This sets `width` and `height` on the outermost element of `layout`, and changes `offset` when the widget has to move to keep that side in place. A side dragged down to the size of its content is removed from the file, so it follows the content again (double-click an edge to do it at once). Beside each widget, the pencil leaves this mode and opens the widget in the editor, and the red ✕ takes it off the desktop. The file stays, and the widget stays in the shelf.

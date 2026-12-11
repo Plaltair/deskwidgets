@@ -142,6 +142,32 @@ final class TemplateTests: XCTestCase {
         XCTAssertEqual(try OutputParser.parse(Data(), format: .lines).lookup([.key("lines")]), .array([]))
     }
 
+    func testOutputKeys() throws {
+        let output = "percent=63\n label = My disk = 1 \n\ndebug message\ncharging=false\ncpu.percent=40\ncpu.name=M4\nempty=\n"
+        XCTAssertEqual(try OutputParser.parse(Data(output.utf8), format: .keys), .object([
+            "percent": .string("63"),
+            "label": .string("My disk = 1"),
+            "charging": .bool(false),
+            "cpu": .object(["percent": .string("40"), "name": .string("M4")]),
+            "empty": .string(""),
+        ]))
+        XCTAssertThrowsError(try OutputParser.parse(Data("hello\n".utf8), format: .keys)) {
+            XCTAssertEqual($0 as? OutputParseError, .noKeys)
+        }
+    }
+
+    func testAutomaticFormat() throws {
+        func parse(_ text: String) throws -> TemplateValue { try OutputParser.parse(Data(text.utf8), format: .auto) }
+        XCTAssertEqual(try parse("{\"a\": 1}\n"), .object(["a": .number(1)]))
+        XCTAssertEqual(try parse("42\n"), .object(["value": .number(42)]))
+        XCTAssertEqual(try parse("a=1\nb.c=two words\n"), .object(["a": .string("1"), "b": .object(["c": .string("two words")])]))
+        // One odd line in `name=value` output does not make it something else.
+        XCTAssertEqual(try parse("something odd\na=1\n"), .object(["a": .string("1")]))
+        XCTAssertThrowsError(try parse("{broken"))
+        XCTAssertThrowsError(try parse("18:30\n")) { XCTAssertEqual($0 as? OutputParseError, .noKeys) }
+        XCTAssertThrowsError(try parse("  \n")) { XCTAssertEqual($0 as? OutputParseError, .empty) }
+    }
+
     func testInvalidUTF8DoesNotCrash() throws {
         XCTAssertNoThrow(try OutputParser.parse(Data([0xff, 0xfe, 0x41]), format: .text))
     }

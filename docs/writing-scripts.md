@@ -7,8 +7,22 @@ source:
   script: ./scripts/cpu.sh   # relative to the widget file, must stay in the widget's folder
   interval: 2s               # 500ms minimum
   timeout: 5s
-  format: json               # json | text | lines
+  format: auto               # auto (default) | json | keys | text | lines
 ```
+
+## The easiest script
+
+Print one `name=value` per line. Nothing else to declare: `format` can be left out.
+
+```sh
+#!/bin/sh
+export LC_ALL=C    # decimals with a dot, so they count as numbers
+
+echo "percent=$(df -P / | awk 'NR==2 { sub("%", "", $5); print $5 }')"
+echo "label=Disk"
+```
+
+In the widget, `{{ label }}: {{ percent }}%`. In the editor, choose **My own script…** and the values appear in the menus.
 
 ## What the script must do
 
@@ -23,11 +37,22 @@ If a run fails (non-zero exit, timeout, invalid output), the widget **keeps show
 
 | `format` | Data your templates see |
 |---|---|
+| `auto` (default) | `json` if the output starts with `{` or `[` (or is a lone JSON value), otherwise `keys`. It depends only on the output |
+| `keys` | One value per `name=value` line (see below) |
 | `json` | The printed JSON object. A non-object root becomes `{ "value": <root> }` |
 | `text` | `{ "text": "<output, trimmed>" }` |
 | `lines` | `{ "lines": ["…", "…"], "text": "<output, trimmed>" }` |
 
 Numbers printed as text (`"37"`) work like numbers in comparisons, `round` and `bar`.
+
+With `keys` (or `auto`):
+
+- A line is split at its first `=`, so the value may contain more. Spaces around the name and the value are dropped. No quotes are needed: they would be part of the value.
+- Names are letters, digits and `_`, not starting with a digit. A dot makes a group: `cpu.percent=40` is `{{ cpu.percent }}`.
+- `true` and `false` are yes and no; everything else is text, which works as a number when it is one.
+- Other lines are ignored. If there is no `name=value` line at all, the run counts as failed.
+- For a script that prints only a time, a word or a list of lines, set `format: text` or `format: lines`: `auto` cannot tell them from a mistake.
+- A value is one line. For lists (`list`, `sparkline` with `values`) print JSON.
 
 ## Environment
 

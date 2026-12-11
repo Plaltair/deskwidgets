@@ -219,7 +219,7 @@ public final class DesktopWindowManager {
         var resizer: Resizer?
         let panel: DesktopPanel
         let view: NSView
-        let anchor: WidgetAnchor
+        var anchor: WidgetAnchor
         var offset: CGPoint
         let display: DisplaySelector
         /// Transparent room around the content, for shadows. `offset` is measured from the content, not from this.
@@ -254,51 +254,87 @@ public final class DesktopWindowManager {
     private var guides: GuideOverlay?
     /// Called when the user drags a widget, with its new offset. Return `false` if it could not be kept,
     /// and the widget goes back where it was.
-    public var onMove: ((_ id: String, _ offset: CGPoint) -> Bool)?
+    public var onMove: ((_ id: String, _ anchor: WidgetAnchor, _ offset: CGPoint) -> Bool)?
     /// Called when the user resizes a widget, with its new sides (`nil` fits the content) and the offset
     /// that keeps the opposite edge where it was. Return `false` if it could not be kept, and the widget
     /// goes back to how it was.
     public var onResize: ((_ id: String, _ width: Double?, _ height: Double?, _ offset: CGPoint) -> Bool)?
     /// Called when the user presses a widget's edit button. Arranging is over by then.
     public var onEdit: ((_ id: String) -> Void)?
-    /// Called when the user presses a widget's ✕, to take it off the desktop.
+    /// Called when the user takes a widget off the desktop: its ✕, or dragging it into the shelf.
     public var onRemove: ((_ id: String) -> Void)?
+    /// Called when the user asks to delete a widget for good, from the shelf.
+    public var onDelete: ((_ id: String) -> Void)?
+    /// Called when the user asks for a new widget, from the shelf. Arranging is over by then.
+    public var onNew: (() -> Void)?
+    /// Called when the user puts a widget on the desktop. It must show it before returning.
+    var onAdd: ((_ id: String) -> Void)?
+    var onArrangingChange: ((Bool) -> Void)?
+    /// The widgets listed in the shelf.
+    let shelfModel = ShelfModel()
+    /// A widget being dragged out of the shelf.
+    private var shelfDrag: (id: String, hasLeft: Bool, monitor: Any?)?
+    /// What follows the pointer until the dragged widget is out of the shelf.
+    private var ghost: DragGhost?
     /// Called when the user asks to stop arranging, from the bar or the keyboard. Without it,
     /// ``isArranging`` is simply set to `false`.
     public var onDoneArranging: (() -> Void)?
-    private var bar: ArrangeBar?
-    private var dim: DimOverlay?
+    private var shelf: WidgetShelf?
+    private let reveal = DesktopReveal()
+    private var outside: OutsideWatcher?
+    /// Arranging is ending because the user turned to something else.
+    private var isLeaving = false
     /// While `true`, widgets can be dragged around, and they float above other windows so they can be reached.
+    /// The windows of other apps move aside meanwhile. Clicking the desktop or another app ends it,
+    /// as ``onDoneArranging`` does.
     public var isArranging = false {
         didSet {
+            if isArranging != oldValue {
+                outside?.stop()
+                outside = nil
+                if isArranging {
+                    reveal.show()
+                    outside = OutsideWatcher { [weak self] in self?.leave() }
+                } else {
+                    reveal.restore(afterSystem: isLeaving)
+                }
+            }
             hideGuides()
+            cancelShelfDrag()
             for (id, entry) in entries {
                 applyArranging(to: entry)
                 // The window grows or shrinks around the widget.
                 position(id)
             }
             placeButtons()
-            bar?.close()
-            bar = nil
-            dim?.close()
-            dim = nil
+            shelf?.close()
+            shelf = nil
             if isArranging {
-                showDim()
-                let new = ArrangeBar { [weak self] in self?.finishArranging() }
-                bar = new
+                shelfModel.search = ""
+                shelfModel.isDropTarget = false
+                let new = WidgetShelf(model: shelfModel)
+                shelf = new
                 new.show()
             }
+            onArrangingChange?(isArranging)
         }
     }
 
     public init() {
+        shelfModel.onDone = { [weak self] in self?.finishArranging() }
+        shelfModel.onDrag = { [weak self] in self?.beginShelfDrag($0) }
+        shelfModel.onToggle = { [weak self] item in
+            if item.isOnDesktop { self?.onRemove?(item.name) } else { self?.onAdd?(item.name) }
+        }
+        shelfModel.onEdit = { [weak self] id in self?.finishArranging { self?.onEdit?(id) } }
+        shelfModel.onNew = { [weak self] in self?.finishArranging { self?.onNew?() } }
+        // After the menu is closed.
+        shelfModel.onDelete = { [weak self] id in DispatchQueue.main.async { self?.onDelete?(id) } }
         observer = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                // The screens to darken may be others now.
-                if self?.isArranging == true { self?.showDim() }
                 self?.repositionAll()
             }
         }
@@ -374,14 +410,8 @@ public final class DesktopWindowManager {
             })
         host.controls.canResize = true
         host.controls.canEdit = true
-        // After the click is over: arranging ends here, since the editor would open under the darkened screen.
-        host.onEdit = { [weak self] in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.finishArranging()
-                DispatchQueue.main.async { self.onEdit?(id) }
-            }
-        }
+        // Arranging ends first, so the other windows are back when the editor opens.
+        host.onEdit = { [weak self] in self?.finishArranging { self?.onEdit?(id) } }
     }
 
     public func hide(id: String) {
@@ -413,19 +443,83 @@ public final class DesktopWindowManager {
         }
     }
 
-    private func showDim() {
-        dim?.close()
-        let new = DimOverlay()
-        dim = new
-        new.show()
+    private func leave() {
+        guard isArranging else { return }
+        isLeaving = true
+        if let done = onDoneArranging { done() } else { isArranging = false }
+        isLeaving = false
     }
 
-    private func finishArranging() {
+    private func finishArranging(then: (@MainActor () -> Void)? = nil) {
         // After the click or key press is over: finishing closes the window it happened in.
         DispatchQueue.main.async { [weak self] in
             guard let self, self.isArranging else { return }
             if let done = self.onDoneArranging { done() } else { self.isArranging = false }
+            then?()
         }
+    }
+
+    // MARK: Shelf
+
+    /// A widget being dragged is above the shelf, so it can be seen going in.
+    private static let draggedLevel = NSWindow.Level(rawValue: WidgetShelf.level.rawValue + 1)
+
+    private func isOverShelf(_ point: CGPoint) -> Bool { shelf?.frame.contains(point) == true }
+
+    /// Follows the mouse from the moment a card is dragged until it is let go.
+    private func beginShelfDrag(_ id: String) {
+        guard shelfDrag == nil else { return }
+        // Watching the events, because the card can disappear from the list while it is dragged.
+        let monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDragged, .leftMouseUp]) { [weak self] event in
+            MainActor.assumeIsolated {
+                if event.type == .leftMouseUp {
+                    self?.endShelfDrag(at: NSEvent.mouseLocation)
+                } else {
+                    self?.moveShelfDrag(to: NSEvent.mouseLocation, snapping: !event.modifierFlags.contains(.command))
+                }
+            }
+            return event
+        }
+        shelfDrag = (id, false, monitor)
+        if let item = shelfModel.items.first(where: { $0.name == id }) {
+            ghost = DragGhost(item: item, level: Self.draggedLevel)
+            ghost?.move(to: NSEvent.mouseLocation)
+        }
+    }
+
+    private func moveShelfDrag(to mouse: CGPoint, snapping: Bool) {
+        guard var drag = shelfDrag else { return }
+        // Once out of the shelf, the widget itself follows the mouse.
+        if !isOverShelf(mouse) {
+            drag.hasLeft = true
+            shelfDrag = drag
+            if entries[drag.id] == nil { onAdd?(drag.id) }
+        }
+        guard drag.hasLeft, let entry = entries[drag.id] else {
+            ghost?.move(to: mouse)
+            return
+        }
+        closeGhost()
+        let size = entry.panel.frame.size
+        dragged(drag.id, to: NSPoint(x: mouse.x - size.width / 2, y: mouse.y - size.height / 2),
+                snapping: snapping, mouse: mouse)
+    }
+
+    private func endShelfDrag(at mouse: CGPoint) {
+        guard let drag = shelfDrag else { return }
+        cancelShelfDrag()
+        if drag.hasLeft, entries[drag.id] != nil { dragEnded(drag.id, mouse: mouse) }
+    }
+
+    private func closeGhost() {
+        ghost?.close()
+        ghost = nil
+    }
+
+    private func cancelShelfDrag() {
+        closeGhost()
+        if let monitor = shelfDrag?.monitor { NSEvent.removeMonitor(monitor) }
+        shelfDrag = nil
     }
 
     /// The transparent room between a widget and the edges of its window.
@@ -447,12 +541,15 @@ public final class DesktopWindowManager {
         }
     }
 
-    private func dragged(_ id: String, to origin: NSPoint, snapping: Bool) {
+    private func dragged(_ id: String, to origin: NSPoint, snapping: Bool, mouse: CGPoint = NSEvent.mouseLocation) {
         guard let entry = entries[id], let visible = visibleFrame(for: entry.display) else { return }
+        entry.panel.level = Self.draggedLevel
+        let overShelf = isOverShelf(mouse)
+        shelfModel.isDropTarget = overShelf
         var content = contentFrame(windowFrame: CGRect(origin: origin, size: entry.panel.frame.size),
                                    margins: windowMargins(entry))
         var lines: [Snapping.Guide] = []
-        if snapping {
+        if snapping && !overShelf {
             let others = entries
                 .filter { $0.key != id && visibleFrame(for: $0.value.display) == visible }
                 .map { contentFrame(windowFrame: $0.value.panel.frame, margins: windowMargins($0.value)) }
@@ -461,7 +558,8 @@ public final class DesktopWindowManager {
         entry.panel.setFrameOrigin(Placement.windowFrame(contentFrame: content, margins: windowMargins(entry)).origin)
         placeButtons()
 
-        let offset = Placement.offset(of: content, anchor: entry.anchor, in: visible)
+        guard !overShelf else { return hideGuides() }
+        let offset = Placement.offset(of: content, anchor: Placement.nearestAnchor(of: content, in: visible), in: visible)
         let overlay = guides ?? GuideOverlay()
         guides = overlay
         overlay.show(lines, widget: content,
@@ -563,14 +661,25 @@ public final class DesktopWindowManager {
     }
 
     /// Turns where the window was dropped into an offset from the widget's anchor, keeping it on its display.
-    private func dragEnded(_ id: String) {
+    private func dragEnded(_ id: String, mouse: CGPoint = NSEvent.mouseLocation) {
         hideGuides()
+        shelfModel.isDropTarget = false
         guard let entry = entries[id], let visible = visibleFrame(for: entry.display) else { return }
+        entry.panel.level = isArranging ? .floating : DesktopPanel.desktopLevel
+        if isOverShelf(mouse) {
+            // Taken off, and it keeps the place it had.
+            position(id)
+            DispatchQueue.main.async { [weak self] in self?.onRemove?(id) }
+            return
+        }
         var content = contentFrame(windowFrame: entry.panel.frame, margins: windowMargins(entry))
         content.origin.x = max(visible.minX, min(content.minX, visible.maxX - content.width))
         content.origin.y = max(visible.minY, min(content.minY, visible.maxY - content.height))
-        let offset = Placement.offset(of: content, anchor: entry.anchor, in: visible)
-        if offset != entry.offset, onMove?(id, offset) == true {
+        // Anchored to the part of the screen it was dropped in, so it does not keep a long offset from far away.
+        let anchor = Placement.nearestAnchor(of: content, in: visible)
+        let offset = Placement.offset(of: content, anchor: anchor, in: visible)
+        if (offset != entry.offset || anchor != entry.anchor), onMove?(id, anchor, offset) == true {
+            entries[id]?.anchor = anchor
             entries[id]?.offset = offset
         }
         position(id)
@@ -601,7 +710,8 @@ public final class DesktopWindowManager {
 
     private func position(_ id: String) {
         // A widget being dragged is where the user holds it.
-        guard let entry = entries[id], !entry.isDragging(), let visible = visibleFrame(for: entry.display) else { return }
+        guard let entry = entries[id], !entry.isDragging(), shelfDrag?.id != id || shelfDrag?.hasLeft == false,
+              let visible = visibleFrame(for: entry.display) else { return }
         let fitting = entry.view.fittingSize
         let margins = entry.margins
         let size = CGSize(width: max(0, fitting.width - margins.leading - margins.trailing),

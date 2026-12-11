@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- An easier way to write your own script: print one `name=value` per line instead of JSON. `format` can be left out: the output is read as JSON when it starts with `{` or `[`, and as `name=value` lines otherwise. In the editor, the choice of format moved under **Advanced**.
+
+### Changed
+
+- While the widget editor is open, DeskWidgets shows an icon in the Dock, so a lost window can be found again. It goes away when the editor closes.
+- Moving a widget now also changes its `position` to the nearest part of the screen: drag a widget from the top right to the top left and it is anchored there, instead of keeping the top right with a long offset. Dropped in the middle it is centered.
+- **Edit Widgets** replaces **Move Widgets**, and opens a shelf at the bottom of the screen with a preview of every widget. Drag one onto the desktop, or click it; drag it back, or press its ✕, to take it off. Search them, right-click to edit or delete one, or start a new one. Your other windows slide to the edges of the screen meanwhile, as when editing the widgets of macOS, and come back when you are done. The screen is no longer dimmed. Clicking the desktop or switching to another app ends editing too. An open editor is closed when you start (it asks first if it has changes you have not saved). The widgets that are off are drawn from one run of their script, at a short distance from each other, and not refreshed while the shelf is open.
+- The menu bar menu is much shorter: the list of widgets and the **Edit Widget** and **Delete Widget** submenus are gone, since the shelf does all that.
+
 ## [0.1.2] - 2026-12-11
 
 ### Changed

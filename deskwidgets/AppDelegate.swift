@@ -26,8 +26,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             alert.runModal()
         }
         presenter.windows.onEdit = { [weak self] name in self?.editor?.edit(widgetNamed: name) }
-        // Only off the desktop: its name in the menu brings it back.
+        // Only off the desktop: it stays in the shelf.
         presenter.windows.onRemove = { [weak manager] name in manager?.setEnabled(false, widgetNamed: name) }
+        presenter.windows.onDelete = { [weak self] name in self?.confirmDelete(widgetNamed: name) }
+        presenter.windows.onNew = { [weak self] in self?.newWidget() }
         presenter.windows.onDoneArranging = { [weak self] in self?.toggleMoving() }
         self.manager = manager
         editor = WidgetEditorWindowController(manager: manager)
@@ -37,6 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        // Brings back the windows moved aside while editing widgets.
+        presenter.windows.isArranging = false
         manager?.stop()
     }
 
@@ -49,22 +53,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             accessibilityDescription: issues.isEmpty ? "DeskWidgets" : "DeskWidgets, \(issues.count) problem(s)")
 
         let menu = NSMenu()
-        menu.addItem(header("Widgets"))
-        let widgets = manager.widgets
-        if widgets.isEmpty {
-            let none = NSMenuItem(title: "No widgets yet", action: nil, keyEquivalent: "")
-            none.isEnabled = false
-            menu.addItem(none)
-        }
-        let withScriptError = Set(issues.filter { $0.kind == .script }.map(\.file))
-        for widget in widgets {
-            let warn = withScriptError.contains(widget.file) ? "⚠︎ " : ""
-            let item = NSMenuItem(title: warn + widget.name, action: #selector(toggleWidget(_:)), keyEquivalent: "")
-            item.target = self
-            item.state = widget.isEnabled ? .on : .off
-            item.representedObject = widget.name
-            menu.addItem(item)
-        }
+        let edit = action("Edit Widgets", #selector(toggleMoving))
+        edit.state = presenter.windows.isArranging ? .on : .off
+        edit.toolTip = "Add widgets to the desktop or take them off, move and resize them, then press Done or Esc."
+        menu.addItem(edit)
+        let new = action("New Widget…", #selector(newWidget))
+        new.keyEquivalent = "n"
+        menu.addItem(new)
 
         if !issues.isEmpty {
             menu.addItem(.separator())
@@ -83,34 +78,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        let new = action("New Widget…", #selector(newWidget))
-        new.keyEquivalent = "n"
-        menu.addItem(new)
-        if !widgets.isEmpty {
-            let edit = NSMenuItem(title: "Edit Widget", action: nil, keyEquivalent: "")
-            let submenu = NSMenu()
-            for widget in widgets {
-                let entry = action(widget.name, #selector(editWidget(_:)))
-                entry.representedObject = widget.name
-                submenu.addItem(entry)
-            }
-            edit.submenu = submenu
-            menu.addItem(edit)
-            let move = action("Move Widgets", #selector(toggleMoving))
-            move.state = presenter.windows.isArranging ? .on : .off
-            move.toolTip = "Drag widgets to a new place (they snap into line; hold ⌘ to move freely), "
-                + "resize them by their edges, edit them or take them off the desktop, then press Done or Esc."
-            menu.addItem(move)
-            let delete = NSMenuItem(title: "Delete Widget", action: nil, keyEquivalent: "")
-            let deletable = NSMenu()
-            for widget in widgets {
-                let entry = action(widget.name + "…", #selector(deleteWidget(_:)))
-                entry.representedObject = widget.name
-                deletable.addItem(entry)
-            }
-            delete.submenu = deletable
-            menu.addItem(delete)
-        }
         let reload = action("Reload All", #selector(reloadAll))
         reload.keyEquivalent = "r"
         menu.addItem(reload)
@@ -162,12 +129,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return main
     }
 
-    private func header(_ title: String) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        item.isEnabled = false
-        return item
-    }
-
     private func action(_ title: String, _ selector: Selector) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
         item.target = self
@@ -176,26 +137,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Actions
 
-    @objc private func toggleWidget(_ sender: NSMenuItem) {
-        guard let name = sender.representedObject as? String, let manager else { return }
-        manager.setEnabled(!manager.isEnabled(name), widgetNamed: name)
-    }
-
     @objc private func openIssue(_ sender: NSMenuItem) {
         guard let file = sender.representedObject as? URL else { return }
         NSWorkspace.shared.open(file)
     }
 
-    @objc private func newWidget() { editor?.show() }
-
-    @objc private func editWidget(_ sender: NSMenuItem) {
-        guard let name = sender.representedObject as? String else { return }
-        editor?.edit(widgetNamed: name)
-    }
-
-    @objc private func deleteWidget(_ sender: NSMenuItem) {
-        guard let name = sender.representedObject as? String else { return }
-        confirmDelete(widgetNamed: name)
+    @objc private func newWidget() {
+        // The editor and the shelf are not used together.
+        if presenter.windows.isArranging { toggleMoving() }
+        editor?.show()
     }
 
     private func confirmDelete(widgetNamed name: String) {
@@ -220,6 +170,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleMoving() {
         guard let manager else { return }
+        // The editor would show a widget that is about to be moved.
+        if !presenter.windows.isArranging, editor?.closeForArranging() == false { return }
         presenter.windows.isArranging.toggle()
         rebuildMenu(manager)
     }

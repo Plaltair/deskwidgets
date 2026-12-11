@@ -36,6 +36,9 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
     }
 
     private func bringForward() {
+        // An app with a Dock icon, so a lost editor window can be found again. Back to a menu bar
+        // app when the window closes.
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
     }
@@ -55,7 +58,13 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         return true
     }
 
-    private func makeWindow(editing widget: LoadedWidget?) {
+    /// Closes the editor before widgets are arranged on the desktop, asking first if work would be lost.
+    /// - Returns: `false` if the user wants to keep editing.
+    public func closeForArranging() -> Bool {
+        window == nil || closeKeepingNoWork()
+    }
+
+    private func makeModel(editing widget: LoadedWidget?) -> (WidgetEditorModel, NSViewController) {
         let model = WidgetEditorModel(widgetsDirectory: manager.widgetsDirectory,
                                       globalConfig: manager.globalConfig,
                                       existingNames: { [weak manager] in Set(manager?.widgets.map(\.name) ?? []) },
@@ -63,7 +72,12 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         let view = WidgetEditorView(model: model,
                                     onSave: { [weak self] in self?.save() },
                                     onCancel: { [weak self] in self?.window?.close() })
-        let window = EditorWindow(contentViewController: NSHostingController(rootView: view))
+        return (model, NSHostingController(rootView: view))
+    }
+
+    private func makeWindow(editing widget: LoadedWidget?) {
+        let (model, controller) = makeModel(editing: widget)
+        let window = EditorWindow(contentViewController: controller)
         window.model = model
         window.title = widget.map { "Edit \($0.name)" } ?? "New Widget"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
@@ -88,6 +102,7 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         model?.close()
         model = nil
         window = nil
+        NSApp.setActivationPolicy(.accessory)
     }
 }
 

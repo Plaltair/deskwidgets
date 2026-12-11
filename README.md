@@ -36,9 +36,19 @@ Choose **New Widget…** from the menu bar. Start from one of fifteen templates,
 
 ### Arrange them on your desktop
 
-Choose **Move Widgets** and drag. Guides appear as the widget lines up with the screen or with your other widgets, and it snaps into place. In the same mode you can pull its edges to resize a widget, or use the buttons beside it to edit it or take it off the desktop. Press **Done** or Esc when you are happy.
+Choose **Edit Widgets**. Your other windows slide to the edges of the screen, as when you edit the widgets of macOS, and a shelf with all your widgets opens at the bottom.
 
-<p align="center"><img src="docs/images/move.gif" alt="The screen dims and a widget is dragged under two others, snapping into line with pink guides. It is then made wider and taller by pulling its edges, shrunk back to fit its content. The pointer then goes to the pencil button beside it, and Done is pressed" width="840"></p>
+- **Add:** drag a widget from the shelf onto the desktop, or click it.
+- **Place:** drag a widget around. Guides appear as it lines up with the screen or with your other widgets, and it snaps into place (hold ⌘ to move it freely). Drop it in another corner and it is anchored to that corner.
+- **Resize:** pull any edge or corner.
+- **Take off:** drag it back onto the shelf, or press the ✕ beside it. It stays in the shelf, ready for later.
+- **Change:** the pencil beside a widget opens it in the editor. Right-click a card in the shelf to edit it or move it to the Trash.
+
+Press **Done**, press Esc, or just click the desktop when you are happy.
+
+<p align="center"><img src="docs/images/edit-widgets.gif" alt="The shelf opens at the bottom of the screen. The battery widget is dragged from it onto the desktop, then the clock is dragged back onto the shelf, which says it will be removed from the desktop. Done is pressed" width="840"></p>
+
+<p align="center"><img src="docs/images/shelf.jpg" alt="The Edit Widgets shelf: a search field, filters for all, on-desktop and unused widgets, and a preview of each widget, with a New Widget card first" width="700"></p>
 
 ### Edit the file, the widget follows
 
@@ -56,7 +66,7 @@ You need macOS 14 (Sonoma) or later, on Apple silicon or Intel.
 
 1. Download the `.dmg` file from the [latest release](https://github.com/Plaltair/deskwidgets/releases/latest).
 2. Open it and drag **DeskWidgets** to your Applications folder.
-3. Open DeskWidgets. A small grid icon appears in your menu bar (there is no Dock icon). To have your widgets back after a restart, choose **Start at Login** from it.
+3. Open DeskWidgets. A small grid icon appears in your menu bar (there is no Dock icon, except while the editor is open). To have your widgets back after a restart, choose **Start at Login** from it.
 
 **The first time, macOS will block it** if the file name says `unsigned` or `not-notarized`, because the app is not yet certified by Apple. Go to **System Settings > Privacy & Security**, scroll down and press **Open Anyway**. You only need to do this once. Do it only for a file you downloaded from this repository.
 
@@ -117,10 +127,11 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 | **Your own script** | Choose **My own script…**: what it prints shows up in the same menus. The editor asks before running it |
 | **Pictures** | **Choose File…** and your photo is copied next to your widgets |
 | **Look** | Colors, fonts, glass or solid background, rounded corners, exact width and height. Pull the edges or corners of the preview, drag a slider or type the number |
-| **Later** | **Edit Widget** opens any widget again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
-| **Place** | **Move Widgets**: drag with alignment guides, or hold ⌘ to move freely |
-| **Resize** | In **Move Widgets**, pull any edge or corner. Pull it back and the widget fits its content again |
-| **Remove** | The ✕ in **Move Widgets** takes it off the desktop; its name in the menu brings it back. **Delete Widget** moves its file to the Trash |
+| **Later** | The pencil beside a widget in **Edit Widgets** opens it again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
+| **Add** | In **Edit Widgets**, drag a widget from the shelf onto the desktop, or click it |
+| **Place** | In **Edit Widgets**, drag with alignment guides, or hold ⌘ to move freely |
+| **Resize** | In **Edit Widgets**, pull any edge or corner. Pull it back and the widget fits its content again |
+| **Remove** | Its ✕, or drag it back into the shelf: it stays there for later. To delete it, right-click it in the shelf |
 
 ## Ready-made widgets
 
@@ -149,7 +160,7 @@ The guide holds everything the assistant needs, including how to check its own w
 ## How it works
 
 ```
- your script  ──prints JSON──▶  DeskWidgets  ──fills {{ }}──▶  widget on the desktop
+ your script  ──prints data──▶  DeskWidgets  ──fills {{ }}──▶  widget on the desktop
  (any language)                 (runs it on a timer)           (described in YAML)
 ```
 
@@ -179,10 +190,10 @@ Then the data, `~/.config/deskwidgets/widgets/scripts/cpu.sh`:
 ```sh
 #!/bin/sh
 # Total CPU use in percent.
-top -l 1 -n 0 | awk '/CPU usage/ { gsub("%", "", $3); gsub("%", "", $5); printf "{\"percent\": %.1f}\n", $3 + $5 }'
+top -l 1 -n 0 | awk '/CPU usage/ { gsub("%", "", $3); gsub("%", "", $5); printf "percent=%.1f\n", $3 + $5 }'
 ```
 
-Make the script executable (`chmod +x`) and the widget appears. Scripts can be written in shell, Python or anything else that starts with a `#!` line. They usually print JSON; plain text and one item per line work too (`format: text` or `format: lines`).
+Make the script executable (`chmod +x`) and the widget appears. Scripts can be written in shell, Python or anything else that starts with a `#!` line. The easiest way to give data is one `name=value` per line, as above. JSON works too, for lists and nested values; plain text and one item per line need `format: text` or `format: lines`.
 
 ## What you can build with
 

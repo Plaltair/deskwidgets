@@ -55,7 +55,7 @@ Unknown keys are errors. Do not invent keys.
 | `script` | required | relative path, must stay inside the widget's folder |
 | `interval` | `5s` | minimum `500ms`; units `ms` `s` `m` `h` |
 | `timeout` | `5s` | the run is killed after this |
-| `format` | `json` | `json`, `text` or `lines` |
+| `format` | `auto` | `auto`, `json`, `keys`, `text` or `lines` |
 
 Pick the interval from how fast the data changes: clock `1s`, CPU `3s`, music `5s`, battery `30s`, weather `10m`. Short intervals cost battery: every run starts a process (`osascript` is the slowest), so use the longest interval that still looks right (the examples use `1s` only for a clock with seconds, `3s` for CPU, `4s` for the slideshow).
 
@@ -63,7 +63,9 @@ What templates see:
 
 | `format` | Data |
 |---|---|
+| `auto` | `json` when the output starts with `{` or `[`, otherwise `keys` (so leave `format` out for either). `text` and `lines` must be written |
 | `json` | the printed object. A non-object becomes `{ "value": <it> }` |
+| `keys` | one value per `name=value` line; `cpu.percent=40` is `{{ cpu.percent }}`; `true`/`false` are booleans; other lines are ignored. No lists |
 | `text` | `{ "text": "<output>" }` |
 | `lines` | `{ "lines": [...], "text": "<output>" }` |
 

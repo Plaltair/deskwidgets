@@ -401,11 +401,16 @@ private struct EditorSettings: View {
                 Button("Change…") { chooseScript() }
             }
         }
-        Picker("It prints", selection: Binding(get: { model.base.source?.format ?? .json },
-                                               set: { model.setScript(format: $0) })) {
-            Text("JSON").tag(SourceFormat.json)
-            Text("Plain text").tag(SourceFormat.text)
-            Text("A list, one per line").tag(SourceFormat.lines)
+        DisclosureGroup("Advanced") {
+            // Read by itself as JSON or name=value lines; these are for the other ways to print.
+            Picker("It prints", selection: Binding(get: { model.base.source?.format ?? .auto },
+                                                   set: { model.setScript(format: $0) })) {
+                Text("Automatic").tag(SourceFormat.auto)
+                Text("JSON").tag(SourceFormat.json)
+                Text("name=value lines").tag(SourceFormat.keys)
+                Text("Plain text").tag(SourceFormat.text)
+                Text("A list, one per line").tag(SourceFormat.lines)
+            }
         }
         let current = model.base.source?.interval ?? 5
         Picker("Run it every", selection: Binding(get: { current }, set: { model.setScript(interval: $0) })) {

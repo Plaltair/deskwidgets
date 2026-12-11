@@ -34,7 +34,7 @@ public final class DesktopPanel: NSPanel {
     var onDoneKey: (() -> Void)?
 
     public override func sendEvent(_ event: NSEvent) {
-        if let onDoneKey, ArrangeBar.isDoneKey(event) { onDoneKey() } else { super.sendEvent(event) }
+        if let onDoneKey, WidgetShelf.isDoneKey(event) { onDoneKey() } else { super.sendEvent(event) }
     }
     public override var canBecomeMain: Bool { false }
 }

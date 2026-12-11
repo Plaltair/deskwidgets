@@ -119,23 +119,29 @@ public enum TemplateValue: Equatable, Sendable {
 public enum OutputParseError: Error, Equatable, LocalizedError {
     case empty
     case invalidJSON(String)
+    case noKeys
 
     public var errorDescription: String? {
         switch self {
-        case .empty: return "the script printed nothing (expected JSON)"
+        case .empty: return "the script printed nothing (expected JSON or name=value lines)"
         case .invalidJSON(let detail): return "the script did not print valid JSON: \(detail)"
+        case .noKeys: return "the script printed no name=value line"
         }
     }
 }
 
 /// Turns script output into the data templates see.
 ///
+/// - `auto`: `json` when the output starts with `{` or `[` or is a lone JSON value, otherwise `keys`.
 /// - `json`: the JSON object itself (a non-object root is wrapped as `{ "value": … }`).
+/// - `keys`: one `name=value` per line. `a.b=1` puts `b` inside `a`; other lines are ignored.
 /// - `text`: `{ "text": "<output>" }`.
 /// - `lines`: `{ "lines": [...], "text": "<output>" }`.
 public enum OutputParser {
     public static func parse(_ data: Data, format: SourceFormat) throws -> TemplateValue {
         switch format {
+        case .auto:
+            return try parse(data, format: resolve(data))
         case .json:
             let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { throw OutputParseError.empty }
@@ -148,6 +154,10 @@ public enum OutputParser {
                 let detail = (error as NSError).userInfo["NSDebugDescription"] as? String ?? error.localizedDescription
                 throw OutputParseError.invalidJSON(detail)
             }
+        case .keys:
+            let pairs = String(decoding: data, as: UTF8.self).components(separatedBy: .newlines).compactMap(pair)
+            guard !pairs.isEmpty else { throw OutputParseError.noKeys }
+            return pairs.reduce(.object([:])) { set($1.value, at: $1.path[...], in: $0) }
         case .text:
             let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
             return .object(["text": .string(text)])
@@ -156,5 +166,37 @@ public enum OutputParser {
             let lines = text.isEmpty ? [] : text.components(separatedBy: .newlines)
             return .object(["lines": .array(lines.map { .string($0) }), "text": .string(text)])
         }
+    }
+
+    /// What `auto` reads the output as. It depends only on the output, so a script that prints
+    /// `name=value` lines does not turn into something else on a day it prints one odd line.
+    private static func resolve(_ data: Data) -> SourceFormat {
+        let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = text.first else { return .json }
+        // Broken JSON is still meant as JSON, so that its error is shown.
+        if first == "{" || first == "[" { return .json }
+        if text.components(separatedBy: .newlines).contains(where: { pair($0) != nil }) { return .keys }
+        let isJSONValue = (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])) != nil
+        return isJSONValue ? .json : .keys
+    }
+
+    /// A `name=value` line, split at the first `=`. `nil` for any other line.
+    private static func pair(_ line: String) -> (path: [String], value: TemplateValue)? {
+        guard let equals = line.firstIndex(of: "=") else { return nil }
+        let name = line[..<equals].trimmingCharacters(in: .whitespaces)
+        guard name.range(of: "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$", options: .regularExpression) != nil
+        else { return nil }
+        let value = line[line.index(after: equals)...].trimmingCharacters(in: .whitespaces)
+        // Text would count as true even when it says "false". Numbers work as text.
+        let typed: TemplateValue = value == "true" ? .bool(true) : value == "false" ? .bool(false) : .string(value)
+        return (name.components(separatedBy: "."), typed)
+    }
+
+    private static func set(_ value: TemplateValue, at path: ArraySlice<String>, in target: TemplateValue) -> TemplateValue {
+        guard let key = path.first else { return value }
+        var object: [String: TemplateValue] = [:]
+        if case .object(let existing) = target { object = existing }
+        object[key] = set(value, at: path.dropFirst(), in: object[key] ?? .null)
+        return .object(object)
     }
 }

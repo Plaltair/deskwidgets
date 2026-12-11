@@ -69,6 +69,27 @@ public enum Placement {
         return CGPoint(x: (frame.minX - home.minX).rounded() + 0, y: (home.minY - frame.minY).rounded() + 0)
     }
 
+    /// The anchor a widget at `frame` belongs to: the corner of the screen it is nearest to, or a
+    /// centered one when it sits in the middle (within a point) in that direction.
+    public static func nearestAnchor(of frame: CGRect, in visibleFrame: CGRect) -> WidgetAnchor {
+        enum Side { case low, middle, high }
+        func side(_ center: CGFloat, _ middle: CGFloat) -> Side {
+            abs(center - middle) <= 1 ? .middle : center < middle ? .low : .high
+        }
+        // `y` is up: the low side is the bottom.
+        switch (side(frame.midX, visibleFrame.midX), side(frame.midY, visibleFrame.midY)) {
+        case (.low, .high): return .topLeft
+        case (.high, .high): return .topRight
+        case (.low, .low): return .bottomLeft
+        case (.high, .low): return .bottomRight
+        case (.middle, .middle): return .center
+        case (.middle, .high): return .topCenter
+        case (.middle, .low): return .bottomCenter
+        case (.low, .middle): return .leftCenter
+        case (.high, .middle): return .rightCenter
+        }
+    }
+
     /// The share (0...1) of `frame` that lies inside `visibleFrame`.
     public static func visibleFraction(of frame: CGRect, in visibleFrame: CGRect) -> Double {
         let area = frame.width * frame.height

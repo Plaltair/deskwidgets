@@ -121,6 +121,46 @@ final class ExistingWidgetTests: XCTestCase {
         }
     }
 
+    func testAnchorIsTheNearestPartOfTheScreen() {
+        let screen = CGRect(x: 100, y: 50, width: 1000, height: 800)
+        func anchor(_ x: CGFloat, _ y: CGFloat) -> WidgetAnchor {
+            Placement.nearestAnchor(of: CGRect(x: x, y: y, width: 100, height: 50), in: screen)
+        }
+        XCTAssertEqual(anchor(110, 780), .topLeft)
+        XCTAssertEqual(anchor(980, 780), .topRight)
+        XCTAssertEqual(anchor(110, 60), .bottomLeft)
+        XCTAssertEqual(anchor(980, 60), .bottomRight)
+        XCTAssertEqual(anchor(550, 425), .center)   // 600 - 50, 450 - 25
+        XCTAssertEqual(anchor(550, 780), .topCenter)
+        XCTAssertEqual(anchor(110, 425), .leftCenter)
+        // Just past the middle changes side.
+        XCTAssertEqual(anchor(552, 780), .topRight)
+        XCTAssertEqual(anchor(547, 780), .topLeft)
+    }
+
+    func testRewritingThePositionToo() throws {
+        let yaml = """
+        name: a
+        position: top-right  # corner
+        offset: { x: -24, y: 24 }
+        layout: { type: text, value: x }
+        """
+        let moved = try OffsetRewriter.rewrite(yaml, position: .topLeft, offset: Offset(x: 30, y: 12))
+        XCTAssertEqual(moved, """
+        name: a
+        position: top-left  # corner
+        offset: {x: 30, y: 12}
+        layout: { type: text, value: x }
+        """)
+        // No `position` line means top-left: one is added only for another anchor.
+        let bare = "name: a\nlayout: { type: text, value: x }"
+        XCTAssertEqual(try OffsetRewriter.rewrite(bare, position: .topLeft, offset: Offset(x: 4, y: 4)),
+                       "name: a\noffset: {x: 4, y: 4}\nlayout: { type: text, value: x }")
+        let right = try OffsetRewriter.rewrite(bare, position: .bottomRight, offset: Offset(x: -4, y: -4))
+        XCTAssertEqual(try WidgetParser.parse(yaml: right).position, .bottomRight)
+        XCTAssertEqual(right, "name: a\nposition: bottom-right\noffset: {x: -4, y: -4}\nlayout: { type: text, value: x }")
+    }
+
     private func rewritten(_ yaml: String, x: Double = -5, y: Double = 8) throws -> String {
         try OffsetRewriter.rewrite(yaml, offset: Offset(x: x, y: y))
     }
