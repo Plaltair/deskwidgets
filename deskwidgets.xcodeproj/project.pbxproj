@@ -98,7 +98,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		BFE73BEE30C96ACB00945808 /* deskwidgets */ = {
+		BFE73BEE30C96ACB00945808 /* DeskWidgetsApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = BFE73C0E30C96ACC00945808 /* Build configuration list for PBXNativeTarget "DeskWidgetsApp" */;
 			buildPhases = (
@@ -195,15 +195,15 @@
 			);
 			mainGroup = BFE73BE630C96ACB00945808;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
 			packageReferences = (
 				D10000000000000000000010 /* XCLocalSwiftPackageReference "." */,
 			);
+			preferredProjectObjectVersion = 77;
 			productRefGroup = BFE73BF030C96ACB00945808 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				BFE73BEE30C96ACB00945808 /* deskwidgets */,
+				BFE73BEE30C96ACB00945808 /* DeskWidgetsApp */,
 				BFE73BFB30C96ACC00945808 /* deskwidgetsTests */,
 				BFE73C0530C96ACC00945808 /* deskwidgetsUITests */,
 			);
@@ -249,12 +249,12 @@
 /* Begin PBXTargetDependency section */
 		BFE73BFE30C96ACC00945808 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = BFE73BEE30C96ACB00945808 /* deskwidgets */;
+			target = BFE73BEE30C96ACB00945808 /* DeskWidgetsApp */;
 			targetProxy = BFE73BFD30C96ACC00945808 /* PBXContainerItemProxy */;
 		};
 		BFE73C0830C96ACC00945808 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = BFE73BEE30C96ACB00945808 /* deskwidgets */;
+			target = BFE73BEE30C96ACB00945808 /* DeskWidgetsApp */;
 			targetProxy = BFE73C0730C96ACC00945808 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -568,6 +568,7 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
 /* Begin XCLocalSwiftPackageReference section */
 		D10000000000000000000010 /* XCLocalSwiftPackageReference "." */ = {
 			isa = XCLocalSwiftPackageReference;
