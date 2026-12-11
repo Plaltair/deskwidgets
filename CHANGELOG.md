@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
 ### Added
 
 - A new ready-made desktop, **studio**: `./Examples/install.sh --setup studio` puts a search capsule, a to-do list you type into, a folder of pictures you can drop files on, a calendar, CPU and memory rings, a photo frame, the music that is playing and a clock on the desktop, all in one design. New pictures in the README show it and the new templates.
