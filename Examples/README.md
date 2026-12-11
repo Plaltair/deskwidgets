@@ -53,6 +53,10 @@ This copies files into `~/.config/deskwidgets/widgets/` and never overwrites. Th
 
 A *setup* is several widgets designed together. Install one with `./Examples/install.sh --setup calm`: a big thin clock with a greeting, a photo frame, CPU and memory rings on frosted glass, and the music that is playing. See [`setups/calm`](setups/calm/README.md) for what makes it look like one design and how to change it. It uses `shadow` and `gradient` backgrounds, and the scripts of the example widgets.
 
+The **studio** setup (`./Examples/install.sh --setup studio`) is the one that shows the most: a search capsule, a to-do list you type into, a folder of pictures you can drop files on, a calendar, CPU and memory rings, a photo frame, the music that is playing and a clock. See [`setups/studio`](setups/studio/README.md).
+
+![The studio setup](../docs/images/studio.jpg)
+
 ## Photos
 
 The `slideshow` photos are CC0 (public domain) pictures from Wikimedia Commons; the credits are in [`widgets/images/slideshow/CREDITS.md`](widgets/images/slideshow/CREDITS.md). Put your own `.jpg` or `.png` files in that folder, with an optional `captions.txt`, and they join the show.

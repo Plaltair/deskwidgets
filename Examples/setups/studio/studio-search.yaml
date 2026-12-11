@@ -1,0 +1,29 @@
+# Part of the "studio" setup: a search capsule at the top of the screen. Click it, type, press Return:
+# the search opens in your browser. The site is fixed here; change it to any search address.
+name: studio-search
+position: top-center
+offset: { x: 0, y: 56 }
+theme: dark
+click_through: false
+
+layout:
+  type: hstack
+  spacing: 12
+  padding: { horizontal: 22, vertical: 14 }
+  background:
+    material: hudWindow
+    color: "#1B1040A0"
+    gradient: { colors: ["#FFFFFF24", "#FFFFFF08"], angle: 135 }
+    radius: 30
+  shadow: { color: "#00000050", radius: 14, y: 6 }
+  children:
+    - type: icon
+      name: magnifyingglass
+      size: 17
+      color: "#FFFFFFB3"
+    - type: field
+      placeholder: "Search the web"
+      size: 17
+      look: plain
+      width: 380
+      submit: { open_url: "https://www.google.com/search?q={{ text }}" }

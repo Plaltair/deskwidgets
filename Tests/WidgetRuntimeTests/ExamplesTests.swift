@@ -560,7 +560,8 @@ final class ExamplesTests: XCTestCase {
                 let scripts = text.components(separatedBy: "./scripts/").dropFirst().map {
                     String($0.prefix { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" || $0 == "_" })
                 }
-                XCTAssertFalse(scripts.isEmpty, name)
+                // a widget without a script must be one that is interactive by itself (a field or a folder)
+                if scripts.isEmpty { XCTAssertTrue(definition.layout.isInteractive, "\(name) has neither a script nor anything to use") }
                 for script in scripts {
                     XCTAssertTrue(FileManager.default.isExecutableFile(atPath: Self.widgets.appendingPathComponent("scripts/\(script)").path), script)
                 }

@@ -1,0 +1,65 @@
+# Part of the "calm" setup: a photo frame with a soft shadow. The caption sits on a gradient that fades
+# from clear to dark, so it reads well on any photo. The photos change on their own; use < > to step.
+name: studio-photo
+position: bottom-left
+offset: { x: 2, y: -2 }
+theme: dark
+click_through: false
+
+source:
+  script: ./scripts/slideshow.sh
+  interval: 4s
+  format: json
+
+layout:
+  type: vstack
+  padding: 34
+  children:
+    - type: zstack
+      alignment: bottom
+      width: 330
+      height: 230
+      shadow: { color: "#00000066", radius: 12, y: 5 }
+      children:
+        - type: image
+          path: "{{ image | default('') }}"
+          fit: fill
+          width: 330
+          height: 230
+          radius: 28
+          transition: fade
+          duration: 1
+        - type: hstack
+          spacing: 6
+          padding: { horizontal: 16, vertical: 14 }
+          width: 330
+          height: 110
+          alignment: bottom
+          background: { gradient: { colors: ["#00000000", "#000000B3"] }, radius: 28 }
+          children:
+            - type: button
+              icon: chevron.left
+              help: Previous photo
+              look: plain
+              color: white
+              action: { run_script: ./scripts/slideshow-step.sh, args: [previous] }
+            - type: spacer
+            - type: vstack
+              spacing: 3
+              children:
+                - type: text
+                  value: "{{ title | default('') }}"
+                  font: { size: 13, weight: semibold, design: rounded }
+                  color: white
+                  line_limit: 1
+                - type: text
+                  value: "{{ dots | default('') }}"
+                  font: { size: 7 }
+                  color: "#FFFFFFB3"
+            - type: spacer
+            - type: button
+              icon: chevron.right
+              help: Next photo
+              look: plain
+              color: white
+              action: { run_script: ./scripts/slideshow-step.sh, args: [next] }

@@ -6,7 +6,7 @@
 Put them together in a visual editor, or write them as a small text file.<br>
 Free and open source, for macOS 14 and later.</p>
 
-<p align="center"><img src="docs/images/desktop.jpg" alt="A desktop with DeskWidgets: a large clock, a calendar, CPU and memory charts, a to-do list, a pomodoro timer, a photo frame and the music that is playing" width="100%"></p>
+<p align="center"><img src="docs/images/studio.jpg" alt="A desktop with DeskWidgets: a large clock, a search capsule, CPU and memory rings, a calendar, a to-do list you can type into, a photo frame, a folder of pictures and the music that is playing" width="100%"></p>
 
 ## What is it?
 
@@ -109,6 +109,7 @@ In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, wh
 
 ```bash
 ./Examples/install.sh --setup calm   # a whole desktop that looks good together
+./Examples/install.sh --setup studio # the same idea, with a search bar, a to-do list and a folder
 ./Examples/install.sh clock battery  # or just the widgets you pick
 ./Examples/install.sh                # or all of them
 ```
@@ -142,6 +143,8 @@ Nineteen examples are included. Some of them:
 | <img src="docs/images/slideshow.png" alt="Photo slideshow widget" width="240"><br>**Photo slideshow** | <img src="docs/images/system-history.png" alt="CPU and memory line charts" width="240"><br>**CPU and memory over time** |
 | <img src="docs/images/pomodoro.png" alt="Pomodoro timer widget" width="200"><br>**Pomodoro timer** | <img src="docs/images/top-processes.png" alt="List of the busiest apps" width="240"><br>**Busiest apps** |
 | <img src="docs/images/notes.png" alt="To-do list widget" width="240"><br>**To-do list** | <img src="docs/images/network.png" alt="Network speed and disk space" width="240"><br>**Network and disk** |
+| <img src="docs/images/quick-note.png" alt="A to-do list with a text field to add a task" width="240"><br>**Quick note**: type, press Return | <img src="docs/images/quick-search.png" alt="A search capsule" width="300"><br>**Quick search**: type, press Return |
+| <img src="docs/images/downloads.png" alt="The newest files of the Downloads folder with previews" width="240"><br>**Recent downloads**: a folder as a list | <img src="docs/images/folder-icons.png" alt="A folder as a grid of icons with picture previews" width="260"><br>**Folder as icons**: with previews |
 
 Also: clock, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
 
