@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Added
 
 - An easier way to write your own script: print one `name=value` per line instead of JSON. `format` can be left out: the output is read as JSON when it starts with `{` or `[`, and as `name=value` lines otherwise. In the editor, the choice of format moved under **Advanced**.
