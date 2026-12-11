@@ -162,6 +162,11 @@ extension LayoutNode {
             case .button(var spec):
                 spec.size = s(spec.size)
                 node.kind = .button(spec)
+            case .folder:
+                break
+            case .field(var spec):
+                spec.size = s(spec.size)
+                node.kind = .field(spec)
             case .list(var spec):
                 spec.spacing = spec.spacing.map(s)
                 node.kind = .list(spec)

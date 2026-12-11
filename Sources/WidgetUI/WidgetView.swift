@@ -117,6 +117,10 @@ struct LayoutView: View {
             GaugeView(spec: spec, context: context)
         case .button(let spec):
             ButtonNodeView(spec: spec, context: context)
+        case .field(let spec):
+            FieldNodeView(spec: spec, context: context)
+        case .folder(let spec):
+            FolderNodeView(spec: spec, context: context)
         case .sparkline(let spec):
             SparklineView(spec: spec, style: node.style, context: context)
         case .list(let spec):
@@ -167,6 +171,32 @@ struct ButtonNodeView: View {
         // VoiceOver reads what is on the button; `help` is the hint, or the label of an icon-only button.
         .accessibilityLabel(Text(text.flatMap { $0.isEmpty ? nil : $0 } ?? spec.help ?? ""))
         .accessibilityHint(Text(text.flatMap { $0.isEmpty ? nil : $0 } != nil ? (spec.help ?? "") : ""))
+    }
+}
+
+/// A line of text. Return hands it to the widget's script (see ``FieldSpec``) and empties the field.
+struct FieldNodeView: View {
+    let spec: FieldSpec
+    let context: RenderContext
+    @State private var text = ""
+
+    var body: some View {
+        TextField(spec.placeholder, text: $text)
+            .textFieldStyle(.plain)
+            .font(.system(size: spec.size * context.theme.fontScale,
+                          design: (context.theme.fontDesign ?? .default).swiftUI))
+            .padding(.horizontal, spec.look == .filled ? 10 : 0)
+            .padding(.vertical, spec.look == .filled ? 5 : 0)
+            .background {
+                if spec.look == .filled { Capsule().fill(Color.primary.opacity(context.increasedContrast ? 0.3 : 0.12)) }
+            }
+            .onSubmit {
+                let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !line.isEmpty else { return }
+                context.perform?(spec.invocation(for: line))
+                text = ""
+            }
+            .accessibilityLabel(Text(spec.placeholder))
     }
 }
 
@@ -371,12 +401,16 @@ extension EnvironmentValues {
 
 struct VisualEffectView: NSViewRepresentable {
     let material: NSVisualEffectView.Material
+    /// Corner radius of the blur. The blur is drawn by the window server, so a SwiftUI clip alone can leave
+    /// its corners square after the widget changes size; AppKit's own `maskImage` is what it follows.
+    var radius: Double = 0
 
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.blendingMode = context.environment.materialBlendsWithinWindow ? .withinWindow : .behindWindow
         view.state = .active
         view.material = material
+        view.maskImage = Self.mask(radius: radius)
         return view
     }
 
@@ -419,16 +453,12 @@ struct ListView: View {
                                                     "number": .number(Double(index + 1))]))
             }
         }
-    /// Corner radius of the blur. The blur is drawn by the window server, so a SwiftUI clip alone can leave
-    /// its corners square after the widget changes size; AppKit's own `maskImage` is what it follows.
-    var radius: Double = 0
     }
 }
 
 /// A line through the numbers, scaled to the box (or to `min`/`max` when given).
 struct SparklineView: View {
     let spec: SparklineSpec
-        view.maskImage = Self.mask(radius: radius)
     let style: Style
     let context: RenderContext
 

@@ -32,6 +32,10 @@ public struct WidgetTemplate: Identifiable, Equatable, Sendable {
         WidgetTemplate("now-playing", "Now playing", "The song, with controls", "music.note", data: "now-playing"),
         WidgetTemplate("next-event", "Next event", "From your calendar", "calendar.badge.clock", data: "next-event"),
         WidgetTemplate("notes", "To-do list", "Tasks you can tick off", "checklist", data: "notes"),
+        WidgetTemplate("downloads", "Recent downloads", "The newest files, like a small Finder", "arrow.down.circle"),
+        WidgetTemplate("folder-icons", "Folder as icons", "Your Desktop with previews", "square.grid.2x2"),
+        WidgetTemplate("quick-note", "Quick note", "Type a task, press Return", "square.and.pencil", data: "notes"),
+        WidgetTemplate("quick-search", "Quick search", "A search capsule for the web", "magnifyingglass"),
         WidgetTemplate("pomodoro", "Pomodoro", "Focus timer", "timer", data: "pomodoro"),
         WidgetTemplate("slideshow", "Photo frame", "Photos that change by themselves", "photo.on.rectangle"),
         WidgetTemplate("photo-of-the-day", "Picture of the day", "Wikipedia's featured photo", "photo", data: "photo-of-the-day"),
@@ -60,6 +64,7 @@ extension WidgetDefinition {
             if case .runScript(let path, _, _) = button.action { return path }
             return nil
         })
+        paths.formUnion(layout.fields.map(\.script).filter { !$0.isEmpty })
         if let source { paths.insert(source.script) }
         return paths
     }
@@ -68,6 +73,10 @@ extension WidgetDefinition {
         var copy = self
         if let script = copy.source?.script, let replacement = new[script] { copy.source?.script = replacement }
         copy.layout = copy.layout.transformed { node in
+            if case .field(var field) = node.kind, !field.script.isEmpty, let replacement = new[field.script] {
+                field.script = replacement
+                node.kind = .field(field)
+            }
             guard case .button(var button) = node.kind,
                   case .runScript(let path, let args, let timeout) = button.action,
                   let replacement = new[path] else { return }

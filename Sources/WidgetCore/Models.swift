@@ -84,6 +84,8 @@ public struct LayoutNode: Equatable, Sendable {
         case icon(IconSpec)
         case bar(BarSpec)
         case button(ButtonSpec)
+        case field(FieldSpec)
+        case folder(FolderSpec)
         case sparkline(SparklineSpec)
         case list(ListSpec)
         case spacer(minLength: Double?)
@@ -449,6 +451,42 @@ public struct ButtonSpec: Equatable, Sendable {
     }
 }
 
+/// A line of text the user types. On Return the text is handed to the widget and the field is emptied:
+/// to a script, as its **last argument** (never through a shell), or into a web address that has a fixed
+/// site (`https://example.com/?q={{ text }}`). A closed set, like buttons.
+public struct FieldSpec: Equatable, Sendable {
+    /// What is written where the text goes in a ``url``.
+    public static let textToken = "{{ text }}"
+
+    public var placeholder: String
+    public var size: Double
+    /// `filled` has a soft rounded background; `plain` is only the text, for a field inside a shape of its own.
+    public var look: ButtonLook
+    /// The widget's script that receives the text, then the widget's data is refreshed. Empty with a ``url``.
+    public var script: String
+    /// Arguments that come before the text.
+    public var args: [String]
+    public var timeout: TimeInterval
+    /// An address opened with the text in place of ``textToken`` (percent-encoded), instead of a script.
+    public var url: String?
+
+    public init(placeholder: String = "Type here…", size: Double = 13, look: ButtonLook = .filled,
+                script: String = "", args: [String] = [], timeout: TimeInterval = 10, url: String? = nil) {
+        self.placeholder = placeholder; self.size = size; self.look = look; self.script = script
+        self.args = args; self.timeout = timeout; self.url = url
+    }
+
+    /// What to carry out when `text` is submitted.
+    public func invocation(for text: String) -> ButtonInvocation {
+        if let url {
+            let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
+            let encoded = text.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
+            return ButtonInvocation(action: .openURL(url.replacingOccurrences(of: Self.textToken, with: encoded)))
+        }
+        return ButtonInvocation(action: .runScript(path: script, args: args + [text], timeout: timeout))
+    }
+}
+
 /// A click, ready to carry out: the action plus the data changes to show right away.
 public struct ButtonInvocation: Equatable, Sendable {
     public var action: ButtonAction
@@ -486,6 +524,31 @@ extension LayoutNode {
         default: return []
         }
     }
+
+    /// Every text field in the tree.
+    public var fields: [FieldSpec] {
+        switch kind {
+        case .field(let spec): return [spec]
+        case .vstack(let s), .hstack(let s): return s.children.flatMap(\.fields)
+        case .zstack(let s): return s.children.flatMap(\.fields)
+        case .list(let s): return s.item.fields
+        default: return []
+        }
+    }
+
+    /// Every folder view in the tree.
+    public var folders: [FolderSpec] {
+        switch kind {
+        case .folder(let spec): return [spec]
+        case .vstack(let s), .hstack(let s): return s.children.flatMap(\.folders)
+        case .zstack(let s): return s.children.flatMap(\.folders)
+        case .list(let s): return s.item.folders
+        default: return []
+        }
+    }
+
+    /// Whether the widget needs the mouse (and the keyboard): a button, a text field or a folder.
+    public var isInteractive: Bool { !buttons.isEmpty || !fields.isEmpty || !folders.isEmpty }
 
     /// Room a widget's window needs around the layout so no shadow is cut off at its edge.
     /// A shadow inside a component with enough `padding` needs nothing extra: the padding is subtracted.

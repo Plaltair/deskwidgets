@@ -41,6 +41,7 @@ func check(_ url: URL) -> (WidgetDefinition?, errors: Int, warnings: Int) {
     for button in definition.layout.buttons {
         if case .runScript(let path, _, _) = button.action { scripts.append((path, "button script")) }
     }
+    for field in definition.layout.fields where !field.script.isEmpty { scripts.append((field.script, "field script")) }
     let name = url.lastPathComponent
     for (path, what) in scripts {
         if let script = ScriptPath.resolve(path, widgetFile: url) {

@@ -22,7 +22,7 @@ You can make one without writing any code: pick a template or start from a blank
 - **No code needed.** A visual editor with ready-made templates and data, and a live preview.
 - **Make exactly the widget you need.** If you can get a piece of information with a command, you can put it on your desktop.
 - **Change it and see it instantly.** Save the file and the widget updates, with no build step and no restart.
-- **Click it.** Widgets can have buttons: pause the music, start a timer, tick off a task, open a page.
+- **Click it, type in it.** Widgets can have buttons (pause the music, start a timer, tick off a task, open a page), a text field (jot down a note, search the web) and a view of a folder, like a small Finder window.
 - **Let an AI write it for you.** Describe what you want to your assistant; the [agent guide](docs/AGENT_GUIDE.md) teaches it how.
 - **Keep it private.** The app makes no network requests and has no telemetry.
 
@@ -30,7 +30,7 @@ You can make one without writing any code: pick a template or start from a blank
 
 ### Build a widget without writing code
 
-Choose **New Widget…** from the menu bar. Start from one of fifteen templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
+Choose **New Widget…** from the menu bar. Start from one of nineteen templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
 
 <p align="center"><img src="docs/images/editor.gif" alt="In the editor, a few templates are tried, then a widget is built from a blank one by adding a title, the CPU load, a memory ring, a line chart and a bar, and giving it a blue background" width="1000"></p>
 
@@ -121,8 +121,8 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 
 | | |
 |---|---|
-| **Start** | Fifteen templates, or a blank widget |
-| **Elements** | Text, icon, picture, progress bar, ring, line chart, list, button, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them, with undo and redo |
+| **Start** | Nineteen templates, or a blank widget |
+| **Elements** | Text, icon, picture, progress bar, ring, line chart, list, button, text field, folder, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them, with undo and redo |
 | **Data** | Date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
 | **Your own script** | Choose **My own script…**: what it prints shows up in the same menus. The editor asks before running it |
 | **Pictures** | **Choose File…** and your photo is copied next to your widgets |
@@ -135,7 +135,7 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 
 ## Ready-made widgets
 
-Fifteen examples are included. Some of them:
+Nineteen examples are included. Some of them:
 
 | | |
 |:---:|:---:|
@@ -202,7 +202,7 @@ Make the script executable (`chmod +x`) and the widget appears. Scripts can be w
 | **Layout** | `vstack`, `hstack`, `zstack`, `spacer` |
 | **Content** | `text`, `icon` (SF Symbols), `image` with fade/slide/scale transitions |
 | **Data** | `bar`, `gauge`, `sparkline` (line chart), `list` (one row per item) |
-| **Interaction** | `button`: open a link, an app or a file, run one of your scripts, refresh |
+| **Interaction** | `button`: open a link, an app or a file, run one of your scripts, refresh; `field`: type a line and hand it to one of your scripts or open a search; `folder`: a folder like a small Finder window |
 | **Style** | colors, system materials, gradients, shadows, rounded corners, light and dark themes |
 | **Placement** | nine anchor points, offsets, any display |
 

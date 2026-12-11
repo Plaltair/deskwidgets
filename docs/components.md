@@ -16,6 +16,8 @@ Every component accepts these style keys: `padding` (number, or `{ top, bottom, 
 | `sparkline` | `values` (a list of numbers from the data) **or** `value` (one number that is remembered at every refresh) with `points` (how many, default 30, 2–500), `min`, `max` (fixed ends of the scale; default: follow the data), `color`, `line_width` (default 1.5), `fill` (shade under the line). Default size 120×28; set `width`/`height` |
 | `list` | `items` (a template that gives a list), `item` (the layout of one entry), `limit` (default 10), `spacing` |
 | `button` | `label`, `icon` (SF Symbol), `help`, `size` (default 13), `color`, `look` (`filled` or `plain`), `action` |
+| `folder` | `path` (a folder, `~` allowed, no templates), `view` (`list` default or `grid`), `sort` (`modified` default, `name`, `size`, `kind`), `limit` (default 8), `show_hidden` (default false), `columns` (grid, default 4), `detail` (list: `date` default, `size`, `none`), `drop` (`none` default or `copy`). See Folders |
+| `field` | `placeholder` (the hint, default "Type here…"), `size` (default 13), `look` (`filled` default, or `plain`: only the text), `submit` (required: `run_script` or `open_url`). See Text fields |
 | `spacer` | `min_length` |
 
 Font weights: `ultraLight thin light regular medium semibold bold heavy black`. Designs: `default rounded monospaced serif`.
@@ -45,6 +47,49 @@ background:
 
 `angle` is in degrees: 0 runs bottom to top, 90 left to right, 180 top to bottom, 270 right to left, 135 from the top-left corner to the bottom-right one.
 Colors can be templates. The widget's window grows by itself to leave room for the shadows (about twice the `radius`, moved by `x`/`y`), minus any `padding` the shadow already has around it. `position` and `offset` still measure from the visible content, not from the shadow, so you do not have to think about it.
+
+## Folders
+
+A `folder` shows what is in a folder, like a small Finder window, and follows it as it changes (a new download appears by itself). It is **read only** unless you ask for `drop: copy`: clicking an item opens it with its default app, dragging an item takes the file out (onto the desktop, into a mail), and right-click offers **Show in Finder** and **Copy Path**. It never moves, renames or deletes anything, and a folder inside it is opened in the Finder, not entered.
+
+**Dropping files in.** With `drop: copy`, files dragged onto the widget are **copied** into the folder: the originals stay where they are, a name that is taken becomes `name 2.ext` (nothing is ever overwritten), and a folder is never copied into itself. While a file is over the widget it shows a dashed outline. There is no `move`. It is off unless the widget says so.
+
+```yaml
+- type: folder
+  path: "~/Downloads"
+  sort: modified
+  limit: 6
+  detail: date           # or size, or none
+```
+
+`view: grid` shows icons with their names (`columns` of them), with a preview for pictures. The path is written in the widget, with no templates. A widget with a folder needs `click_through: false`. For Documents, Downloads or Desktop macOS asks, the first time, to let DeskWidgets read them; if you refuse, the widget says so. Examples: `downloads`, `folder-icons`.
+
+## Text fields
+
+A `field` is a line the user types. Click it, type, press Return: the text goes to the script named by `submit` as its **last argument**, the field empties, and the widget's data refreshes. The text is one argument, never part of a command line, so quotes, `;` or `$(…)` in it are just characters.
+
+```yaml
+- type: field
+  placeholder: "Add a task and press Return"
+  submit: { run_script: ./scripts/notes-add.sh }
+```
+
+```sh
+#!/bin/sh
+# $1 is what the user typed
+printf '%s\n' "- [ ] $1" >> "$DESKWIDGETS_CONFIG_DIR/notes.txt"
+```
+
+`submit` can instead be an `open_url` that holds `{{ text }}` once, to search or look something up. The typed text is percent-encoded, and the site must be spelled out before it (`https://…/` or `https://…?`), so what is typed can never change where the address goes:
+
+```yaml
+- type: field
+  look: plain            # no background of its own, for a widget that is already a capsule
+  placeholder: "Search the web"
+  submit: { open_url: "https://www.google.com/search?q={{ text }}" }
+```
+
+Nothing else is allowed in `submit`. A widget with a field needs `click_through: false`. The widget takes the keyboard when the field is clicked, without bringing DeskWidgets in front of your other apps. The `quick-note` example is a to-do list with a field, and `quick-search` is a search capsule.
 
 ## Buttons
 

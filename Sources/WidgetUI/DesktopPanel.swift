@@ -28,7 +28,10 @@ public final class DesktopPanel: NSPanel {
     /// the key window can change the pointer.
     var allowsKey = false
 
-    public override var canBecomeKey: Bool { allowsKey }
+    /// Set for a widget with a text field: it takes the keyboard when clicked, so the user can type.
+    var wantsKeyboard = false
+
+    public override var canBecomeKey: Bool { allowsKey || wantsKeyboard }
 
     /// Called when Esc or Return is pressed while widgets are being arranged.
     var onDoneKey: (() -> Void)?

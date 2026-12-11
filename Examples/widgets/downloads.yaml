@@ -1,0 +1,39 @@
+# The newest files in your Downloads folder, like a small Finder window. Click a file to open it,
+# drag it out to use it, right-click it to show it in the Finder. The widget only reads the folder:
+# it never moves, renames or deletes anything. The first time, macOS asks to let DeskWidgets read Downloads.
+# Add `drop: copy` to the folder to copy in files dropped on the widget (never overwriting).
+# A folder needs click_through: false. Change the path, `view: grid` or `sort` to show something else.
+name: downloads
+position: bottom-right
+offset: { x: -24, y: -24 }
+click_through: false
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 8
+  padding: 14
+  width: 280
+  background: { material: hudWindow, radius: 16 }
+  children:
+    - type: hstack
+      spacing: 8
+      children:
+        - type: icon
+          name: arrow.down.circle
+          size: 15
+          color: accent
+        - type: text
+          value: "Downloads"
+          font: { size: 15, weight: semibold }
+        - type: spacer
+        - type: button
+          icon: folder
+          help: Open the Downloads folder
+          look: plain
+          action: { open_path: "~/Downloads" }
+    - type: folder
+      path: "~/Downloads"
+      sort: modified
+      limit: 6
+      detail: date

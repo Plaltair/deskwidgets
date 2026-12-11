@@ -1,0 +1,23 @@
+# A folder shown as icons, with picture previews. Click to open, drag to take a file out.
+# Pictures from your Desktop here; change the path to any folder. Read only.
+name: folder-icons
+position: bottom-left
+offset: { x: 24, y: -24 }
+click_through: false
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 8
+  padding: 14
+  background: { material: hudWindow, radius: 16 }
+  children:
+    - type: text
+      value: "Desktop"
+      font: { size: 15, weight: semibold }
+    - type: folder
+      path: "~/Desktop"
+      view: grid
+      columns: 4
+      limit: 8
+      sort: modified

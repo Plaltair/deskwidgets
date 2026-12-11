@@ -42,6 +42,8 @@ struct ElementInspector: View {
         case .gauge(let s): gauge(bind(s) { .gauge($0) })
         case .sparkline(let s): chart(bind(s) { .sparkline($0) })
         case .button(let s): ButtonSettings(spec: bind(s) { .button($0) }, source: model.elementData)
+        case .field(let s): field(bind(s) { .field($0) })
+        case .folder(let s): folder(bind(s) { .folder($0) })
         case .image(let s): image(bind(s) { .image($0) })
         case .list(let s): list(bind(s) { .list($0) })
         case .vstack(let s): stack(bind(s) { .vstack($0) }, isRow: false)
@@ -124,6 +126,57 @@ struct ElementInspector: View {
         ColorSetting(color: spec.color)
     }
 
+    @ViewBuilder private func field(_ spec: Binding<FieldSpec>) -> some View {
+        TextField("Hint", text: spec.placeholder)
+        number("Text size", spec.size, in: 8...40)
+        Toggle("Rounded background", isOn: Binding(get: { spec.wrappedValue.look == .filled },
+                                                   set: { spec.wrappedValue.look = $0 ? .filled : .plain }))
+        Text(spec.wrappedValue.url != nil ? "Return opens the address with the text in it."
+             : "Return sends the text to \(spec.wrappedValue.script.isEmpty ? "a script of the widget" : spec.wrappedValue.script).")
+            .font(.caption).foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder private func folder(_ spec: Binding<FolderSpec>) -> some View {
+        TextField("Folder", text: spec.path)
+        Button("Choose Folder…") {
+            let panel = NSOpenPanel()
+            panel.message = "Choose the folder the widget shows"
+            panel.prompt = "Use Folder"
+            panel.canChooseFiles = false
+            panel.canChooseDirectories = true
+            panel.allowsMultipleSelection = false
+            if panel.runModal() == .OK, let url = panel.url {
+                let home = NSHomeDirectory()
+                spec.wrappedValue.path = url.path == home ? "~" : url.path.hasPrefix(home + "/") ? "~" + url.path.dropFirst(home.count) : url.path
+            }
+        }
+        Picker("Show", selection: spec.view) {
+            Text("A list").tag(FolderView.list)
+            Text("Icons").tag(FolderView.grid)
+        }
+        Picker("Sort by", selection: spec.sort) {
+            Text("Newest first").tag(FolderSort.modified)
+            Text("Name").tag(FolderSort.name)
+            Text("Largest first").tag(FolderSort.size)
+            Text("Kind").tag(FolderSort.kind)
+        }
+        if spec.wrappedValue.view == .list {
+            Picker("Next to the name", selection: spec.detail) {
+                Text("When it changed").tag(FolderDetail.date)
+                Text("Its size").tag(FolderDetail.size)
+                Text("Nothing").tag(FolderDetail.none)
+            }
+        } else {
+            Stepper("Columns: \(spec.wrappedValue.columns)", value: spec.columns, in: 1...8)
+        }
+        Stepper("Items: \(spec.wrappedValue.limit)", value: spec.limit, in: 1...50)
+        Toggle("Show hidden files", isOn: spec.showHidden)
+        Toggle("Copy in files dropped on it", isOn: Binding(get: { spec.wrappedValue.drop == .copy },
+                                                           set: { spec.wrappedValue.drop = $0 ? .copy : .none }))
+        Text("Click opens an item. Right-click shows it in the Finder. Files are only ever copied in, never overwritten, moved or removed.")
+            .font(.caption).foregroundStyle(.secondary)
+    }
+
     @ViewBuilder private func image(_ spec: Binding<ImageSpec>) -> some View {
         let path = spec.wrappedValue.path
         // The name of the value, as for a text, so it is clear where the picture comes from.
@@ -132,6 +185,8 @@ struct ElementInspector: View {
             Text("This picture comes from the data. Choosing a file replaces that.")
                 .font(.caption).foregroundStyle(.secondary)
         }
+        Button("Choose File…") { choosePicture() }
+        let fields = model.availableFields.filter { $0.kind == .image }
         if !fields.isEmpty {
             Menu("Use a picture from the data") {
                 ForEach(fields) { field in
@@ -179,8 +234,6 @@ struct ElementInspector: View {
                                         set: { spec.wrappedValue.spacing = $0 }), in: 0...40)
         Text("Use Add to put elements in this \(isRow ? "row" : "column").").font(.caption).foregroundStyle(.secondary)
     }
-        Button("Choose File…") { choosePicture() }
-        let fields = model.availableFields.filter { $0.kind == .image }
 
     @ViewBuilder private func layers(_ spec: Binding<ZStackSpec>) -> some View {
         Picker("Align", selection: spec.alignment) {

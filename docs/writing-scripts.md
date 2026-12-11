@@ -54,6 +54,15 @@ With `keys` (or `auto`):
 - For a script that prints only a time, a word or a list of lines, set `format: text` or `format: lines`: `auto` cannot tell them from a mistake.
 - A value is one line. For lists (`list`, `sparkline` with `values`) print JSON.
 
+## Scripts that receive what the user typed
+
+A script called by a `field` (see [components](components.md#text-fields)) gets the typed text as its **last argument**: `$1` when the field has no `args`. It is one argument whatever the user typed, so quote it (`"$1"`) and never build a command from it (`eval`, `sh -c`). A script run by a button or a field does not have to print anything; the widget's data is read again after it ends.
+
+```sh
+#!/bin/sh
+printf '%s\n' "- [ ] $1" >> "$DESKWIDGETS_CONFIG_DIR/notes.txt"
+```
+
 ## Environment
 
 Scripts run with your permissions, in the widget's folder, with a **clean environment**:

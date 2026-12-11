@@ -1,6 +1,6 @@
 # Examples
 
-Fifteen widgets, each driven by a small script you can read in `widgets/scripts/`.
+Nineteen widgets. Most are driven by a small script you can read in `widgets/scripts/`; three need none (`quick-search`, `downloads`, `folder-icons`).
 
 | Widget | Shows | Needs |
 | --- | --- | --- |
@@ -11,6 +11,10 @@ Fifteen widgets, each driven by a small script you can read in `widgets/scripts/
 | `slideshow` | A square photo frame: six landscapes that change by themselves, with caption, dots and < > buttons | nothing (photos included, CC0) |
 | `pomodoro` | A 25/5 minute timer with a progress ring, play/pause, skip and reset buttons, and a notification when a phase ends | nothing (macOS asks to allow notifications) |
 | `notes` | A to-do list read from a plain text file (`~/.config/deskwidgets/notes.txt`), with buttons to tick off the first task and to open the file | nothing (your own file; a sample is created on first run) |
+| `quick-note` | A to-do list with a text field: type a task, press Return, and it is added to `notes.txt` (the same file as `notes`) | nothing |
+| `quick-search` | A search capsule: type, press Return, and the search opens in your browser (Google; change the address in the file) | nothing |
+| `downloads` | The newest files in `~/Downloads`, like a small Finder: click to open, drag a file out, right-click to show it in the Finder. Add `drop: copy` to copy in files you drop on it | nothing (macOS asks to let DeskWidgets read Downloads) |
+| `folder-icons` | A folder as icons with picture previews (your Desktop here; change `path`) | nothing (macOS asks to let DeskWidgets read the folder) |
 | `network` | Download and upload speed, and free disk space with a bar | nothing |
 | `photo-of-the-day` | Wikipedia's featured picture of the day, with description and photo credit | **network**: contacts en.wikipedia.org and saves the photo in `images/potd/` |
 | `system-history` | CPU and memory as filled line charts of the last two minutes (`sparkline`) | nothing |

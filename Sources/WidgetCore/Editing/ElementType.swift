@@ -2,7 +2,7 @@ import Foundation
 
 /// The kinds of element the editor offers, with the names people see.
 public enum ElementType: String, CaseIterable, Identifiable, Sendable {
-    case text, icon, bar, gauge, chart, button, image, list, row, column, layers, spacer
+    case text, icon, bar, gauge, chart, button, field, folder, image, list, row, column, layers, spacer
 
     public var id: Self { self }
 
@@ -14,6 +14,8 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .gauge: return "Ring"
         case .chart: return "Line chart"
         case .button: return "Button"
+        case .field: return "Text field"
+        case .folder: return "Folder"
         case .image: return "Picture"
         case .list: return "List"
         case .row: return "Row"
@@ -31,6 +33,8 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .gauge: return "gauge.with.needle"
         case .chart: return "chart.xyaxis.line"
         case .button: return "button.programmable"
+        case .field: return "character.cursor.ibeam"
+        case .folder: return "folder"
         case .image: return "photo"
         case .list: return "list.bullet"
         case .row: return "rectangle.split.3x1"
@@ -48,6 +52,8 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .gauge: self = .gauge
         case .sparkline: self = .chart
         case .button: self = .button
+        case .field: self = .field
+        case .folder: self = .folder
         case .image: self = .image
         case .list: self = .list
         case .hstack: self = .row
@@ -61,6 +67,8 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
     public func isAvailable(with source: DataSource?) -> Bool {
         switch self {
         case .list: return source?.listFields.isEmpty == false
+        // A field needs a script of the widget to hand its text to, which only a template brings.
+        case .field: return false
         default: return true
         }
     }
@@ -81,6 +89,10 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
             return LayoutNode(.sparkline(SparklineSpec(value: number, min: 0, max: 100, fill: true)))
         case .button:
             return LayoutNode(.button(ButtonSpec(icon: "arrow.clockwise", help: "Refresh", action: .refresh)))
+        case .field:
+            return LayoutNode(.field(FieldSpec(script: "")))
+        case .folder:
+            return LayoutNode(.folder(FolderSpec(path: "~/Downloads")), style: Style(width: 260))
         case .image:
             return LayoutNode(.image(ImageSpec(path: source?.imageFields.first?.value ?? "", fit: .fill, radius: 10)),
                               style: Style(width: 200, height: 130))

@@ -1,0 +1,25 @@
+# A search capsule: click it, type, press Return, and the search opens in your browser.
+# The typed text is placed in the address, percent-encoded; the site is fixed here (change "google.com/search"
+# to any other search, e.g. "duckduckgo.com/?q=" or "en.wikipedia.org/w/index.php?search=").
+# A field needs click_through: false.
+name: quick-search
+position: top-center
+offset: { x: 0, y: 80 }
+click_through: false
+
+layout:
+  type: hstack
+  spacing: 10
+  padding: { horizontal: 16, vertical: 11 }
+  background: { material: hudWindow, radius: 24 }
+  children:
+    - type: icon
+      name: magnifyingglass
+      size: 15
+      color: secondary
+    - type: field
+      placeholder: "Search the web"
+      size: 15
+      look: plain
+      width: 240
+      submit: { open_url: "https://www.google.com/search?q={{ text }}" }

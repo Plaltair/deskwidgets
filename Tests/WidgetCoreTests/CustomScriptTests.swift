@@ -86,7 +86,7 @@ final class CustomScriptTests: XCTestCase {
     func testEveryElementWorksWithTheValuesOfAScript() throws {
         let json = #"{"percent": 10, "title": "a", "rows": [{"label": "x"}], "words": ["y"]}"#
         let source = DataSource.describing(try OutputParser.parse(Data(json.utf8), format: .json), scriptName: "a.sh")
-        for type in ElementType.allCases {
+        for type in ElementType.allCases where type.isAvailable(with: source) {
             let widget = WidgetDefinition(name: "a", layout: type.make(with: source))
             XCTAssertNoThrow(try WidgetParser.parse(yaml: try WidgetWriter.yaml(for: widget)), type.rawValue)
         }

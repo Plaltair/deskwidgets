@@ -157,8 +157,8 @@ struct Reader {
         guard let layoutNode = keys["layout"] else { throw error("missing required key 'layout'", at: root) }
 
         let layout = try layout(layoutNode)
-        if layout.buttons.isEmpty == false, let ct = keys["click_through"], try bool(ct, "click_through") {
-            throw error("this widget has a button, so click_through must be false (a click-through widget ignores the mouse)", at: ct)
+        if layout.isInteractive, let ct = keys["click_through"], try bool(ct, "click_through") {
+            throw error("this widget has a button, a field or a folder, so click_through must be false (a click-through widget ignores the mouse)", at: ct)
         }
 
         return WidgetDefinition(
@@ -404,14 +404,75 @@ struct Reader {
                 optimistic: optimistic
             )), style: try styleSpec(m))
 
+        case "field":
+            let m = try mapping(node, type, allowed: ["type", "placeholder", "size", "look", "submit"] + style)
+            guard let submitNode = m["submit"] else {
+                throw error("field is missing required key 'submit' (submit: { run_script: ./scripts/add.sh } or submit: { open_url: \"https://example.com/?q={{ text }}\" })", at: node)
+            }
+            var spec = FieldSpec(
+                placeholder: try m["placeholder"].map { try string($0, "placeholder") } ?? "Type here…",
+                size: try m["size"].map { try double($0, "size", min: 1) } ?? 13,
+                look: try m["look"].map { try enumValue($0, "look", as: ButtonLook.self) } ?? .filled)
+            switch try fieldAction(submitNode) {
+            case .runScript(let path, let args, let timeout):
+                spec.script = path; spec.args = args; spec.timeout = timeout
+            case .openURL(let url):
+                spec.url = url
+            default:
+                throw error("submit must be run_script or open_url", at: submitNode)
+            }
+            return LayoutNode(.field(spec), style: try styleSpec(m))
+
+        case "folder":
+            let m = try mapping(node, type, allowed: ["type", "path", "view", "sort", "limit", "show_hidden", "columns", "detail", "drop"] + style)
+            guard let pathNode = m["path"] else { throw error("folder is missing required key 'path' (for example path: \"~/Downloads\")", at: node) }
+            let path = try string(pathNode, "path")
+            guard !path.isEmpty, !path.contains("{{") else {
+                throw error("folder path must be a folder, without templates (for example \"~/Downloads\")", at: pathNode)
+            }
+            return LayoutNode(.folder(FolderSpec(
+                path: path,
+                view: try m["view"].map { try enumValue($0, "view", as: FolderView.self) } ?? .list,
+                sort: try m["sort"].map { try enumValue($0, "sort", as: FolderSort.self) } ?? .modified,
+                limit: try m["limit"].map { try int($0, "limit", min: 1) } ?? 8,
+                showHidden: try m["show_hidden"].map { try bool($0, "show_hidden") } ?? false,
+                columns: try m["columns"].map { try int($0, "columns", min: 1) } ?? 4,
+                detail: try m["detail"].map { try enumValue($0, "detail", as: FolderDetail.self) } ?? .date,
+                drop: try m["drop"].map { try enumValue($0, "drop", as: FolderDrop.self) } ?? .none
+            )), style: try styleSpec(m))
+
         case "spacer":
             let m = try mapping(node, type, allowed: ["type", "min_length"] + style)
             return LayoutNode(.spacer(minLength: try m["min_length"].map { try double($0, "min_length", min: 0) }),
                               style: try styleSpec(m))
 
         default:
-            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, sparkline, list, button, spacer"
+            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, sparkline, list, button, field, folder, spacer"
             throw error("unknown component type '\(type)' (available: \(known))", at: typeNode)
+        }
+    }
+
+    /// A field's `submit`: a script, or an address whose site is fixed and that holds `{{ text }}` once.
+    func fieldAction(_ node: Node) throws -> ButtonAction {
+        let action = try buttonAction(node)
+        switch action {
+        case .runScript:
+            return action
+        case .openURL(let url):
+            let token = FieldSpec.textToken
+            let rest = url.replacingOccurrences(of: token, with: "")
+            guard url.contains(token), !rest.contains("{{") else {
+                throw error("a field's open_url must hold \(token) and no other template (the typed text goes there)", at: node)
+            }
+            // The site cannot depend on what is typed: it must be spelled out before the text.
+            let prefix = String(url[..<url.range(of: token)!.lowerBound])
+            guard let schemeEnd = prefix.range(of: "://"), ["http", "https"].contains(prefix[..<schemeEnd.lowerBound]),
+                  prefix[schemeEnd.upperBound...].contains(where: { $0 == "/" || $0 == "?" }) else {
+                throw error("a field's open_url must start with https://site/ (the site is fixed; only the text after it is typed)", at: node)
+            }
+            return action
+        default:
+            throw error("submit must be run_script or open_url", at: node)
         }
     }
 

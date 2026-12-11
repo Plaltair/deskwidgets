@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- A `field` component: a line you type, whose text goes to one of the widget's scripts as its last argument (never through a shell). A field can also open a web address with what you typed in it, on a site fixed in the widget. Two new templates use it: **Quick note** adds a task to your to-do list as you type it, and **Quick search** is a search capsule.
+- A `folder` component that shows a folder as a list or as icons, like a small Finder window: it updates by itself, a click opens an item, you can drag a file out, and the right-click menu shows it in the Finder. It only reads, unless you add `drop: copy`: then files dropped on it are copied in, never overwriting anything. New templates **Recent downloads** and **Folder as icons**.
+
+### Changed
+
+- In the editor, a picture shows where it comes from, as a text does: for the slideshow it reads `{{ image }}`, and you can type a path or a value yourself.
+
+### Fixed
+
+- A widget whose content grew (a new task, a longer text) sometimes kept its old window size, so its frosted background was cut and its corners looked wrong until you used Edit Widgets. The window now follows the content, and the blur has rounded corners of its own.
+
 ### Changed
 
 - In the editor, a picture shows where it comes from, as a text does: for the slideshow it reads `{{ image }}`, and you can type a path or a value yourself.

@@ -11,6 +11,8 @@ DeskWidgets runs **scripts you or someone else wrote, with your user's permissio
 - Scripts must live **inside the widget's folder**. A `script:` path that escapes it (`../`, absolute paths, symlinks out) is rejected unless you set `allow_scripts_outside_widget_folder: true` in `config.yaml`.
 - Template expressions (`{{ ... }}`) are a closed language: they cannot run code or read files.
 - `image` paths are confined to the widget's folder.
+- **Text fields** hand what you type to a script of the widget as its **last argument**, one word, never through a shell, so quotes or `;` in it are plain characters. Or they open an address whose site is written in the widget (`https://site/…?q={{ text }}`): the text is percent-encoded and can only follow the site, never change it. Nothing else can be a field's action.
+- **Folders** only read: the app lists a folder written in the widget (no templates) and opens, shows in the Finder or copies the path of an item when you ask. macOS asks you before it lets the app read Documents, Downloads or Desktop. With `drop: copy` (off unless the widget says so) files you drop on it are copied in, never overwriting, moving or removing anything.
 - **Buttons** can only do what a fixed list of actions allows. `run_script` follows every rule above for scripts (inside the widget's folder, clean environment, timeout) and its arguments are passed as separate words, never through a shell. `open_url` opens only `http`, `https`, `mailto` and system-settings addresses, even when the address comes from a template. `open_app` and `open_path` take fixed values written in the widget file, never data from a script. Opening a file or app is as trusted as the widget file that names it.
 
 ## What it does not protect you from

@@ -26,7 +26,11 @@ final class ExamplesTests: XCTestCase {
             XCTAssertTrue(names.insert(definition.name).inserted, "duplicate name \(definition.name)")
             XCTAssertEqual(SuspiciousPatternScanner.scan(try String(contentsOf: file, encoding: .utf8)).count, 0)
 
-            let source = try XCTUnwrap(definition.source, "\(file.lastPathComponent) has no source")
+            // A widget that only shows a folder or opens a search has no data script.
+            guard let source = definition.source else {
+                XCTAssertTrue(definition.layout.isInteractive, "\(file.lastPathComponent) has no source and nothing to do")
+                continue
+            }
             XCTAssertGreaterThanOrEqual(source.interval, SourceSpec.minimumInterval)
             let script = try XCTUnwrap(ScriptPath.resolve(source.script, widgetFile: file), "script escapes the folder")
             XCTAssertTrue(FileManager.default.isExecutableFile(atPath: script.path), "\(script.lastPathComponent) is not executable")

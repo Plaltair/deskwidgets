@@ -413,6 +413,8 @@ public final class DesktopWindowManager {
             view(definition)
         }
         guard let entry = entries[id], let host = entry.view as? FittingHostingView<WidgetView> else { return }
+        // Typing needs the keyboard, which a desktop panel otherwise never takes.
+        entry.panel.wantsKeyboard = !definition.layout.fields.isEmpty
         let margins = entry.margins
         entries[id]?.resizer = Resizer(
             width: definition.layout.style.width, height: definition.layout.style.height,

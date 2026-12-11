@@ -199,7 +199,7 @@ final class WidgetEditorModel: ObservableObject {
     var definition: WidgetDefinition {
         var result = customization.apply(to: base)
         // A click-through widget ignores the mouse, so its buttons would never work.
-        if !result.layout.buttons.isEmpty { result.clickThrough = false }
+        if result.layout.isInteractive { result.clickThrough = false }
         return result
     }
 

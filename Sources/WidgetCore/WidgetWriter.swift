@@ -145,6 +145,26 @@ public enum WidgetWriter {
                 map.add("optimistic", mapping(values))
             }
 
+        case .field(let s):
+            let standard = FieldSpec()
+            map.add("type", text("field"))
+            if s.placeholder != standard.placeholder { map.add("placeholder", text(s.placeholder)) }
+            if s.size != standard.size { map.add("size", number(s.size)) }
+            if s.look != standard.look { map.add("look", text(s.look.rawValue)) }
+            map.add("submit", action(s.url.map { .openURL($0) } ?? .runScript(path: s.script, args: s.args, timeout: s.timeout)))
+
+        case .folder(let s):
+            let standard = FolderSpec(path: s.path)
+            map.add("type", text("folder"))
+            map.add("path", text(s.path))
+            if s.view != standard.view { map.add("view", text(s.view.rawValue)) }
+            if s.sort != standard.sort { map.add("sort", text(s.sort.rawValue)) }
+            if s.limit != standard.limit { map.add("limit", number(Double(s.limit))) }
+            if s.showHidden { map.add("show_hidden", bool(true)) }
+            if s.columns != standard.columns { map.add("columns", number(Double(s.columns))) }
+            if s.detail != standard.detail { map.add("detail", text(s.detail.rawValue)) }
+            if s.drop != standard.drop { map.add("drop", text(s.drop.rawValue)) }
+
         case .spacer(let minLength):
             map.add("type", text("spacer"))
             if let minLength { map.add("min_length", number(minLength)) }
