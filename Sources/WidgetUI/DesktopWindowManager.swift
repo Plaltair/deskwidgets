@@ -18,7 +18,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
     /// Called when an edge or corner is double-clicked, to give its sides back to the content.
     var onResetSize: ((_ handle: Resizing.Handle) -> Void)?
     var onEdit: (() -> Void)?
-    var onDelete: (() -> Void)?
+    var onRemove: (() -> Void)?
     private(set) var isResizing = false
     /// Drawn above this view by ``WidgetContainerView``: a hosting view cannot have subviews of its own.
     let controls = ArrangeControls()
@@ -50,7 +50,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         guard isArranging, let window else { return super.mouseDown(with: event) }
         let point = controls.convert(event.locationInWindow, from: nil)
         switch controls.control(at: point) {
-        case .edit, .delete:
+        case .edit, .remove:
             pressedButton = controls.control(at: point)
             return
         case .resize(let handle):
@@ -93,7 +93,7 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
             pressedButton = nil
             // Moving away before letting go changes one's mind.
             guard controls.control(at: controls.convert(event.locationInWindow, from: nil)) == button else { return }
-            if button == .edit { onEdit?() } else { onDelete?() }
+            if button == .edit { onEdit?() } else { onRemove?() }
             return
         }
         resizeStart = nil
@@ -261,8 +261,8 @@ public final class DesktopWindowManager {
     public var onResize: ((_ id: String, _ width: Double?, _ height: Double?, _ offset: CGPoint) -> Bool)?
     /// Called when the user presses a widget's edit button. Arranging is over by then.
     public var onEdit: ((_ id: String) -> Void)?
-    /// Called when the user presses a widget's delete button.
-    public var onDelete: ((_ id: String) -> Void)?
+    /// Called when the user presses a widget's ✕, to take it off the desktop.
+    public var onRemove: ((_ id: String) -> Void)?
     /// Called when the user asks to stop arranging, from the bar or the keyboard. Without it,
     /// ``isArranging`` is simply set to `false`.
     public var onDoneArranging: (() -> Void)?
@@ -334,8 +334,8 @@ public final class DesktopWindowManager {
         host.onResizeEnd = { [weak self] in self?.resizeEnded(id) }
         host.onResetSize = { [weak self] in self?.resetSize(id, $0) }
         // After the click is over: the answer may close this view.
-        host.onDelete = { [weak self] in DispatchQueue.main.async { self?.onDelete?(id) } }
-        host.controls.canDelete = true
+        host.onRemove = { [weak self] in DispatchQueue.main.async { self?.onRemove?(id) } }
+        host.controls.canRemove = true
         if isArranging { applyArranging(to: entry) }
         position(id)
         panel.orderFrontRegardless()

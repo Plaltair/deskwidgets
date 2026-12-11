@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- The ✕ beside a widget in **Move Widgets** now only takes it off the desktop. Nothing is deleted: click its name in the menu bar to bring it back. To delete a widget, use **Delete Widget**.
+
 ## [0.1.1] - 2026-12-10
 
 Make and arrange widgets without writing any YAML.

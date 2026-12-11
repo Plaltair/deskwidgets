@@ -5,11 +5,11 @@ import WidgetCore
 /// It only draws: the widget's view handles the mouse, asking this where things are.
 ///
 /// A widget can be resized by pulling any edge or corner. Its square appears when the pointer comes near.
-/// The buttons to edit and delete it sit beside it.
+/// The buttons to edit it and to take it off the desktop sit beside it.
 final class ArrangeControls: NSView {
     enum Control: Equatable {
         case edit
-        case delete
+        case remove
         case resize(Resizing.Handle)
     }
 
@@ -29,7 +29,7 @@ final class ArrangeControls: NSView {
     var widget = CGRect.zero { didSet { placeSquares(); needsDisplay = true } }
     var canResize = false { didSet { showSquares() } }
     var canEdit = false { didSet { needsDisplay = true } }
-    var canDelete = false { didSet { needsDisplay = true } }
+    var canRemove = false { didSet { needsDisplay = true } }
     var buttonsOnLeft = false { didSet { if buttonsOnLeft != oldValue { needsDisplay = true } } }
     /// Where the pointer is, in this view's coordinates; `nil` when it is elsewhere.
     var pointer: CGPoint? { didSet { showSquares() } }
@@ -82,7 +82,7 @@ final class ArrangeControls: NSView {
     /// The buttons that are there and where their middles are: beside the widget, from its top down,
     /// or centered on it when it is shorter than they are.
     private var buttons: [(control: Control, center: CGPoint)] {
-        let controls = (canEdit ? [Control.edit] : []) + (canDelete ? [.delete] : [])
+        let controls = (canEdit ? [Control.edit] : []) + (canRemove ? [.remove] : [])
         let height = CGFloat(controls.count) * (Self.buttonDiameter + Self.buttonSpacing) - Self.buttonSpacing
         let top = widget.height >= height ? widget.minY : widget.midY - height / 2
         let out = Self.buttonGap + Self.buttonDiameter / 2
@@ -105,7 +105,7 @@ final class ArrangeControls: NSView {
     /// The pointer that says what dragging or clicking at `point` would do.
     func cursor(at point: CGPoint) -> NSCursor {
         switch control(at: point) {
-        case .edit, .delete: return .pointingHand
+        case .edit, .remove: return .pointingHand
         case .resize(let handle): return .resize(handle)
         case nil: return widget.contains(point) ? .openHand : .arrow
         }

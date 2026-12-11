@@ -36,7 +36,7 @@ Choose **New Widget…** from the menu bar. Start from one of fifteen templates,
 
 ### Arrange them on your desktop
 
-Choose **Move Widgets** and drag. Guides appear as the widget lines up with the screen or with your other widgets, and it snaps into place. In the same mode you can pull its edges to resize a widget, or use the buttons beside it to edit or delete it. Press **Done** or Esc when you are happy.
+Choose **Move Widgets** and drag. Guides appear as the widget lines up with the screen or with your other widgets, and it snaps into place. In the same mode you can pull its edges to resize a widget, or use the buttons beside it to edit it or take it off the desktop. Press **Done** or Esc when you are happy.
 
 <p align="center"><img src="docs/images/move.gif" alt="The screen dims and a widget is dragged under two others, snapping into line with pink guides. It is then made wider and taller by pulling its edges, shrunk back to fit its content. The pointer then goes to the pencil button beside it, and Done is pressed" width="840"></p>
 
@@ -120,7 +120,7 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 | **Later** | **Edit Widget** opens any widget again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
 | **Place** | **Move Widgets**: drag with alignment guides, or hold ⌘ to move freely |
 | **Resize** | In **Move Widgets**, pull any edge or corner. Pull it back and the widget fits its content again |
-| **Remove** | The ✕ in **Move Widgets**, or **Delete Widget**. The file goes to the Trash |
+| **Remove** | The ✕ in **Move Widgets** takes it off the desktop; its name in the menu brings it back. **Delete Widget** moves its file to the Trash |
 
 ## Ready-made widgets
 

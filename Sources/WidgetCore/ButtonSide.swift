@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// Which side of a widget its edit and delete buttons go on while widgets are being arranged.
+/// Which side of a widget its edit and remove buttons go on while widgets are being arranged.
 public enum ButtonSide {
     /// The side toward the middle of the screen, where there is room, unless another widget is in the way
     /// there and the other side is free.
