@@ -9,6 +9,8 @@ public struct GlobalConfig: Equatable, Sendable {
     public var allowScriptsOutsideWidgetFolder: Bool
     /// On battery power, scripts run only every Nth tick (`1` = no reduction).
     public var batteryIntervalMultiplier: Int
+    /// At most this many widget scripts run at the same moment; the others wait their turn.
+    public var maxConcurrentScripts: Int
     /// Appearance for all widgets (a widget's own `theme` wins).
     public var theme: ThemeMode
     /// Accent color for all widgets (a widget's own `accent` wins). `nil` = the system accent color.
@@ -21,6 +23,7 @@ public struct GlobalConfig: Equatable, Sendable {
     public init(refreshFloor: TimeInterval = SourceSpec.minimumInterval,
                 allowScriptsOutsideWidgetFolder: Bool = false,
                 batteryIntervalMultiplier: Int = 1,
+                maxConcurrentScripts: Int = 3,
                 theme: ThemeMode = .system, accent: FixedColor? = nil,
                 fontDesign: FontDesign? = nil, fontScale: Double = 1) {
         self.theme = theme
@@ -30,6 +33,7 @@ public struct GlobalConfig: Equatable, Sendable {
         self.refreshFloor = refreshFloor
         self.allowScriptsOutsideWidgetFolder = allowScriptsOutsideWidgetFolder
         self.batteryIntervalMultiplier = batteryIntervalMultiplier
+        self.maxConcurrentScripts = maxConcurrentScripts
     }
 }
 
@@ -45,7 +49,7 @@ public enum GlobalConfigParser {
             throw reader.yamlError(error)
         }
         let keys = try reader.mapping(root, "config", allowed: ["refresh_floor", "allow_scripts_outside_widget_folder",
-                                                                "battery_interval_multiplier", "theme", "accent", "font"])
+                                                                "battery_interval_multiplier", "max_concurrent_scripts", "theme", "accent", "font"])
         var config = GlobalConfig()
         if let n = keys["refresh_floor"] {
             config.refreshFloor = try reader.duration(n, "refresh_floor")
@@ -58,6 +62,9 @@ public enum GlobalConfigParser {
         }
         if let n = keys["battery_interval_multiplier"] {
             config.batteryIntervalMultiplier = try reader.int(n, "battery_interval_multiplier", min: 1)
+        }
+        if let n = keys["max_concurrent_scripts"] {
+            config.maxConcurrentScripts = try reader.int(n, "max_concurrent_scripts", min: 1)
         }
         if let n = keys["theme"] { config.theme = try reader.enumValue(n, "theme", as: ThemeMode.self) }
         if let n = keys["accent"] { config.accent = try reader.accent(n) }

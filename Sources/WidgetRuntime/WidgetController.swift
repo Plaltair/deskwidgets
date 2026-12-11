@@ -12,9 +12,16 @@ public struct RuntimeSettings: Equatable, Sendable {
     public var maxOutputBytes: Int
     /// No script runs more often than this.
     public var refreshFloor: TimeInterval
+    /// At most this many scripts read data at the same moment (`0` = no limit).
+    public var maxConcurrentScripts: Int
+    /// Starts each widget's timer at a random point of its interval, so the widgets do not all run together.
+    public var stagger: Bool
 
     public init(allowScriptsOutsideWidgetFolder: Bool = false, batteryIntervalMultiplier: Int = 1,
-                maxOutputBytes: Int = 1_048_576, refreshFloor: TimeInterval = SourceSpec.minimumInterval) {
+                maxOutputBytes: Int = 1_048_576, refreshFloor: TimeInterval = SourceSpec.minimumInterval,
+                maxConcurrentScripts: Int = 0, stagger: Bool = false) {
+        self.maxConcurrentScripts = max(0, maxConcurrentScripts)
+        self.stagger = stagger
         self.allowScriptsOutsideWidgetFolder = allowScriptsOutsideWidgetFolder
         self.batteryIntervalMultiplier = max(1, batteryIntervalMultiplier)
         self.maxOutputBytes = maxOutputBytes
@@ -25,7 +32,8 @@ public struct RuntimeSettings: Equatable, Sendable {
     public init(_ config: GlobalConfig) {
         self.init(allowScriptsOutsideWidgetFolder: config.allowScriptsOutsideWidgetFolder,
                   batteryIntervalMultiplier: config.batteryIntervalMultiplier,
-                  refreshFloor: config.refreshFloor)
+                  refreshFloor: config.refreshFloor,
+                  maxConcurrentScripts: config.maxConcurrentScripts, stagger: true)
     }
 }
 
@@ -52,6 +60,10 @@ public final class WidgetController {
     private var tickCount = 0
     private var asleep = false
     private var lastReportedError: String?
+    /// What the data script has cost so far.
+    public private(set) var stats = WidgetStats()
+    /// When the timer started, for working out the share of time the script runs.
+    public private(set) var startedAt: Date?
     private var observers: [NSObjectProtocol] = []
 
     public init(definition: WidgetDefinition, widgetFile: URL, configDirectory: URL,
@@ -70,11 +82,14 @@ public final class WidgetController {
     public func start() {
         guard timer == nil, let source = definition.source else { return }
         observeSleep()
+        startedAt = Date()
         refresh()
         let interval = max(source.interval, settings.refreshFloor)
         let timer = DispatchSource.makeTimerSource(queue: .main)
         let leeway = DispatchTimeInterval.milliseconds(Int(max(50, interval * 100)))
-        timer.schedule(deadline: .now() + interval, repeating: interval, leeway: leeway)
+        // The first read is at once; the ones after it keep a different rhythm for each widget.
+        let phase = settings.stagger ? Double.random(in: 0..<min(interval, 5)) : 0
+        timer.schedule(deadline: .now() + interval + phase, repeating: interval, leeway: leeway)
         timer.setEventHandler { [weak self] in
             MainActor.assumeIsolated { self?.tick() }
         }
@@ -195,6 +210,7 @@ public final class WidgetController {
         // While a button script runs, a read could still see the old state and undo what the click showed.
         guard !asleep, actionTask == nil else { return }
         tickCount += 1
+        if isRunning { stats.skipped += 1 }
         if settings.batteryIntervalMultiplier > 1, PowerSource.isOnBattery,
            tickCount % settings.batteryIntervalMultiplier != 0 { return }
         refresh()
@@ -216,19 +232,31 @@ public final class WidgetController {
             timeout: source.timeout,
             maxOutputBytes: settings.maxOutputBytes
         )
+        // Waits for a place when many scripts are already running.
+        let queued = Date()
+        do { try await ScriptGate.shared.acquire(limit: settings.maxConcurrentScripts) } catch { return }
+        let started = Date()
+        let wait = started.timeIntervalSince(queued)
+        let outcome: Result<TemplateValue, Error>
         do {
             let result = try await ScriptRunner.run(request)
-            let value = try OutputParser.parse(result.stdout, format: source.format)
+            outcome = Result { try OutputParser.parse(result.stdout, format: source.format) }
+        } catch {
+            outcome = .failure(error)
+        }
+        await ScriptGate.shared.release()
+        switch outcome {
+        case .success(let value):
+            stats.record(runTime: Date().timeIntervalSince(started), wait: wait, failed: false)
             // A click changed the data while this run was reading it: the result is out of date.
             // The refresh queued by the click follows.
             guard store.optimisticEpoch == epoch else { return }
             lastReportedError = nil
             store.update(value)
-        } catch ScriptError.cancelled {
+        case .failure(ScriptError.cancelled), .failure(is CancellationError):
             return
-        } catch is CancellationError {
-            return
-        } catch {
+        case .failure(let error):
+            stats.record(runTime: Date().timeIntervalSince(started), wait: wait, failed: true)
             report(error.localizedDescription)
         }
     }

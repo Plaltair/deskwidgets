@@ -87,6 +87,22 @@ public final class WidgetManager {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
+    /// The most scripts that read data at the same moment (`0` = no limit).
+    public var maxConcurrentScripts: Int { globalConfig.maxConcurrentScripts }
+
+    /// What each running widget's data script costs, the most expensive first.
+    public var diagnostics: [WidgetDiagnostics] {
+        let now = Date()
+        return entries.values
+            .filter { isEnabled($0.definition.name) && $0.controller.isStarted }
+            .compactMap { entry -> WidgetDiagnostics? in
+                guard let source = entry.definition.source, let since = entry.controller.startedAt else { return nil }
+                return WidgetDiagnostics(name: entry.definition.name, interval: source.interval,
+                                         stats: entry.controller.stats, uptime: now.timeIntervalSince(since))
+            }
+            .sorted { $0.busyShare != $1.busyShare ? $0.busyShare > $1.busyShare : $0.name < $1.name }
+    }
+
     /// Everything currently wrong: config errors first, then script errors, then widgets placed off screen.
     public var issues: [Issue] {
         let config = ([configIssue].compactMap { $0 } + fileIssues.values.sorted { $0.text < $1.text })

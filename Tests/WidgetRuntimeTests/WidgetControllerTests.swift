@@ -27,6 +27,19 @@ final class WidgetControllerTests: XCTestCase {
         XCTAssertNil(c.store.lastError)
     }
 
+    func testItCountsWhatTheScriptCosts() async throws {
+        let folder = try TempFolder()
+        try folder.script("a.sh", "sleep 0.1; echo '{\"n\": 1}'")
+        let c = controller(folder, script: "./a.sh")
+        c.start()
+        defer { c.stop() }
+        let ran = await waitUntil { c.stats.runs >= 1 }
+        XCTAssertTrue(ran)
+        XCTAssertNotNil(c.startedAt)
+        XCTAssertGreaterThan(c.stats.totalRunTime, 0.05)
+        XCTAssertEqual(c.stats.failures, 0)
+    }
+
     func testTextFormat() async throws {
         let folder = try TempFolder()
         try folder.script("a.sh", "echo hello")

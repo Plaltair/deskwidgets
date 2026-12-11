@@ -61,13 +61,16 @@ Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors;
 | `refresh_floor` | `500ms` | No widget refreshes faster than this |
 | `allow_scripts_outside_widget_folder` | `false` | Lets `source.script` point outside the widget's folder. Leave off unless you know why you need it |
 | `battery_interval_multiplier` | `1` | On battery, scripts run only every Nth tick (`3` = three times less often) |
+| `max_concurrent_scripts` | `3` | At most this many widget scripts read data at the same moment; the others wait their turn. Button and field scripts never wait |
 | `theme` | `system` | `system` follows light/dark live; or force `light` / `dark` for all widgets |
 | `accent` | system accent | `#RRGGBB` used for `accent` colors and as the default tint of bars and gauges |
 | `font` | none | `{ design: default\|rounded\|monospaced\|serif, scale: 0.5–3 }`. `design` applies to text that sets none; `scale` multiplies all font and icon sizes |
 
 ## Menu bar app
 
-The menu has *Edit Widgets*, *New Widget…*, the *Errors* list, *Reload All*, *Open Config Folder*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
+The menu has *Edit Widgets*, *New Widget…*, the *Errors* list, *Reload All*, *Open Config Folder*, *Diagnostics…*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
+
+**Many widgets with scripts.** Each widget runs its script on its own timer, started at a different point of its interval so they do not all tick together, and at most `max_concurrent_scripts` (default 3) run at once; the others wait their turn. *Diagnostics…* shows, for every widget, how often its script runs, how long it takes, how much of the time it is busy, how long it waited, and how many reads were late or failed: look there first when the Mac feels busy, then raise that widget's `interval` or make its script faster. Scripts started by a button or a field never wait.
 
 The pencil beside a widget in *Edit Widgets*, or *Edit…* when you right-click it in the shelf, opens it in the visual editor. A file the editor wrote, and nobody changed by hand since, is updated in place. Any other file stays as it is: the editor saves a copy under a new name and turns the original off.
 

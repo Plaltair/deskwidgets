@@ -1,5 +1,6 @@
 import AppKit
 import ServiceManagement
+import SwiftUI
 import WidgetCore
 import WidgetRuntime
 import WidgetUI
@@ -82,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         reload.keyEquivalent = "r"
         menu.addItem(reload)
         menu.addItem(action("Open Config Folder", #selector(openConfigFolder)))
+        menu.addItem(action("Diagnostics…", #selector(showDiagnostics)))
         menu.addItem(.separator())
         let login = action("Start at Login", #selector(toggleStartAtLogin))
         login.identifier = Self.startAtLogin
@@ -204,6 +206,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let manager else { return }
         try? FileManager.default.createDirectory(at: manager.widgetsDirectory, withIntermediateDirectories: true)
         NSWorkspace.shared.open(manager.configDirectory)
+    }
+
+    private var diagnosticsWindow: NSWindow?
+
+    @objc private func showDiagnostics() {
+        if let window = diagnosticsWindow {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        guard let manager else { return }
+        let view = DiagnosticsView(rows: { [weak manager] in manager?.diagnostics ?? [] },
+                                   load: { await ScriptGate.shared.load },
+                                   limit: manager.maxConcurrentScripts)
+        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        window.title = "Diagnostics"
+        window.styleMask = [.titled, .closable, .resizable]
+        window.isReleasedWhenClosed = false
+        window.setContentSize(NSSize(width: 860, height: 340))
+        window.center()
+        diagnosticsWindow = window
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     @objc private func quit() { NSApp.terminate(nil) }
