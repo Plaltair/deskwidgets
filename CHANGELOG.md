@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- In the editor, a picture shows where it comes from, as a text does: for the slideshow it reads `{{ image }}`, and you can type a path or a value yourself.
+
+### Fixed
+
+- A widget whose content grew (a new task, a longer text) sometimes kept its old window size, so its frosted background was cut and its corners looked wrong until you used Edit Widgets. The window now follows the content, and the blur has rounded corners of its own.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added

@@ -116,6 +116,20 @@ final class FittingHostingView<Content: View>: NSHostingView<Content> {
         super.invalidateIntrinsicContentSize()
         onSizeChange?()
     }
+
+    private var lastFitting = CGSize.zero
+
+    /// SwiftUI does not always invalidate the intrinsic size when the content grows (for instance when new
+    /// data adds a line), which left the window the old size, with its blur cut and its corners wrong.
+    /// Layout always runs, so the size is compared there too.
+    override func layout() {
+        super.layout()
+        let fitting = fittingSize
+        if fitting != lastFitting {
+            lastFitting = fitting
+            onSizeChange?()
+        }
+    }
 }
 
 /// A widget's view with the arranging controls above it.

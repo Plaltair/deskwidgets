@@ -126,17 +126,16 @@ struct ElementInspector: View {
 
     @ViewBuilder private func image(_ spec: Binding<ImageSpec>) -> some View {
         let path = spec.wrappedValue.path
-        let fields = model.availableFields.filter { $0.kind == .image }
-        LabeledContent("Picture") {
-            HStack {
-                Text(pictureName(path, fields)).lineLimit(1).truncationMode(.middle).help(path)
-                Button("Choose File…") { choosePicture() }
-            }
+        // The name of the value, as for a text, so it is clear where the picture comes from.
+        TextField("Picture", text: spec.path, axis: .vertical).lineLimit(1...3)
+        if path.contains("{{") {
+            Text("This picture comes from the data. Choosing a file replaces that.")
+                .font(.caption).foregroundStyle(.secondary)
         }
         if !fields.isEmpty {
             Menu("Use a picture from the data") {
                 ForEach(fields) { field in
-                    Button(field.title) { spec.wrappedValue.path = field.value }
+                    Button("\(field.title)  \(field.value)") { spec.wrappedValue.path = field.value }
                 }
             }
         }
@@ -145,12 +144,6 @@ struct ElementInspector: View {
             Text("Fill the space").tag(ImageFit.fill)
         }
         number("Rounded corners", spec.radius, in: 0...60)
-    }
-
-    private func pictureName(_ path: String, _ fields: [DataField]) -> String {
-        if path.isEmpty { return "None" }
-        if let field = fields.first(where: { $0.value == path }) { return field.title }
-        return path.contains("{{") ? "Changes with the data" : (path as NSString).lastPathComponent
     }
 
     private func choosePicture() {
@@ -186,6 +179,8 @@ struct ElementInspector: View {
                                         set: { spec.wrappedValue.spacing = $0 }), in: 0...40)
         Text("Use Add to put elements in this \(isRow ? "row" : "column").").font(.caption).foregroundStyle(.secondary)
     }
+        Button("Choose File…") { choosePicture() }
+        let fields = model.availableFields.filter { $0.kind == .image }
 
     @ViewBuilder private func layers(_ spec: Binding<ZStackSpec>) -> some View {
         Picker("Align", selection: spec.alignment) {

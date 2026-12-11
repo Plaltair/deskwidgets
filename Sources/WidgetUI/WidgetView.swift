@@ -309,7 +309,7 @@ struct StyleModifier: ViewModifier {
     @ViewBuilder private var backgroundView: some View {
         if let bg = style.background {
             ZStack {
-                if let material = bg.material { VisualEffectView(material: material.appKit) }
+                if let material = bg.material { VisualEffectView(material: material.appKit, radius: bg.radius) }
                 if let fixed = bg.color?.resolved(using: context.resolve) { context.color(fixed) }
                 if let gradient = bg.gradient { gradientView(gradient) }
             }
@@ -380,7 +380,25 @@ struct VisualEffectView: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) { view.material = material }
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+        view.material = material
+        view.maskImage = Self.mask(radius: radius)
+    }
+
+    /// A stretchable rounded rectangle: only the corners keep their size.
+    private static func mask(radius: Double) -> NSImage? {
+        guard radius > 0 else { return nil }
+        let edge = CGFloat(radius) * 2 + 1
+        let image = NSImage(size: NSSize(width: edge, height: edge), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: CGFloat(radius), yRadius: CGFloat(radius)).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: CGFloat(radius), left: CGFloat(radius),
+                                       bottom: CGFloat(radius), right: CGFloat(radius))
+        image.resizingMode = .stretch
+        return image
+    }
 }
 
 
@@ -401,12 +419,16 @@ struct ListView: View {
                                                     "number": .number(Double(index + 1))]))
             }
         }
+    /// Corner radius of the blur. The blur is drawn by the window server, so a SwiftUI clip alone can leave
+    /// its corners square after the widget changes size; AppKit's own `maskImage` is what it follows.
+    var radius: Double = 0
     }
 }
 
 /// A line through the numbers, scaled to the box (or to `min`/`max` when given).
 struct SparklineView: View {
     let spec: SparklineSpec
+        view.maskImage = Self.mask(radius: radius)
     let style: Style
     let context: RenderContext
 
