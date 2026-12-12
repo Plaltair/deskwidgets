@@ -28,6 +28,9 @@ You can make one without writing any code: pick a template or start from a blank
 
 ## See it in action
 
+<p align="center"><img src="docs/images/demo.gif" alt="Widgets appear on a desktop, a YAML file is edited and its widget follows, widgets are dragged on and off the desktop, and commands are typed into the console" width="100%"><br>
+<a href="docs/video/demo.mp4">The same as a video, in full quality</a></p>
+
 ### Build a widget without writing code
 
 Choose **New Widget…** from the menu bar. Start from one of twenty templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
