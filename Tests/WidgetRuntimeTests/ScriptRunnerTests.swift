@@ -94,6 +94,33 @@ final class ScriptRunnerTests: XCTestCase {
         XCTAssertTrue(dead)
     }
 
+    /// A child that leaves the process group and keeps the output open cannot be killed with the script.
+    private let detachedChild = """
+        perl -MPOSIX -e 'pipe(R, W); if (fork) { close W; <R>; exit } setsid; close R; close W; sleep 6'
+        """
+
+    func testADetachedChildHoldingTheOutputDoesNotDelayTheResult() async throws {
+        let folder = try TempFolder()
+        let script = try folder.script("detached.sh", "echo hello\n\(detachedChild)")
+        let start = Date()
+        let result = try await ScriptRunner.run(request(folder, script, timeout: 10))
+        XCTAssertEqual(String(decoding: result.stdout, as: UTF8.self), "hello\n")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 4)
+    }
+
+    func testADetachedChildDoesNotStretchTheTimeout() async throws {
+        let folder = try TempFolder()
+        let script = try folder.script("stuck.sh", "\(detachedChild)\nsleep 30")
+        let start = Date()
+        do {
+            _ = try await ScriptRunner.run(request(folder, script, timeout: 1))
+            XCTFail("expected a timeout")
+        } catch {
+            XCTAssertEqual(error as? ScriptError, .timedOut(1))
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(start), 4)
+    }
+
     func testHugeOutputIsCutOff() async throws {
         let folder = try TempFolder()
         let s = try folder.script("big.sh", "yes | head -c 20000000")

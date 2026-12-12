@@ -60,7 +60,9 @@ private func timeoutText(_ t: TimeInterval) -> String { t == t.rounded() ? "\(In
 /// Each script is started with `posix_spawn` in its **own process group**, so that on timeout,
 /// cancellation or when the script exits, every process it started is killed too. (`Process`
 /// cannot do this: it offers no way to create a process group.) Descendants that outlive the
-/// script are therefore terminated when it exits: widget scripts must not daemonize.
+/// script are therefore terminated when it exits: widget scripts must not daemonize. A process that leaves
+/// the group anyway (`setsid`) is out of reach, so the run stops waiting for its output shortly after the
+/// script has ended, instead of waiting for that process to close it.
 public enum ScriptRunner {
     public static func run(_ request: ScriptRequest) async throws -> ScriptResult {
         let execution = Execution(request)
@@ -106,6 +108,9 @@ private final class Execution: @unchecked Sendable {
     private var tooLarge = false
     private var cancelled = false
     private var started = false
+    /// Set when the script has ended: after this moment its output is no longer awaited.
+    private var drainDeadline: DispatchTime?
+    private static let drainGrace = DispatchTimeInterval.milliseconds(500)
     private var stdoutData = Data()
     private var stderrData = Data()
     private let stderrLimit = 64 * 1024
@@ -221,6 +226,7 @@ private final class Execution: @unchecked Sendable {
             lock.lock()
             killpg(child, SIGKILL)
             reaped = true
+            drainDeadline = .now() + Self.drainGrace
             lock.unlock()
             var waitStatus: Int32 = 0
             while waitpid(child, &waitStatus, 0) < 0, errno == EINTR {}
@@ -233,6 +239,15 @@ private final class Execution: @unchecked Sendable {
     private func drain(_ fd: Int32, isStdout: Bool) {
         var buffer = [UInt8](repeating: 0, count: 64 * 1024)
         while true {
+            lock.lock()
+            let deadline = drainDeadline
+            lock.unlock()
+            if let deadline, DispatchTime.now() >= deadline { return }
+            // Wait a little at a time, so the deadline is seen even when nothing arrives.
+            var waiting = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
+            let ready = poll(&waiting, 1, 100)
+            if ready == 0 || (ready < 0 && errno == EINTR) { continue }
+            if ready < 0 { return }
             let n = read(fd, &buffer, buffer.count)
             if n < 0 {
                 if errno == EINTR { continue }

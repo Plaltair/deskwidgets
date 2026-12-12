@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-12
+
+### Fixed
+
+- A script that left behind a process outside its own group (with `setsid`, as a daemon does) could make its widget wait until that process ended, well past the timeout, while holding one of the places for running scripts. DeskWidgets now stops waiting for the output half a second after the script has ended.
+
 ## [0.2.1] - 2026-12-12
 
 ### Added
