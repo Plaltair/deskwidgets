@@ -2,7 +2,7 @@ import Foundation
 
 /// The kinds of element the editor offers, with the names people see.
 public enum ElementType: String, CaseIterable, Identifiable, Sendable {
-    case text, icon, bar, gauge, chart, button, field, folder, image, list, row, column, layers, spacer
+    case text, icon, bar, gauge, chart, button, field, folder, console, image, list, row, column, layers, spacer
 
     public var id: Self { self }
 
@@ -16,6 +16,7 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .button: return L("Button")
         case .field: return L("Text field")
         case .folder: return L("Folder")
+        case .console: return L("Console")
         case .image: return L("Picture")
         case .list: return L("List")
         case .row: return L("Row")
@@ -35,6 +36,7 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .button: return "button.programmable"
         case .field: return "character.cursor.ibeam"
         case .folder: return "folder"
+        case .console: return "terminal"
         case .image: return "photo"
         case .list: return "list.bullet"
         case .row: return "rectangle.split.3x1"
@@ -54,6 +56,7 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .button: self = .button
         case .field: self = .field
         case .folder: self = .folder
+        case .console: self = .console
         case .image: self = .image
         case .list: self = .list
         case .hstack: self = .row
@@ -89,6 +92,8 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
             return LayoutNode(.sparkline(SparklineSpec(value: number, min: 0, max: 100, fill: true)))
         case .button:
             return LayoutNode(.button(ButtonSpec(icon: "arrow.clockwise", help: L("Refresh"), action: .refresh)))
+        case .console:
+            return LayoutNode(.console(ConsoleSpec()), style: Style(width: 360))
         case .field:
             return LayoutNode(.field(FieldSpec(script: "")))
         case .folder:

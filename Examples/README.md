@@ -1,6 +1,6 @@
 # Examples
 
-Nineteen widgets. Most are driven by a small script you can read in `widgets/scripts/`; three need none (`quick-search`, `downloads`, `folder-icons`).
+Twenty widgets. Most are driven by a small script you can read in `widgets/scripts/`; four need none (`quick-search`, `downloads`, `folder-icons`, `console`).
 
 | Widget | Shows | Needs |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ Nineteen widgets. Most are driven by a small script you can read in `widgets/scr
 | `notes` | A to-do list read from a plain text file (`~/.config/deskwidgets/notes.txt`), with buttons to tick off the first task and to open the file | nothing (your own file; a sample is created on first run) |
 | `quick-note` | A to-do list with a text field: type a task, press Return, and it is added to `notes.txt` (the same file as `notes`) | nothing |
 | `quick-search` | A search capsule: type, press Return, and the search opens in your browser (Google; change the address in the file) | nothing |
+| `console` | A small terminal: type a command, press Return, read the output. A real shell with your permissions | nothing |
 | `downloads` | The newest files in `~/Downloads`, like a small Finder: click to open, drag a file out, right-click to show it in the Finder. Add `drop: copy` to copy in files you drop on it | nothing (macOS asks to let DeskWidgets read Downloads) |
 | `folder-icons` | A folder as icons with picture previews (your Desktop here; change `path`) | nothing (macOS asks to let DeskWidgets read the folder) |
 | `network` | Download and upload speed, and free disk space with a bar | nothing |

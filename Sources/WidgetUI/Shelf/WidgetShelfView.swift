@@ -33,7 +33,7 @@ struct WidgetShelfView: View {
                     HStack {
                         Text(filter.title)
                         Spacer()
-                        Text("\(model.count(filter))").foregroundStyle(.secondary)
+                        Text(verbatim: "\(model.count(filter))").foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)

@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Foundation
 import WidgetCore
@@ -391,6 +392,14 @@ final class WidgetEditorModel: ObservableObject {
     }
 
     func add(_ type: ElementType) {
+        if type == .console {
+            let alert = NSAlert()
+            alert.messageText = L("Add a console to this widget?")
+            alert.informativeText = L("A console is a real shell on your desktop: what you type in it runs on your Mac with your permissions, and anyone at your unlocked Mac can use it.")
+            alert.addButton(withTitle: L("Add Console"))
+            alert.addButton(withTitle: L("Cancel"))
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+        }
         let element = type.make(with: elementData)
         edit(structural: true) { selection = $0.insert(element, at: selection) }
     }

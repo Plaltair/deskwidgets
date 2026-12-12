@@ -36,6 +36,7 @@ public struct WidgetTemplate: Identifiable, Equatable, Sendable {
         WidgetTemplate("folder-icons", L("Folder as icons"), L("Your Desktop with previews"), "square.grid.2x2"),
         WidgetTemplate("quick-note", L("Quick note"), L("Type a task, press Return"), "square.and.pencil", data: "notes"),
         WidgetTemplate("quick-search", L("Quick search"), L("A search capsule for the web"), "magnifyingglass"),
+        WidgetTemplate("console", L("Console"), L("Type a command, see what it prints"), "terminal"),
         WidgetTemplate("pomodoro", L("Pomodoro"), L("Focus timer"), "timer", data: "pomodoro"),
         WidgetTemplate("slideshow", L("Photo frame"), L("Photos that change by themselves"), "photo.on.rectangle"),
         WidgetTemplate("photo-of-the-day", L("Picture of the day"), L("Wikipedia's featured photo"), "photo", data: "photo-of-the-day"),

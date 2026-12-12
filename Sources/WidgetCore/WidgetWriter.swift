@@ -153,6 +153,14 @@ public enum WidgetWriter {
             if s.look != standard.look { map.add("look", text(s.look.rawValue)) }
             map.add("submit", action(s.url.map { .openURL($0) } ?? .runScript(path: s.script, args: s.args, timeout: s.timeout)))
 
+        case .console(let s):
+            let standard = ConsoleSpec()
+            map.add("type", text("console"))
+            if s.path != standard.path { map.add("path", text(s.path)) }
+            if s.rows != standard.rows { map.add("rows", number(Double(s.rows))) }
+            if s.size != standard.size { map.add("size", number(s.size)) }
+            if s.timeout != standard.timeout { map.add("timeout", text(Self.duration(s.timeout))) }
+
         case .folder(let s):
             let standard = FolderSpec(path: s.path)
             map.add("type", text("folder"))

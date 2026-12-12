@@ -1,0 +1,33 @@
+# A small terminal on your desktop: click it, type a command, press Return and read what it prints.
+# It is a real shell that runs with your permissions, and anyone at your unlocked Mac can use it.
+# Only you can type in it: this file says where it starts and how it looks, never what it runs.
+# Each command runs on its own (`cd` is remembered), and programs that ask for input, such as an editor or a password prompt, do not work.
+# A console needs click_through: false.
+name: console
+position: bottom-left
+offset: { x: 24, y: -24 }
+click_through: false
+theme: dark
+
+layout:
+  type: vstack
+  alignment: leading
+  spacing: 8
+  padding: 14
+  width: 420
+  background: { material: hudWindow, color: "#0B0B12B3", radius: 16 }
+  children:
+    - type: hstack
+      spacing: 8
+      children:
+        - type: icon
+          name: terminal
+          size: 14
+          color: "#5EEAD4"
+        - type: text
+          value: "Console"
+          font: { size: 14, weight: semibold, design: monospaced }
+        - type: spacer
+    - type: console
+      path: "~"
+      rows: 12

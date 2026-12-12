@@ -38,6 +38,10 @@ func check(_ url: URL) -> (WidgetDefinition?, errors: Int, warnings: Int) {
     var errors = 0
     var scripts: [(path: String, what: String)] = []
     if let source = definition.source { scripts.append((source.script, "script")) }
+    if !definition.layout.consoles.isEmpty {
+        printErr("\(url.lastPathComponent): warning: this widget has a console: what is typed in it runs in a shell with your permissions")
+        warnings += 1
+    }
     for button in definition.layout.buttons {
         if case .runScript(let path, _, _) = button.action { scripts.append((path, "button script")) }
     }

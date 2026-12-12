@@ -31,9 +31,9 @@ public struct DiagnosticsView: View {
                     TableColumn(L("Average")) { Text($0.stats.averageRunTime.map(milliseconds) ?? "–").monospacedDigit() }.width(70)
                     TableColumn(L("Longest")) { Text($0.stats.runs > 0 ? milliseconds($0.stats.longestRunTime) : "–").monospacedDigit() }.width(70)
                     TableColumn(L("Waited")) { Text($0.stats.averageWait.map(milliseconds) ?? "–").monospacedDigit() }.width(66)
-                    TableColumn(L("Runs")) { Text("\($0.stats.runs)").monospacedDigit() }.width(56)
-                    TableColumn(L("Skipped")) { Text("\($0.stats.skipped)").monospacedDigit() }.width(60)
-                    TableColumn(L("Errors")) { Text("\($0.stats.failures)").monospacedDigit()
+                    TableColumn(L("Runs")) { Text(verbatim: "\($0.stats.runs)").monospacedDigit() }.width(56)
+                    TableColumn(L("Skipped")) { Text(verbatim: "\($0.stats.skipped)").monospacedDigit() }.width(60)
+                    TableColumn(L("Errors")) { Text(verbatim: "\($0.stats.failures)").monospacedDigit()
                         .foregroundStyle($0.stats.failures > 0 ? Color.red : Color.secondary) }.width(52)
                 }
             }

@@ -166,6 +166,17 @@
         }
       }
     },
+    "A console is a real shell on your desktop: what you type in it runs on your Mac with your permissions, and anyone at your unlocked Mac can use it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A console is a real shell on your desktop: what you type in it runs on your Mac with your permissions, and anyone at your unlocked Mac can use it."
+          }
+        }
+      }
+    },
     "A copy is saved with your widgets: later changes to the original file are not picked up.": {
       "extractionState": "manual",
       "localizations": {
@@ -228,6 +239,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add"
+          }
+        }
+      }
+    },
+    "Add Console": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Console"
+          }
+        }
+      }
+    },
+    "Add a console to this widget?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a console to this widget?"
           }
         }
       }
@@ -679,6 +712,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Columns: %lld"
+          }
+        }
+      }
+    },
+    "Command": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command"
           }
         }
       }
@@ -1328,6 +1372,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Line thickness"
+          }
+        }
+      }
+    },
+    "Lines: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lines: %lld"
           }
         }
       }
@@ -2135,6 +2190,28 @@
         }
       }
     },
+    "Starts in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts in"
+          }
+        }
+      }
+    },
+    "Stop the command": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the command"
+          }
+        }
+      }
+    },
     "Style": {
       "extractionState": "manual",
       "localizations": {
@@ -2399,6 +2476,17 @@
         }
       }
     },
+    "Type a command": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a command"
+          }
+        }
+      }
+    },
     "Ultra light": {
       "extractionState": "manual",
       "localizations": {
@@ -2560,6 +2648,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weight"
+          }
+        }
+      }
+    },
+    "What you type runs in a shell with your permissions. The widget cannot fill in or start a command.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you type runs in a shell with your permissions. The widget cannot fill in or start a command."
           }
         }
       }

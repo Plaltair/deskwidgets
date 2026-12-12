@@ -82,6 +82,7 @@ struct ElementsSidebar: View {
         case .button(let s): return s.label.map(describe) ?? s.help ?? ""
         case .field(let s): return s.placeholder
         case .folder(let s): return s.path
+        case .console(let s): return s.path
         default: return ""
         }
     }

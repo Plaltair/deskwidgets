@@ -89,7 +89,7 @@ struct PreviewResizer: View {
         func name(_ side: WritableKeyPath<Style, Double?>) -> String {
             model[size: side].map { "\(Int($0))" } ?? L("Auto")
         }
-        return Text("\(name(\.width)) × \(name(\.height))")
+        return Text(verbatim: "\(name(\.width)) × \(name(\.height))")
             .font(.system(size: 12, weight: .medium).monospacedDigit())
             .foregroundStyle(.white)
             .padding(.horizontal, 8)

@@ -88,6 +88,7 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 | `button` | `label`, `icon`, `help`, `size`, `color`, `look` (`filled` `plain`), `action` (see below) |
 | `folder` | `path` (folder, `~` ok, no templates), `view` (`list` `grid`), `sort` (`modified` default, `name`, `size`, `kind`), `limit` (default 8), `show_hidden`, `columns` (grid, default 4), `detail` (`date` default, `size`, `none`), `drop` (`none` default, `copy`: files dropped on the widget are copied in, never overwriting; only when the user asks for it): a view of a folder that updates by itself; click opens an item, drag takes the file out, right-click shows it in the Finder. Needs `click_through: false`; macOS asks permission for Documents, Downloads and Desktop |
 | `field` | `placeholder`, `size`, `look` (`filled` `plain`), `submit` (required): a line the user types. `{ run_script: ./scripts/x.sh }` (optional `args`, `timeout`) gets the text as its **last argument**, then the data refreshes; `{ open_url: "https://site/search?q={{ text }}" }` opens the address with the text percent-encoded in it (the site must be written out before `{{ text }}`, which appears once, with no other template) |
+| `console` | `path` (start folder, default `~`, no templates), `rows` (3–60), `size`, `timeout`. A real shell the user types in; there is no key to give it a command. Add one only when the user asks for a terminal, and tell them it runs with their permissions |
 | `spacer` | `min_length` |
 
 - Weights: `ultraLight thin light regular medium semibold bold heavy black`. Designs: `default rounded monospaced serif`.
@@ -100,7 +101,7 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 - Font `weight` and `design`, like every number, are literals: a template cannot choose them. Vary the **color** instead.
 - `sparkline` has two ways to get numbers: `value: "{{ cpu.percent }}"` (the engine remembers one reading per refresh, `points` of them: no script history needed) or `values: "{{ history }}"` (the script prints a list). Use `min`/`max` for a steady scale (`0`–`100` for percentages).
 - `list` repeats `item` for each entry of a list in the data: `items: "{{ processes }}"`, with `{{ item.name }}`, `{{ index }}` (from 0) and `{{ number }}` (from 1) inside `item`. A text-lines source (`format: lines`) gives `{{ lines }}`. Use a `list` instead of writing the same row six times by hand; use `limit` to cap the rows.
-- A widget with a `button`, a `field` or a `folder` must have `click_through: false` (or leave the key out). With `true`, the validator reports an error.
+- A widget with a `button`, a `field`, a `folder` or a `console` must have `click_through: false` (or leave the key out). With `true`, the validator reports an error.
 - Put a `spacer` between items in an `hstack` to push them apart. Text next to a spacer keeps the room it needs.
 
 ### Buttons

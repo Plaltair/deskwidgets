@@ -18,6 +18,7 @@ Every component accepts these style keys: `padding` (number, or `{ top, bottom, 
 | `button` | `label`, `icon` (SF Symbol), `help`, `size` (default 13), `color`, `look` (`filled` or `plain`), `action` |
 | `folder` | `path` (a folder, `~` allowed, no templates), `view` (`list` default or `grid`), `sort` (`modified` default, `name`, `size`, `kind`), `limit` (default 8), `show_hidden` (default false), `columns` (grid, default 4), `detail` (list: `date` default, `size`, `none`), `drop` (`none` default or `copy`). See Folders |
 | `field` | `placeholder` (the hint, default "Type here…"), `size` (default 13), `look` (`filled` default, or `plain`: only the text), `submit` (required: `run_script` or `open_url`). See Text fields |
+| `console` | `path` (where it starts, default `~`, no templates), `rows` (visible lines, 3–60, default 10), `size` (default 12), `timeout` (default `60s`). A real shell: see Consoles |
 | `spacer` | `min_length` |
 
 Font weights: `ultraLight thin light regular medium semibold bold heavy black`. Designs: `default rounded monospaced serif`.
@@ -90,6 +91,20 @@ printf '%s\n' "- [ ] $1" >> "$DESKWIDGETS_CONFIG_DIR/notes.txt"
 ```
 
 Nothing else is allowed in `submit`. A widget with a field needs `click_through: false`. The widget takes the keyboard when the field is clicked, without bringing DeskWidgets in front of your other apps. The `quick-note` example is a to-do list with a field, and `quick-search` is a search capsule.
+
+## Consoles
+
+A `console` is a small shell on the desktop: click it, type a command, press Return and read what it prints. Arrows go back through what you typed, `clear` empties it, and the stop button ends a command that is still running.
+
+```yaml
+- type: console
+  path: "~/Projects"
+  rows: 12
+```
+
+**It is a real shell, with your permissions**, and anyone at your unlocked Mac can use it. Only you can type in it: the widget file has no key to fill in or start a command, and scripts and their data cannot write to it. It does not run in the editor or in previews.
+
+It is not a full terminal. Each command runs in its own `zsh` login shell, so `cd` is remembered but variables and aliases are not. A command that asks for input (an editor, a password prompt) stops with an error, background jobs end with the command, colors are removed, and a command still running after `timeout` is stopped. A widget with a console needs `click_through: false`; the `console` example is one.
 
 ## Buttons
 

@@ -73,7 +73,9 @@ final class LocalizationTests: XCTestCase {
                             guard let range = Range(match.range(at: 2), in: line) else { continue }
                             // Names of values (`\($0.name)`) are not words; "×" and "·" are not text.
                             let words = String(line[range]).replacingOccurrences(of: #"\\\(.*?\)"#, with: "", options: .regularExpression)
-                            if words.range(of: "[A-Za-z]{2}", options: .regularExpression) != nil {
+                            // An interpolated literal is a `LocalizedStringKey`: Xcode's build adds it to the catalog
+                            // by itself. Write `Text(verbatim:)` or pass a `String`.
+                            if String(line[range]).contains("\\(") || words.range(of: "[A-Za-z]{2}", options: .regularExpression) != nil {
                                 offenders.append("\(file.lastPathComponent):\(index + 1): \(line.trimmingCharacters(in: .whitespaces))")
                             }
                         }

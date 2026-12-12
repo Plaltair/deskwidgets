@@ -44,6 +44,7 @@ struct ElementInspector: View {
         case .button(let s): ButtonSettings(spec: bind(s) { .button($0) }, source: model.elementData)
         case .field(let s): field(bind(s) { .field($0) })
         case .folder(let s): folder(bind(s) { .folder($0) })
+        case .console(let s): console(bind(s) { .console($0) })
         case .image(let s): image(bind(s) { .image($0) })
         case .list(let s): list(bind(s) { .list($0) })
         case .vstack(let s): stack(bind(s) { .vstack($0) }, isRow: false)
@@ -137,6 +138,14 @@ struct ElementInspector: View {
             .font(.caption).foregroundStyle(.secondary)
     }
 
+    @ViewBuilder private func console(_ spec: Binding<ConsoleSpec>) -> some View {
+        TextField(L("Starts in"), text: spec.path)
+        Stepper(L("Lines: %lld", spec.wrappedValue.rows), value: spec.rows, in: 3...60)
+        number(L("Text size"), spec.size, in: 8...24)
+        Text(L("What you type runs in a shell with your permissions. The widget cannot fill in or start a command."))
+            .font(.caption).foregroundStyle(.secondary)
+    }
+
     @ViewBuilder private func folder(_ spec: Binding<FolderSpec>) -> some View {
         TextField(L("Folder"), text: spec.path)
         Button(L("Choose Folder…")) {
@@ -191,7 +200,7 @@ struct ElementInspector: View {
         if !fields.isEmpty {
             Menu(L("Use a picture from the data")) {
                 ForEach(fields) { field in
-                    Button("\(field.title)  \(field.value)") { spec.wrappedValue.path = field.value }
+                    Button { spec.wrappedValue.path = field.value } label: { Text(verbatim: "\(field.title)  \(field.value)") }
                 }
             }
         }

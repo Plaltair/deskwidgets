@@ -119,6 +119,8 @@ struct LayoutView: View {
             ButtonNodeView(spec: spec, context: context)
         case .field(let spec):
             FieldNodeView(spec: spec, context: context)
+        case .console(let spec):
+            ConsoleNodeView(spec: spec, context: context)
         case .folder(let spec):
             FolderNodeView(spec: spec, context: context)
         case .sparkline(let spec):

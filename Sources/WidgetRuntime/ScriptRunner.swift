@@ -10,9 +10,13 @@ public struct ScriptRequest: Sendable {
     public var timeout: TimeInterval
     /// Maximum bytes accepted on stdout. The process is killed when it is exceeded.
     public var maxOutputBytes: Int
+    /// Called with each piece of stdout as it arrives, on a background thread.
+    public var onOutput: (@Sendable (Data) -> Void)?
 
     public init(executable: URL, arguments: [String] = [], workingDirectory: URL,
-                environment: [String: String], timeout: TimeInterval = 5, maxOutputBytes: Int = 1_048_576) {
+                environment: [String: String], timeout: TimeInterval = 5, maxOutputBytes: Int = 1_048_576,
+                onOutput: (@Sendable (Data) -> Void)? = nil) {
+        self.onOutput = onOutput
         self.executable = executable
         self.arguments = arguments
         self.workingDirectory = workingDirectory
@@ -268,6 +272,7 @@ private final class Execution: @unchecked Sendable {
                 stderrData.append(buffer, count: min(n, stderrLimit - stderrData.count))
             }
             lock.unlock()
+            if isStdout { request.onOutput?(Data(buffer[0..<n])) }
         }
     }
 

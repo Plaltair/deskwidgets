@@ -309,6 +309,17 @@
         }
       }
     },
+    "Console": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Console"
+          }
+        }
+      }
+    },
     "Current weather in a city": {
       "extractionState": "manual",
       "localizations": {
@@ -1383,6 +1394,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Total memory"
+          }
+        }
+      }
+    },
+    "Type a command, see what it prints": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a command, see what it prints"
           }
         }
       }

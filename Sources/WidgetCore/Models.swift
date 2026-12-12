@@ -86,6 +86,7 @@ public struct LayoutNode: Equatable, Sendable {
         case button(ButtonSpec)
         case field(FieldSpec)
         case folder(FolderSpec)
+        case console(ConsoleSpec)
         case sparkline(SparklineSpec)
         case list(ListSpec)
         case spacer(minLength: Double?)
@@ -487,6 +488,22 @@ public struct FieldSpec: Equatable, Sendable {
     }
 }
 
+/// A small shell: the user types a command and sees what it prints. The widget file says only where it starts
+/// and how it looks: it has no way to fill in or start a command, and neither do scripts or their data.
+public struct ConsoleSpec: Equatable, Sendable {
+    /// The folder the shell starts in. `~` is the home folder; no templates.
+    public var path: String
+    /// How many lines of output are visible; the rest scrolls.
+    public var rows: Int
+    public var size: Double
+    /// A command still running after this long is stopped.
+    public var timeout: TimeInterval
+
+    public init(path: String = "~", rows: Int = 10, size: Double = 12, timeout: TimeInterval = 60) {
+        self.path = path; self.rows = rows; self.size = size; self.timeout = timeout
+    }
+}
+
 /// A click, ready to carry out: the action plus the data changes to show right away.
 public struct ButtonInvocation: Equatable, Sendable {
     public var action: ButtonAction
@@ -547,8 +564,19 @@ extension LayoutNode {
         }
     }
 
-    /// Whether the widget needs the mouse (and the keyboard): a button, a text field or a folder.
-    public var isInteractive: Bool { !buttons.isEmpty || !fields.isEmpty || !folders.isEmpty }
+    /// Every console in the tree.
+    public var consoles: [ConsoleSpec] {
+        switch kind {
+        case .console(let spec): return [spec]
+        case .vstack(let s), .hstack(let s): return s.children.flatMap(\.consoles)
+        case .zstack(let s): return s.children.flatMap(\.consoles)
+        case .list(let s): return s.item.consoles
+        default: return []
+        }
+    }
+
+    /// Whether the widget needs the mouse (and the keyboard): a button, a text field, a folder or a console.
+    public var isInteractive: Bool { !buttons.isEmpty || !fields.isEmpty || !folders.isEmpty || !consoles.isEmpty }
 
     /// Room a widget's window needs around the layout so no shadow is cut off at its edge.
     /// A shadow inside a component with enough `padding` needs nothing extra: the padding is subtracted.

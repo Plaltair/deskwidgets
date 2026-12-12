@@ -158,7 +158,7 @@ struct Reader {
 
         let layout = try layout(layoutNode)
         if layout.isInteractive, let ct = keys["click_through"], try bool(ct, "click_through") {
-            throw error("this widget has a button, a field or a folder, so click_through must be false (a click-through widget ignores the mouse)", at: ct)
+            throw error("this widget has a button, a field, a folder or a console, so click_through must be false (a click-through widget ignores the mouse)", at: ct)
         }
 
         return WidgetDefinition(
@@ -404,6 +404,26 @@ struct Reader {
                 optimistic: optimistic
             )), style: try styleSpec(m))
 
+        case "console":
+            let m = try mapping(node, type, allowed: ["type", "path", "rows", "size", "timeout"] + style)
+            var spec = ConsoleSpec()
+            if let n = m["path"] {
+                spec.path = try string(n, "path")
+                if spec.path.isEmpty || spec.path.contains("{{") {
+                    throw error("path must be a folder written in the widget (no templates)", at: n)
+                }
+            }
+            if let n = m["rows"] {
+                spec.rows = try int(n, "rows", min: 3)
+                if spec.rows > 60 { throw error("rows must be 60 at most", at: n) }
+            }
+            if let n = m["size"] { spec.size = try double(n, "size", min: 6) }
+            if let n = m["timeout"] {
+                spec.timeout = try duration(n, "timeout")
+                if spec.timeout <= 0 { throw error("timeout must be greater than 0", at: n) }
+            }
+            return LayoutNode(.console(spec), style: try styleSpec(m))
+
         case "field":
             let m = try mapping(node, type, allowed: ["type", "placeholder", "size", "look", "submit"] + style)
             guard let submitNode = m["submit"] else {
@@ -447,7 +467,7 @@ struct Reader {
                               style: try styleSpec(m))
 
         default:
-            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, sparkline, list, button, field, folder, spacer"
+            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, sparkline, list, button, field, folder, console, spacer"
             throw error("unknown component type '\(type)' (available: \(known))", at: typeNode)
         }
     }
