@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-12
+
 ### Added
 
 - A `console` component, and a **Console** template: a small terminal on the desktop where you type a command and read what it prints. It is a real shell that runs with your permissions; only your keyboard can give it a command, and the editor asks before adding one. It is not a full terminal: programs that ask for input do not work.
