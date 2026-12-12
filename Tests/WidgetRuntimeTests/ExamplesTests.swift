@@ -218,6 +218,9 @@ final class ExamplesTests: XCTestCase {
             let output = try await slideshow("slideshow", state: state)
             return Int(try XCTUnwrap(output?.lookup([.key("index")]).asNumber))
         }
+        // Until a first step, the photo follows the clock and can change between two reads. A step restarts
+        // the timer, so from here the photo stays for a full period.
+        _ = try await slideshow("slideshow-step", arguments: ["next"], state: state)
         let start = try await index()
         _ = try await slideshow("slideshow-step", arguments: ["next"], state: state)
         let afterNext = try await index()
