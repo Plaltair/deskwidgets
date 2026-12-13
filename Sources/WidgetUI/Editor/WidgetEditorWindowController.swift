@@ -39,8 +39,11 @@ public final class WidgetEditorWindowController: NSObject, NSWindowDelegate {
         // An app with a Dock icon, so a lost editor window can be found again. Back to a menu bar
         // app when the window closes.
         NSApp.setActivationPolicy(.regular)
-        NSApp.activate()
+        // `activate()` only asks, and a menu bar app is often refused: the window would open behind
+        // the app in front. The user chose to open it, so it goes on top.
+        NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
     }
 
     /// Closes the window to make room for another widget, asking first if work would be lost.
