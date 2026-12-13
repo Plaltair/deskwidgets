@@ -54,19 +54,70 @@ public enum ThemeMode: String, CaseIterable, Sendable { case system, light, dark
 public enum SourceFormat: String, CaseIterable, Sendable { case auto, json, keys, text, lines }
 
 /// Where a widget gets its data from.
+/// Something that happens on the Mac and makes a widget read its data again at once (`source.on`).
+/// A closed set: an event decides only *when* the script runs, never what runs.
+public enum SourceEvent: Equatable, Sendable {
+    /// A file, or anything inside a folder, changes. `~` is the home folder; a relative path starts
+    /// from the widget's folder.
+    case file(String)
+    /// The power adapter is plugged in or removed, or the battery's state changes.
+    case power
+    /// The date changes.
+    case day
+    /// The connection changes: it drops, comes back, or moves to another network.
+    case network
+    /// A disk or a disk image is mounted, ejected or renamed.
+    case volumes
+    /// An app opens, quits or comes to the front.
+    case apps
+    /// A display is connected or removed, or its resolution changes.
+    case displays
+    /// The Mac switches between the light and the dark appearance.
+    case appearance
+    /// Music or Spotify starts, pauses or changes song.
+    case music
+    /// The output volume or mute changes, or sound goes to another device.
+    case sound
+
+    /// Every event that is written as one word: all but `file`, which needs a path.
+    public static let named: [SourceEvent] = [.power, .day, .network, .volumes, .apps, .displays,
+                                              .appearance, .music, .sound]
+
+    /// The word for it in `source.on`; `nil` for `file`.
+    public var name: String? {
+        switch self {
+        case .file: nil
+        case .power: "power"
+        case .day: "day"
+        case .network: "network"
+        case .volumes: "volumes"
+        case .apps: "apps"
+        case .displays: "displays"
+        case .appearance: "appearance"
+        case .music: "music"
+        case .sound: "sound"
+        }
+    }
+}
+
 public struct SourceSpec: Equatable, Sendable {
     public static let minimumInterval: TimeInterval = 0.5
+    /// `interval: never`: no timer, the script runs at start, on wake and on its events.
+    public static let never: TimeInterval = .infinity
     public var script: String
     public var interval: TimeInterval
     public var timeout: TimeInterval
     public var format: SourceFormat
+    /// Events that run the script besides the interval.
+    public var on: [SourceEvent]
 
     public init(script: String, interval: TimeInterval = 5, timeout: TimeInterval = 5,
-                format: SourceFormat = .auto) {
+                format: SourceFormat = .auto, on: [SourceEvent] = []) {
         self.script = script
         self.interval = interval
         self.timeout = timeout
         self.format = format
+        self.on = on
     }
 }
 

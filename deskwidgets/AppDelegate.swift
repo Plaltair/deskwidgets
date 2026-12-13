@@ -224,7 +224,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         window.title = L("Widget Diagnostics")
         window.styleMask = [.titled, .closable, .resizable]
         window.isReleasedWhenClosed = false
-        window.setContentSize(NSSize(width: 860, height: 340))
+        window.setContentSize(NSSize(width: 1040, height: 340))
         window.center()
         diagnosticsWindow = window
         window.makeKeyAndOrderFront(nil)

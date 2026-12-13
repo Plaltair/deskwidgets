@@ -21,14 +21,15 @@ public enum DataCatalog {
 
     static let battery = DataSource(
         id: "battery", title: L("Battery"), summary: L("Charge level and charging state"),
-        symbol: "battery.100", script: "battery.sh", interval: 30,
+        symbol: "battery.100", script: "battery.sh", interval: 300,
         fields: [
             DataField("percent", L("Charge level"), .percent, text: "{{ percent }}%"),
             DataField("state", L("State"), .text),
             DataField("remaining", L("Time left"), .text),
             DataField("charging", L("Is charging"), .flag),
             DataField("plugged", L("Is plugged in"), .flag),
-        ])
+        ],
+        events: [.power])
 
     static let system = DataSource(
         id: "system", title: L("CPU and memory"), summary: L("How busy your Mac is"),
@@ -74,7 +75,8 @@ public enum DataCatalog {
             DataField("location", L("City"), .text),
         ],
         options: [DataOption("LOCATION", L("City"), .place, default: "Rome")],
-        notice: L("Uses the internet: your city and IP address are sent to wttr.in."), usesNetwork: true)
+        notice: L("Uses the internet: your city and IP address are sent to wttr.in."), usesNetwork: true,
+        events: [.network])
 
     static let nowPlaying = DataSource(
         id: "now-playing", title: L("Now playing"), summary: L("The song in Music or Spotify"),
@@ -90,7 +92,8 @@ public enum DataCatalog {
             DataAction(L("Play or pause"), "playpause.fill", "music-control.sh", ["playpause"]),
             DataAction(L("Next track"), "forward.fill", "music-control.sh", ["next"]),
             DataAction(L("Previous track"), "backward.fill", "music-control.sh", ["previous"]),
-        ])
+        ],
+        events: [.music])
 
     static let nextEvent = DataSource(
         id: "next-event", title: L("Next event"), summary: L("The next event in your calendar"),
@@ -103,7 +106,7 @@ public enum DataCatalog {
 
     static let notes = DataSource(
         id: "notes", title: L("To-do list"), summary: L("Tasks from a text file you can edit"),
-        symbol: "checklist", script: "notes.sh", controlScripts: ["notes-done.sh"], interval: 5,
+        symbol: "checklist", script: "notes.sh", controlScripts: ["notes-done.sh"], interval: 60,
         fields: [
             DataField("list", L("Open tasks"), .text),
             DataField("open", L("Number of open tasks"), .number),
@@ -111,7 +114,8 @@ public enum DataCatalog {
         ],
         options: [DataOption("SHOW", L("Tasks shown"), .wholeNumber(1...20), default: "6")],
         notice: L("The tasks are in notes.txt in the DeskWidgets folder."),
-        actions: [DataAction(L("Mark the first task done"), "checkmark.circle", "notes-done.sh")])
+        actions: [DataAction(L("Mark the first task done"), "checkmark.circle", "notes-done.sh")],
+        events: [.file("../notes.txt")])
 
     static let pomodoro = DataSource(
         id: "pomodoro", title: L("Pomodoro timer"), summary: L("25 minutes of focus, 5 of break"),

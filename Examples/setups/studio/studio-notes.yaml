@@ -8,9 +8,11 @@ click_through: false
 
 source:
   script: ./scripts/notes.sh
-  interval: 5s
+  interval: 1m
   timeout: 5s
   format: json
+  on:
+    - file: ../notes.txt
 
 layout:
   type: vstack

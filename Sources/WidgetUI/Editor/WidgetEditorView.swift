@@ -297,6 +297,7 @@ private struct WidgetPreviewHost: NSViewRepresentable {
 // MARK: - Settings
 
 private struct EditorSettings: View {
+    @State private var choosingEvents = false
     @ObservedObject var model: WidgetEditorModel
 
     private static let noData = "none"
@@ -323,6 +324,16 @@ private struct EditorSettings: View {
 
     var body: some View {
         Form {
+            Section(L("Name")) {
+                TextField(L("Name"), text: $model.customization.name)
+                    .labelsHidden()
+                    // Renaming would leave the old file behind.
+                    .disabled(model.original?.canOverwrite == true)
+                if let problem = model.nameProblem {
+                    Text(problem).font(.caption).foregroundStyle(.red)
+                }
+            }
+
             Section(L("Data")) {
                 Picker(L("Show"), selection: dataChoice) {
                     Text(L("No data")).tag(Self.noData)
@@ -351,6 +362,8 @@ private struct EditorSettings: View {
                     }
                 }
             }
+
+            if let source = model.base.source { updates(source) }
 
             Section(L("Dimensions")) {
                 dimension(fixed: L("Fixed width"), points: L("Width in points"), \.width, start: 220)
@@ -385,16 +398,6 @@ private struct EditorSettings: View {
                     distance(L("From top or bottom"), $model.customization.verticalDistance)
                 }
             }
-
-            Section(L("Name")) {
-                TextField(L("Name"), text: $model.customization.name)
-                    .labelsHidden()
-                    // Renaming would leave the old file behind.
-                    .disabled(model.original?.canOverwrite == true)
-                if let problem = model.nameProblem {
-                    Text(problem).font(.caption).foregroundStyle(.red)
-                }
-            }
         }
         .formStyle(.grouped)
     }
@@ -417,18 +420,83 @@ private struct EditorSettings: View {
                 Text(L("A list, one per line")).tag(SourceFormat.lines)
             }
         }
-        let current = model.base.source?.interval ?? 5
-        Picker(L("Run it every"), selection: Binding(get: { current }, set: { model.setScript(interval: $0) })) {
-            ForEach(Self.intervals, id: \.seconds) { Text($0.title).tag($0.seconds) }
-            // An interval written by hand that the list does not have.
-            if !Self.intervals.contains(where: { $0.seconds == current }) {
-                Text(L("%@ seconds", current.formatted())).tag(current)
-            }
-        }
         Text(script.pathInWidgetsFolder == nil
              ? L("A copy is saved with your widgets: later changes to the original file are not picked up.")
              : L("The script is in your widgets folder and is used from there."))
             .font(.caption).foregroundStyle(.secondary)
+    }
+
+    /// When the data is read again: every so often, and as soon as something happens.
+    private func updates(_ source: SourceSpec) -> some View {
+        Section(L("Updates")) {
+            Picker(L("Run it every"), selection: Binding(get: { source.interval }, set: { model.setScript(interval: $0) })) {
+                ForEach(Self.intervals, id: \.seconds) { Text($0.title).tag($0.seconds) }
+                // An interval written by hand that the list does not have.
+                if !source.on.isEmpty { Text(L("Never")).tag(SourceSpec.never) }
+                if source.interval != SourceSpec.never,
+                   !Self.intervals.contains(where: { $0.seconds == source.interval }) {
+                    Text(L("%@ seconds", source.interval.formatted())).tag(source.interval)
+                }
+            }
+            // Not LabeledContent: it moves a wide button to a line of its own.
+            HStack {
+                Text(L("Also update on")).fixedSize()
+                Spacer(minLength: 8)
+                Button { choosingEvents.toggle() } label: {
+                    HStack(spacing: 4) {
+                        Text(summary(of: source)).lineLimit(1).truncationMode(.middle)
+                        Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                    }
+                }
+                .help(summary(of: source))
+                // Stays open while several are ticked, unlike a menu.
+                .popover(isPresented: $choosingEvents, arrowEdge: .bottom) { eventChoices(source) }
+            }
+        }
+    }
+
+    private func summary(of source: SourceSpec) -> String {
+        let names = source.on.map(\.title)
+        if names.isEmpty { return L("Nothing") }
+        return names.count > 2 ? L("%lld events", names.count) : names.formatted(.list(type: .and))
+    }
+
+    private func eventChoices(_ source: SourceSpec) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(SourceEvent.named, id: \.name) { event in
+                Toggle(event.choice, isOn: listens(to: event))
+            }
+            // A watched file is a ticked box: unticking it takes it off the list.
+            ForEach(watchedFiles(source), id: \.self) { path in
+                Toggle(SourceEvent.file(path).choice, isOn: listens(to: .file(path)))
+                    .help(path)
+            }
+            Divider()
+            Button(L("Add a File or Folder…")) {
+                choosingEvents = false
+                chooseWatched()
+            }
+        }
+        .toggleStyle(.checkbox)
+        .padding(14)
+    }
+
+    private func watchedFiles(_ source: SourceSpec) -> [String] {
+        source.on.compactMap { if case .file(let path) = $0 { path } else { nil } }
+    }
+
+    private func listens(to event: SourceEvent) -> Binding<Bool> {
+        Binding(get: { model.base.source?.on.contains(event) ?? false }, set: { on in
+            let others = (model.base.source?.on ?? []).filter { $0 != event }
+            model.setEvents(on ? others + [event] : others)
+        })
+    }
+
+    private func chooseWatched() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.message = L("The widget reads its data again when this changes.")
+        if panel.runModal() == .OK, let url = panel.url { model.watch(url) }
     }
 
     private static var intervals: [(title: String, seconds: TimeInterval)] { [

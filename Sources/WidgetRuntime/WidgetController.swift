@@ -16,10 +16,13 @@ public struct RuntimeSettings: Equatable, Sendable {
     public var maxConcurrentScripts: Int
     /// Starts each widget's timer at a random point of its interval, so the widgets do not all run together.
     public var stagger: Bool
+    /// Events run a script at most this often; those in between count as one.
+    public var eventSpacing: TimeInterval
 
     public init(allowScriptsOutsideWidgetFolder: Bool = false, batteryIntervalMultiplier: Int = 1,
                 maxOutputBytes: Int = 1_048_576, refreshFloor: TimeInterval = SourceSpec.minimumInterval,
-                maxConcurrentScripts: Int = 0, stagger: Bool = false) {
+                maxConcurrentScripts: Int = 0, stagger: Bool = false, eventSpacing: TimeInterval = 1) {
+        self.eventSpacing = max(0, eventSpacing)
         self.maxConcurrentScripts = max(0, maxConcurrentScripts)
         self.stagger = stagger
         self.allowScriptsOutsideWidgetFolder = allowScriptsOutsideWidgetFolder
@@ -33,7 +36,8 @@ public struct RuntimeSettings: Equatable, Sendable {
         self.init(allowScriptsOutsideWidgetFolder: config.allowScriptsOutsideWidgetFolder,
                   batteryIntervalMultiplier: config.batteryIntervalMultiplier,
                   refreshFloor: config.refreshFloor,
-                  maxConcurrentScripts: config.maxConcurrentScripts, stagger: true)
+                  maxConcurrentScripts: config.maxConcurrentScripts, stagger: true,
+                  eventSpacing: max(1, config.refreshFloor))
     }
 }
 
@@ -55,6 +59,9 @@ public final class WidgetController {
     private var timer: DispatchSourceTimer?
     private var runTask: Task<Void, Never>?
     private var actionTask: Task<Void, Never>?
+    private var events: EventWatcher?
+    private var eventTask: Task<Void, Never>?
+    private var lastEventRun = Date.distantPast
     private var isRunning = false
     private var refreshQueued = false
     private var tickCount = 0
@@ -76,15 +83,24 @@ public final class WidgetController {
         self.store.trackSeries(definition.layout.sparklineSeries)
     }
 
-    public var isStarted: Bool { timer != nil }
+    public private(set) var isStarted = false
 
     /// Starts refreshing. Widgets without a `source` need no controller activity.
     public func start() {
-        guard timer == nil, let source = definition.source else { return }
+        guard !isStarted, let source = definition.source else { return }
+        isStarted = true
         observeSleep()
         startedAt = Date()
         refresh()
-        let interval = max(source.interval, settings.refreshFloor)
+        if source.interval != SourceSpec.never { startTimer(every: max(source.interval, settings.refreshFloor)) }
+        if !source.on.isEmpty {
+            events = EventWatcher(events: source.on, folder: widgetFile.deletingLastPathComponent()) { [weak self] in
+                self?.eventOccurred()
+            }
+        }
+    }
+
+    private func startTimer(every interval: TimeInterval) {
         let timer = DispatchSource.makeTimerSource(queue: .main)
         let leeway = DispatchTimeInterval.milliseconds(Int(max(50, interval * 100)))
         // The first read is at once; the ones after it keep a different rhythm for each widget.
@@ -99,6 +115,7 @@ public final class WidgetController {
 
     /// Stops the timer and cancels a run in progress (its processes are killed).
     public func stop() {
+        isStarted = false
         timer?.cancel()
         timer = nil
         runTask?.cancel()
@@ -106,6 +123,9 @@ public final class WidgetController {
         refreshQueued = false
         actionTask?.cancel()
         actionTask = nil
+        events = nil
+        eventTask?.cancel()
+        eventTask = nil
         isRunning = false
         observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         observers = []
@@ -204,6 +224,26 @@ public final class WidgetController {
             }
             await MainActor.run { self?.actionTask = nil }
         }
+    }
+
+    /// Something in `source.on` happened. A button script reads the data when it ends, so it needs nothing.
+    private func eventOccurred() {
+        guard !asleep, actionTask == nil, eventTask == nil else { return }
+        let wait = settings.eventSpacing - Date().timeIntervalSince(lastEventRun)
+        guard wait > 0 else { return runForEvent() }
+        eventTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard let self, !Task.isCancelled else { return }
+            self.eventTask = nil
+            self.runForEvent()
+        }
+    }
+
+    private func runForEvent() {
+        lastEventRun = Date()
+        stats.eventRuns += 1
+        // A run in progress may have read the data before it changed.
+        refresh(queueIfBusy: true)
     }
 
     private func tick() {

@@ -21,6 +21,7 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 ## Decisions that are not obvious from the code
 
 - The app is **not sandboxed** on purpose: scripts run with the user's permissions. Do not enable App Sandbox. Security model is in `SECURITY.md`; `validate` is a heuristic, not a sandbox.
+- `source.on` is a closed set of events (`SourceEvent`: `file` and the words in `SourceEvent.named`), like the button actions: an event decides only when a script runs, never what runs. The interval stays as a safety net unless the file says `never`. Events come from public macOS notifications, except the distributed ones of Music and Spotify; none needs a permission or polling.
 - No network requests and no telemetry in the engine. Only example scripts (`weather.sh`, `photo-of-the-day.sh`) touch the network, and say so.
 - `deskwidgets.xcodeproj/project.pbxproj` was written by hand (objectVersion 110, synchronized folder `deskwidgets/`, local package reference `.`). Edit it with care; `xcodegen` is not available.
 - Main display = `NSScreen.screens.first` (the one with the menu bar), not `NSScreen.main`.

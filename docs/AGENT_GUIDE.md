@@ -53,9 +53,37 @@ Unknown keys are errors. Do not invent keys.
 | Key | Default | Notes |
 |---|---|---|
 | `script` | required | relative path, must stay inside the widget's folder |
-| `interval` | `5s` | minimum `500ms`; units `ms` `s` `m` `h` |
+| `interval` | `5s` | minimum `500ms`; units `ms` `s` `m` `h`; `never` for no timer (needs `on`) |
 | `timeout` | `5s` | the run is killed after this |
 | `format` | `auto` | `auto`, `json`, `keys`, `text` or `lines` |
+| `on` | none | list of events that run the script at once, besides the interval |
+
+Events (`on:`), for data that changes at a known moment:
+
+| Event | Runs the script when |
+|---|---|
+| `{ file: ../notes.txt }` | that file, or anything inside that folder, changes. `~` works; a relative path starts from the widget's folder |
+| `power` | the power adapter is plugged in or removed, or the battery's state changes |
+| `day` | the date changes |
+| `network` | the connection drops, comes back or moves to another network |
+| `volumes` | a disk or disk image is mounted, ejected or renamed |
+| `apps` | an app opens, quits or comes to the front |
+| `displays` | a display is connected or removed, or its resolution changes |
+| `appearance` | the Mac switches between light and dark |
+| `music` | Music or Spotify starts, pauses or changes song |
+| `sound` | the output volume or mute changes, or sound goes to another device |
+
+```yaml
+name: inbox
+source:
+  script: ./scripts/inbox.sh
+  interval: 10m          # a safety net; `never` only if the events cover everything the script reads
+  on:
+    - file: ~/Downloads
+layout: { type: text, value: "{{ count | default(0) }} files" }
+```
+
+Events close together run the script once, at most once a second. Do not watch a file the script itself writes on every run: it would run again each time. There are no other events.
 
 Pick the interval from how fast the data changes: clock `1s`, CPU `3s`, music `5s`, battery `30s`, weather `10m`. Short intervals cost battery: every run starts a process (`osascript` is the slowest), so use the longest interval that still looks right (the examples use `1s` only for a clock with seconds, `3s` for CPU, `4s` for the slideshow).
 

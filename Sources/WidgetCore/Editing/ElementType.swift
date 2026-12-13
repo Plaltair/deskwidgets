@@ -146,6 +146,6 @@ extension DataSource {
 
     /// The `source` section of a widget that uses this data.
     public var sourceSpec: SourceSpec {
-        SourceSpec(script: "./scripts/\(script)", interval: interval, timeout: timeout)
+        SourceSpec(script: "./scripts/\(script)", interval: interval, timeout: timeout, on: events)
     }
 }

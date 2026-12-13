@@ -30,9 +30,10 @@ If the display you asked for is **not connected**, the widget moves to the main 
 | Key | Default | Notes |
 |---|---|---|
 | `script` | required | Relative to the widget file. Must stay inside the widget's folder |
-| `interval` | `5s` | `500ms` minimum. Units: `ms`, `s`, `m`, `h` |
+| `interval` | `5s` | `500ms` minimum. Units: `ms`, `s`, `m`, `h`. Or `never`: no timer, only the events in `on` (at least one), plus a read at start and on wake |
 | `timeout` | `5s` | |
-| `format` | `json` | `json`, `text` or `lines` |
+| `format` | `auto` | `auto`, `json`, `keys`, `text` or `lines`: see [writing scripts](writing-scripts.md) |
+| `on` | none | Events that run the script at once, such as `[power, day]`: see [when a script runs](writing-scripts.md#when-the-script-runs) |
 
 ## Colors
 
@@ -70,7 +71,7 @@ Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors;
 
 The menu has *Edit Widgets*, *New Widget…*, the *Errors* list, *Reload All*, *Open Config Folder*, *Diagnostics…*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
 
-**Many widgets with scripts.** Each widget runs its script on its own timer, started at a different point of its interval so they do not all tick together, and at most `max_concurrent_scripts` (default 3) run at once; the others wait their turn. *Diagnostics…* shows, for every widget, how often its script runs, how long it takes, how much of the time it is busy, how long it waited, and how many reads were late or failed: look there first when the Mac feels busy, then raise that widget's `interval` or make its script faster. Scripts started by a button or a field never wait.
+**Many widgets with scripts.** Each widget runs its script on its own timer, started at a different point of its interval so they do not all tick together, and at most `max_concurrent_scripts` (default 3) run at once; the others wait their turn. *Diagnostics…* shows, for every widget, how often its script runs, how long it takes, how much of the time it is busy, how long it waited, and how many reads were late or failed, plus the events it listens to and how many reads they started: look there first when the Mac feels busy, then raise that widget's `interval` or make its script faster. Scripts started by a button or a field never wait.
 
 The pencil beside a widget in *Edit Widgets*, or *Edit…* when you right-click it in the shelf, opens it in the visual editor. A file the editor wrote, and nobody changed by hand since, is updated in place. Any other file stays as it is: the editor saves a copy under a new name and turns the original off.
 

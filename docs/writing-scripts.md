@@ -1,6 +1,6 @@
 # Writing scripts and templates
 
-A widget can get data from a script. The engine runs it on a timer, reads what it prints, and fills the `{{ }}` placeholders in the layout.
+A widget can get data from a script. The engine runs it on a timer or when something happens, reads what it prints, and fills the `{{ }}` placeholders in the layout.
 
 ```yaml
 source:
@@ -9,6 +9,36 @@ source:
   timeout: 5s
   format: auto               # auto (default) | json | keys | text | lines
 ```
+
+## When the script runs
+
+Every `interval` (default `5s`), when the widget starts and when the Mac wakes. It can also run as soon as something happens, so the interval can be much longer:
+
+```yaml
+source:
+  script: ./scripts/inbox.sh
+  interval: 10m
+  on:
+    - power
+    - file: ~/Downloads
+```
+
+| In `on` | Runs the script when |
+|---|---|
+| `{ file: path }` | the file, or anything inside the folder, changes. `~` is your home; a relative path starts from the widget's folder |
+| `power` | the charger is plugged in or removed, or the battery's state changes |
+| `day` | the date changes |
+| `network` | the connection drops, comes back or moves to another network |
+| `volumes` | a disk or disk image is mounted, ejected or renamed |
+| `apps` | an app opens, quits or comes to the front |
+| `displays` | a display is connected or removed, or its resolution changes |
+| `appearance` | the Mac switches between light and dark |
+| `music` | Music or Spotify starts, pauses or changes song |
+| `sound` | the output volume or mute changes, or sound goes to another device |
+
+Events close together run the script once, at most once a second. Do not watch a file the script writes on every run: it would run again each time.
+
+`interval: never` removes the timer (it needs at least one event). Use it only if the events cover everything the script reads; otherwise keep a long interval as a safety net. In the editor these are **Run it every** and **Also update on**.
 
 ## The easiest script
 

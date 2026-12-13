@@ -212,13 +212,15 @@ struct Reader {
     }
 
     func source(_ node: Node) throws -> SourceSpec {
-        let m = try mapping(node, "source", allowed: ["script", "interval", "timeout", "format"])
+        let m = try mapping(node, "source", allowed: ["script", "interval", "timeout", "format", "on"])
         guard let scriptNode = m["script"] else { throw error("source is missing required key 'script'", at: node) }
         let script = try string(scriptNode, "source.script")
         guard !script.isEmpty else { throw error("source.script must not be empty", at: scriptNode) }
 
         var spec = SourceSpec(script: script)
-        if let n = m["interval"] {
+        if let n = m["interval"], n.scalar?.string == "never" {
+            spec.interval = SourceSpec.never
+        } else if let n = m["interval"] {
             spec.interval = try duration(n, "source.interval")
             if spec.interval < SourceSpec.minimumInterval {
                 throw error("source.interval must be at least 500ms", at: n)
@@ -229,7 +231,32 @@ struct Reader {
             if spec.timeout <= 0 { throw error("source.timeout must be greater than 0", at: n) }
         }
         if let n = m["format"] { spec.format = try enumValue(n, "source.format", as: SourceFormat.self) }
+        if let n = m["on"] {
+            guard let items = n.sequence else {
+                throw error("source.on must be a list, such as [power, day] or [{ file: ../notes.txt }]", at: n)
+            }
+            spec.on = try items.map(sourceEvent)
+        }
+        // Without a timer or an event the data would be read once and never again.
+        if spec.interval == SourceSpec.never, spec.on.isEmpty {
+            throw error("source.interval 'never' needs at least one event in source.on", at: m["interval"] ?? node)
+        }
         return spec
+    }
+
+    private func sourceEvent(_ node: Node) throws -> SourceEvent {
+        if node.mapping != nil {
+            let m = try mapping(node, "source.on", allowed: ["file"])
+            guard let pathNode = m["file"] else { throw error("source.on needs 'file' or an event name", at: node) }
+            let path = try string(pathNode, "source.on.file")
+            guard !path.isEmpty else { throw error("source.on.file must not be empty", at: pathNode) }
+            guard !path.contains("{{") else { throw error("source.on.file cannot use templates", at: pathNode) }
+            return .file(path)
+        }
+        let name = try string(node, "source.on")
+        if let event = SourceEvent.named.first(where: { $0.name == name }) { return event }
+        let names = SourceEvent.named.compactMap(\.name).joined(separator: ", ")
+        throw error("unknown event '\(name)' in source.on (use \(names) or { file: path })", at: node)
     }
 
     // MARK: Layout

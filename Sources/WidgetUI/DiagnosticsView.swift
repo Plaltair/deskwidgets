@@ -24,23 +24,35 @@ public struct DiagnosticsView: View {
                 Text(L("No widget with a script is running.")).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Table(current) {
-                    TableColumn(L("Widget")) { Text($0.name).fontWeight(.medium) }.width(min: 100, ideal: 130)
-                    TableColumn(L("Every")) { Text(seconds($0.interval)) }.width(52)
-                    TableColumn(L("Busy")) { Text(percent($0.busyShare)).monospacedDigit() }.width(52)
-                    TableColumn(L("Average")) { Text($0.stats.averageRunTime.map(milliseconds) ?? "–").monospacedDigit() }.width(70)
-                    TableColumn(L("Longest")) { Text($0.stats.runs > 0 ? milliseconds($0.stats.longestRunTime) : "–").monospacedDigit() }.width(70)
-                    TableColumn(L("Waited")) { Text($0.stats.averageWait.map(milliseconds) ?? "–").monospacedDigit() }.width(66)
-                    TableColumn(L("Runs")) { Text(verbatim: "\($0.stats.runs)").monospacedDigit() }.width(56)
-                    TableColumn(L("Skipped")) { Text(verbatim: "\($0.stats.skipped)").monospacedDigit() }.width(60)
-                    TableColumn(L("Errors")) { Text(verbatim: "\($0.stats.failures)").monospacedDigit()
-                        .foregroundStyle($0.stats.failures > 0 ? Color.red : Color.secondary) }.width(52)
+                Table(of: WidgetDiagnostics.self) {
+                    Group {
+                        TableColumn(L("Widget")) { (row: WidgetDiagnostics) in Text(row.name).fontWeight(.medium) }.width(min: 100, ideal: 130)
+                        TableColumn(L("Every")) { (row: WidgetDiagnostics) in Text(seconds(row.interval)) }.width(52)
+                        TableColumn(L("Also on")) { (row: WidgetDiagnostics) in
+                            Text(events(row.events)).help(events(row.events))
+                        }.width(min: 80, ideal: 120)
+                        TableColumn(L("By events")) { (row: WidgetDiagnostics) in Text(verbatim: "\(row.stats.eventRuns)").monospacedDigit() }.width(70)
+                    }
+                    Group {
+                        TableColumn(L("Busy")) { (row: WidgetDiagnostics) in Text(percent(row.busyShare)).monospacedDigit() }.width(52)
+                        TableColumn(L("Average")) { (row: WidgetDiagnostics) in Text(row.stats.averageRunTime.map(milliseconds) ?? "–").monospacedDigit() }.width(70)
+                        TableColumn(L("Longest")) { (row: WidgetDiagnostics) in Text(row.stats.runs > 0 ? milliseconds(row.stats.longestRunTime) : "–").monospacedDigit() }.width(70)
+                        TableColumn(L("Waited")) { (row: WidgetDiagnostics) in Text(row.stats.averageWait.map(milliseconds) ?? "–").monospacedDigit() }.width(66)
+                    }
+                    Group {
+                        TableColumn(L("Runs")) { (row: WidgetDiagnostics) in Text(verbatim: "\(row.stats.runs)").monospacedDigit() }.width(56)
+                        TableColumn(L("Skipped")) { (row: WidgetDiagnostics) in Text(verbatim: "\(row.stats.skipped)").monospacedDigit() }.width(60)
+                        TableColumn(L("Errors")) { (row: WidgetDiagnostics) in Text(verbatim: "\(row.stats.failures)").monospacedDigit()
+                            .foregroundStyle(row.stats.failures > 0 ? Color.red : Color.secondary) }.width(52)
+                    }
+                } rows: {
+                    ForEach(current) { TableRow($0) }
                 }
             }
             Text(summary).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
-        .frame(minWidth: 820, minHeight: 280)
+        .frame(minWidth: 1000, minHeight: 280)
         .task {
             while !Task.isCancelled {
                 current = rows()
@@ -59,8 +71,13 @@ public struct DiagnosticsView: View {
             + L("To cost less: raise `interval`, or make the script faster.")
     }
 
+    private func events(_ events: [SourceEvent]) -> String {
+        events.map(\.title).formatted(.list(type: .and, width: .narrow))
+    }
+
     private func seconds(_ value: TimeInterval) -> String {
-        value >= 60 ? L("%lld min", Int(value / 60)) : value == value.rounded() ? L("%lld s", Int(value)) : L("%.1f s", value)
+        if value == SourceSpec.never { return L("Never") }
+        return value >= 60 ? L("%lld min", Int(value / 60)) : value == value.rounded() ? L("%lld s", Int(value)) : L("%.1f s", value)
     }
 
     private func milliseconds(_ value: TimeInterval) -> String {

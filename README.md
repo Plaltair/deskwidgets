@@ -22,6 +22,7 @@ You can make one without writing any code: pick a template or start from a blank
 - **No code needed.** A visual editor with ready-made templates and data, and a live preview.
 - **Make exactly the widget you need.** If you can get a piece of information with a command, you can put it on your desktop.
 - **Change it and see it instantly.** Save the file and the widget updates, with no build step and no restart.
+- **Up to date without busy loops.** A script runs every so often, or as soon as something happens: a file or the date changes, the charger or the network comes and goes, a disk is mounted, the song changes, and more.
 - **Click it, type in it.** Widgets can have buttons (pause the music, start a timer, tick off a task, open a page), a text field (jot down a note, search the web) a console to type commands in, and a view of a folder, like a small Finder window.
 - **Let an AI write it for you.** Describe what you want to your assistant; the [agent guide](docs/AGENT_GUIDE.md) teaches it how.
 - **Keep it private.** The app makes no network requests and has no telemetry.
@@ -129,6 +130,7 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 | **Elements** | Text, icon, picture, progress bar, ring, line chart, list, button, text field, folder, console, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them, with undo and redo |
 | **Data** | Date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
 | **Your own script** | Choose **My own script…**: what it prints shows up in the same menus. The editor asks before running it |
+| **Updates** | How often the data is read, and what else reads it at once: the charger, the date, the network, the volume, a file and more |
 | **Pictures** | **Choose File…** and your photo is copied next to your widgets |
 | **Look** | Colors, fonts, glass or solid background, rounded corners, exact width and height. Pull the edges or corners of the preview, drag a slider or type the number |
 | **Later** | The pencil beside a widget in **Edit Widgets** opens it again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
@@ -167,7 +169,7 @@ The guide holds everything the assistant needs, including how to check its own w
 
 ```
  your script  ──prints data──▶  DeskWidgets  ──fills {{ }}──▶  widget on the desktop
- (any language)                 (runs it on a timer)           (described in YAML)
+ (any language)                 (on a timer or on events)      (described in YAML)
 ```
 
 A complete widget is two files. First the look, `~/.config/deskwidgets/widgets/cpu.yaml`:

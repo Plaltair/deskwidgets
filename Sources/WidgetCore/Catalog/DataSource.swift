@@ -21,10 +21,14 @@ public struct DataSource: Identifiable, Equatable, Sendable {
     public let usesNetwork: Bool
     /// What a button can do with this data, besides the actions every widget has.
     public let actions: [DataAction]
+    /// Events that read the data again at once.
+    public let events: [SourceEvent]
 
     init(id: String, title: String, summary: String, symbol: String, script: String, controlScripts: [String] = [],
          interval: TimeInterval, timeout: TimeInterval = 5, fields: [DataField], options: [DataOption] = [],
-         notice: String? = nil, usesNetwork: Bool = false, actions: [DataAction] = []) {
+         notice: String? = nil, usesNetwork: Bool = false, actions: [DataAction] = [],
+         events: [SourceEvent] = []) {
+        self.events = events
         self.actions = actions
         self.id = id; self.title = title; self.summary = summary; self.symbol = symbol
         self.script = script; self.controlScripts = controlScripts

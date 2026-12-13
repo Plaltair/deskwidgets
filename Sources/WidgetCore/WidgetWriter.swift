@@ -45,7 +45,15 @@ public enum WidgetWriter {
         map.add("interval", text(duration(s.interval)))
         if s.timeout != standard.timeout { map.add("timeout", text(duration(s.timeout))) }
         if s.format != standard.format { map.add("format", text(s.format.rawValue)) }
+        if !s.on.isEmpty { map.add("on", sequence(s.on.map(event))) }
         return map.node
+    }
+
+    private static func event(_ e: SourceEvent) -> Node {
+        switch e {
+        case .file(let path): return mapping([("file", text(path))], style: .flow)
+        default: return text(e.name ?? "")
+        }
     }
 
     // MARK: Layout
@@ -276,6 +284,7 @@ public enum WidgetWriter {
 
     /// The shortest spelling that ``DurationParser`` reads back as exactly `seconds`.
     private static func duration(_ seconds: TimeInterval) -> String {
+        if seconds == SourceSpec.never { return "never" }
         let units: [(String, Double)] = [("h", 3600), ("m", 60), ("s", 1), ("ms", 0.001)]
         for (suffix, factor) in units {
             let amount = (seconds / factor).rounded()

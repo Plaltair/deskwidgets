@@ -98,7 +98,8 @@ public final class WidgetManager {
             .compactMap { entry -> WidgetDiagnostics? in
                 guard let source = entry.definition.source, let since = entry.controller.startedAt else { return nil }
                 return WidgetDiagnostics(name: entry.definition.name, interval: source.interval,
-                                         stats: entry.controller.stats, uptime: now.timeIntervalSince(since))
+                                         stats: entry.controller.stats, uptime: now.timeIntervalSince(since),
+                                         events: source.on)
             }
             .sorted { $0.busyShare != $1.busyShare ? $0.busyShare > $1.busyShare : $0.name < $1.name }
     }

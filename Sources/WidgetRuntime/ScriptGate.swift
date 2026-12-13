@@ -1,4 +1,5 @@
 import Foundation
+import WidgetCore
 
 /// Lets only a few widget scripts run at the same moment. The others wait their turn, so a desktop with many
 /// widgets (or one whose scripts all start together, as after a wake-up) does not start dozens of processes at once.
@@ -58,6 +59,8 @@ public struct WidgetStats: Equatable, Sendable {
     public var failures = 0
     /// Ticks skipped because the previous read was still going.
     public var skipped = 0
+    /// Reads started by an event of `source.on`.
+    public var eventRuns = 0
     /// Time scripts were actually running (not waiting for a place).
     public var totalRunTime: TimeInterval = 0
     public var lastRunTime: TimeInterval?
@@ -89,6 +92,7 @@ public struct WidgetDiagnostics: Identifiable, Equatable, Sendable {
     public var stats: WidgetStats
     /// How long the widget has been running.
     public var uptime: TimeInterval
+    public var events: [SourceEvent] = []
     public var id: String { name }
 
     /// The share of the time its script was running: the closest thing to "how much does this widget cost".

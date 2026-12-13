@@ -10,6 +10,7 @@ source:
   interval: 10m
   timeout: 12s
   format: json
+  on: [network]
 
 layout:
   type: hstack

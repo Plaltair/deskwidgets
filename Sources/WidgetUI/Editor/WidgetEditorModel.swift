@@ -193,7 +193,8 @@ final class WidgetEditorModel: ObservableObject {
     /// The data is still the one the widget came with, so its own script can be used.
     private var hasOriginalData: Bool {
         guard let original, customScript == nil else { return false }
-        return base.source == original.definition.source && values == original.values
+        // Only the script matters here: how often and on what it runs can change.
+        return base.source?.script == original.definition.source?.script && values == original.values
     }
 
     /// The widget as it would be saved now.
@@ -325,12 +326,14 @@ final class WidgetEditorModel: ObservableObject {
             let script = try CustomScript(file: file, widgetsDirectory: widgetsDirectory)
             // Changing the file keeps the timing; a catalog entry's timing is not the script's.
             let interval = customScript == nil ? 5 : base.source?.interval ?? 5
+            let events = customScript == nil ? [] : base.source?.on ?? []
             customScript = script
             dataSource = nil
             values = [:]
             base.source = SourceSpec(script: script.scriptPath,
                                      interval: interval,
-                                     timeout: 10)
+                                     timeout: 10,
+                                     on: events)
             hasEdits = true
             errorMessage = nil
             reloadPreview()
@@ -345,6 +348,28 @@ final class WidgetEditorModel: ObservableObject {
         if let interval { base.source?.interval = interval }
         hasEdits = true
         reloadPreview()
+    }
+
+    /// What runs the script besides its interval.
+    func setEvents(_ events: [SourceEvent]) {
+        base.source?.on = events
+        // "Never" only makes sense with an event left.
+        if events.isEmpty, base.source?.interval == SourceSpec.never {
+            base.source?.interval = dataSource?.interval ?? 300
+        }
+        hasEdits = true
+        reloadPreview()
+    }
+
+    /// Adds a file or folder to watch: relative to the widgets folder when it is near, else from home.
+    func watch(_ url: URL) {
+        let path = url.standardizedFileURL.path
+        let config = widgetsDirectory.deletingLastPathComponent().standardizedFileURL.path + "/"
+        let written = path.hasPrefix(config)
+            ? "../" + path.dropFirst(config.count)
+            : (path as NSString).abbreviatingWithTildeInPath
+        let events = base.source?.on ?? []
+        if !events.contains(.file(written)) { setEvents(events + [.file(written)]) }
     }
 
     // MARK: Size

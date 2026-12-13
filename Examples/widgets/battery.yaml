@@ -6,8 +6,10 @@ click_through: true
 
 source:
   script: ./scripts/battery.sh
-  interval: 30s
+  interval: 5m
   format: json
+  on:
+    - power
 
 layout:
   type: hstack

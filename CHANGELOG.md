@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `source.on`: a widget can read its data as soon as something happens, not only every so often. The events are `file` (a file or a folder changes), `power` (the charger or the battery), `day` (the date changes), `network`, `volumes` (disks), `apps`, `displays`, `appearance` (light or dark), `music` (Music or Spotify) and `sound` (volume, mute, output device). With `interval: never` (**Never** in the editor) there is no timer at all. The editor has an **Updates** section to choose them, and *Diagnostics…* shows which events each widget listens to and how often they ran its script.
+
+### Changed
+
+- The notes, quick note, battery and calendar examples now update on these events, and run their script much less often. The weather and now playing ones also update when the connection or the song changes.
+- In the editor, the widget's name is the first field of the *Widget* tab.
+
+### Fixed
+
+- The editor window could open behind the app in front.
+
 ## [0.2.3] - 2026-12-12
 
 ### Added

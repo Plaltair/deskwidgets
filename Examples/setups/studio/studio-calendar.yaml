@@ -11,8 +11,10 @@ click_through: false
 
 source:
   script: ./scripts/calendar.sh
-  interval: 5m
+  interval: 1h
   format: json
+  on:
+    - day
 
 layout:
   type: vstack

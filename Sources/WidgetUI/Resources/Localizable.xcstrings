@@ -34,6 +34,17 @@
         }
       }
     },
+    "%@ changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ changes"
+          }
+        }
+      }
+    },
     "%@ seconds": {
       "extractionState": "manual",
       "localizations": {
@@ -63,6 +74,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, on the desktop"
+          }
+        }
+      }
+    },
+    "%lld events": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld events"
           }
         }
       }
@@ -188,6 +210,17 @@
         }
       }
     },
+    "A disk is mounted or ejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A disk is mounted or ejected"
+          }
+        }
+      }
+    },
     "A list": {
       "extractionState": "manual",
       "localizations": {
@@ -250,6 +283,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add Console"
+          }
+        }
+      }
+    },
+    "Add a File or Folder…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a File or Folder…"
           }
         }
       }
@@ -331,6 +375,39 @@
         }
       }
     },
+    "Also on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also on"
+          }
+        }
+      }
+    },
+    "Also update on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also update on"
+          }
+        }
+      }
+    },
+    "An app opens, closes or comes forward": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An app opens, closes or comes forward"
+          }
+        }
+      }
+    },
     "App name": {
       "extractionState": "manual",
       "localizations": {
@@ -349,6 +426,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Appearance"
+          }
+        }
+      }
+    },
+    "Apps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
           }
         }
       }
@@ -415,6 +503,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Background color"
+          }
+        }
+      }
+    },
+    "Battery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
           }
         }
       }
@@ -525,6 +624,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Busy is the share of time a script is running (together %@ of one core, at most)."
+          }
+        }
+      }
+    },
+    "By events": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By events"
           }
         }
       }
@@ -826,6 +936,17 @@
         }
       }
     },
+    "Date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
     "Default": {
       "extractionState": "manual",
       "localizations": {
@@ -888,6 +1009,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Discard the changes in the open editor?"
+          }
+        }
+      }
+    },
+    "Disks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disks"
+          }
+        }
+      }
+    },
+    "Displays": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Displays"
           }
         }
       }
@@ -1365,6 +1508,17 @@
         }
       }
     },
+    "Light or dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light or dark"
+          }
+        }
+      }
+    },
     "Line thickness": {
       "extractionState": "manual",
       "localizations": {
@@ -1486,6 +1640,17 @@
         }
       }
     },
+    "Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        }
+      }
+    },
     "My own script…": {
       "extractionState": "manual",
       "localizations": {
@@ -1515,6 +1680,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name"
+          }
+        }
+      }
+    },
+    "Network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network"
+          }
+        }
+      }
+    },
+    "Never": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never"
           }
         }
       }
@@ -2157,6 +2344,17 @@
         }
       }
     },
+    "Sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound"
+          }
+        }
+      }
+    },
     "Space": {
       "extractionState": "manual",
       "localizations": {
@@ -2300,6 +2498,17 @@
         }
       }
     },
+    "The Mac turns light or dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Mac turns light or dark"
+          }
+        }
+      }
+    },
     "The changes you made to the elements will be lost.": {
       "extractionState": "manual",
       "localizations": {
@@ -2307,6 +2516,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "The changes you made to the elements will be lost."
+          }
+        }
+      }
+    },
+    "The charger or battery changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The charger or battery changes"
+          }
+        }
+      }
+    },
+    "The date changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The date changes"
+          }
+        }
+      }
+    },
+    "The displays change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The displays change"
+          }
+        }
+      }
+    },
+    "The network connection changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The network connection changes"
           }
         }
       }
@@ -2322,6 +2575,17 @@
         }
       }
     },
+    "The song or playback changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The song or playback changes"
+          }
+        }
+      }
+    },
     "The template's own": {
       "extractionState": "manual",
       "localizations": {
@@ -2329,6 +2593,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "The template's own"
+          }
+        }
+      }
+    },
+    "The volume or sound output changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The volume or sound output changes"
+          }
+        }
+      }
+    },
+    "The widget reads its data again when this changes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The widget reads its data again when this changes."
           }
         }
       }
@@ -2527,6 +2813,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Update Preview"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
           }
         }
       }
