@@ -205,6 +205,20 @@ final class WidgetManagerTests: XCTestCase {
         m2.stop()
     }
 
+    /// What installing a package relies on: turned off before its file exists, a widget never starts.
+    func testAWidgetTurnedOffBeforeItsFileExistsNeverStarts() throws {
+        let (manager, delegate) = makeManager()
+        manager.start()
+        defer { manager.stop() }
+        manager.setEnabled(false, widgetNamed: "later")
+        try write("later.yaml", yaml("later"))
+        manager.reload()
+        let widget = try XCTUnwrap(manager.widgets.first { $0.name == "later" })
+        XCTAssertFalse(widget.isEnabled)
+        XCTAssertFalse(widget.controller.isStarted)
+        XCTAssertFalse(delegate.shown.contains("later"))
+    }
+
     func testScriptErrorsAreListedAndClear() async throws {
         let script = widgets.appendingPathComponent("scripts/s.sh")
         try "#!/bin/sh\nexit 4\n".write(to: script, atomically: true, encoding: .utf8)

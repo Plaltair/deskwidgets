@@ -45,6 +45,17 @@
         }
       }
     },
+    "%@ is not text: it cannot be read before it runs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is not text: it cannot be read before it runs."
+          }
+        }
+      }
+    },
     "%@ seconds": {
       "extractionState": "manual",
       "localizations": {
@@ -441,6 +452,17 @@
         }
       }
     },
+    "Author, as the package says: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Author, as the package says: %@"
+          }
+        }
+      }
+    },
     "Auto": {
       "extractionState": "manual",
       "localizations": {
@@ -749,6 +771,17 @@
         }
       }
     },
+    "Choose a widget to install": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a widget to install"
+          }
+        }
+      }
+    },
     "Choose the folder the widget shows": {
       "extractionState": "manual",
       "localizations": {
@@ -793,6 +826,17 @@
         }
       }
     },
+    "Close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
     "Color": {
       "extractionState": "manual",
       "localizations": {
@@ -826,6 +870,17 @@
         }
       }
     },
+    "Copies the files you drop into": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies the files you drop into"
+          }
+        }
+      }
+    },
     "Copy Path": {
       "extractionState": "manual",
       "localizations": {
@@ -855,6 +910,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Corners"
+          }
+        }
+      }
+    },
+    "Could not open “%@”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open “%@”"
           }
         }
       }
@@ -1354,6 +1420,50 @@
         }
       }
     },
+    "Install": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install"
+          }
+        }
+      }
+    },
+    "Install Widget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Widget"
+          }
+        }
+      }
+    },
+    "Installed. It is off, under Not Used.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installed. It is off, under Not Used."
+          }
+        }
+      }
+    },
+    "It has a console: what is typed in it runs in a shell with your permissions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It has a console: what is typed in it runs in a shell with your permissions."
+          }
+        }
+      }
+    },
     "It prints": {
       "extractionState": "manual",
       "localizations": {
@@ -1383,6 +1493,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Its own script"
+          }
+        }
+      }
+    },
+    "Its scripts run with your permissions, like any program. Install it only if you trust who made it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its scripts run with your permissions, like any program. Install it only if you trust who made it."
           }
         }
       }
@@ -1526,6 +1647,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lines: %lld"
+          }
+        }
+      }
+    },
+    "Lists the folders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lists the folders"
           }
         }
       }
@@ -1680,6 +1812,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name"
+          }
+        }
+      }
+    },
+    "Needs DeskWidgets %@ or later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs DeskWidgets %@ or later"
           }
         }
       }
@@ -1893,6 +2036,17 @@
         }
       }
     },
+    "Opens": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens"
+          }
+        }
+      }
+    },
     "Padding": {
       "extractionState": "manual",
       "localizations": {
@@ -1922,6 +2076,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Picture"
+          }
+        }
+      }
+    },
+    "Pictures": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pictures"
           }
         }
       }
@@ -2175,6 +2340,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save a Copy"
+          }
+        }
+      }
+    },
+    "Scripts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts"
           }
         }
       }
@@ -2505,6 +2681,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Text size"
+          }
+        }
+      }
+    },
+    "That name is taken: it is installed as “%@”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That name is taken: it is installed as “%@”."
           }
         }
       }
@@ -2949,6 +3136,17 @@
         }
       }
     },
+    "Watches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watches"
+          }
+        }
+      }
+    },
     "Weight": {
       "extractionState": "manual",
       "localizations": {
@@ -3015,6 +3213,39 @@
         }
       }
     },
+    "You already have a different %@: this one is saved as %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have a different %@: this one is saved as %@."
+          }
+        }
+      }
+    },
+    "Your %@ is kept as it is, so the widget may not work as its author meant.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %@ is kept as it is, so the widget may not work as its author meant."
+          }
+        }
+      }
+    },
+    "Your widgets changed meanwhile. Check the details and install again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your widgets changed meanwhile. Check the details and install again."
+          }
+        }
+      }
+    },
     "at most %lld at once": {
       "extractionState": "manual",
       "localizations": {
@@ -3055,6 +3286,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "x %lld  y %lld"
+          }
+        }
+      }
+    },
+    "“%@” is on your desktop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is on your desktop."
           }
         }
       }

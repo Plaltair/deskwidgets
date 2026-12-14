@@ -140,6 +140,14 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 | **Resize** | In **Edit Widgets**, pull any edge or corner. Pull it back and the widget fits its content again |
 | **Remove** | Its ✕, or drag it back into the shelf: it stays there for later. To delete it, right-click it in the shelf |
 
+## Install a widget someone made
+
+A `.deskwidget` file is one widget with its scripts and pictures. Double-click it, or choose **Install Widget…** in the menu bar. DeskWidgets shows what is in it (the scripts, what the buttons open, the folders it reads) and installs it only if you say so. It goes under **Not Used**: nothing runs until you add it to the desktop, and nothing of yours is overwritten.
+
+A widget's scripts run with your permissions, so read them, or install only from people you trust.
+
+It is a ZIP with `package.yaml` (`format: 1`, and optionally `description`, `author`, `requires`), `widget.yaml`, `scripts/` and `images/`. To make one by hand, select those in the Finder, choose **Compress** and rename the `.zip` to `.deskwidget`.
+
 ## Ready-made widgets
 
 Twenty examples are included. Some of them:

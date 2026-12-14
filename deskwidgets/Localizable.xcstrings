@@ -188,6 +188,17 @@
         }
       }
     },
+    "Install Widget…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install Widget…"
+          }
+        }
+      }
+    },
     "Its file is moved to the Trash. Scripts and pictures stay in the config folder.": {
       "extractionState": "manual",
       "localizations": {

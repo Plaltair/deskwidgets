@@ -395,6 +395,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = packaging/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "A widget script wants to control another app, for example to show or pause the music that is playing.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "A widget script wants to read your calendar to show upcoming events.";
@@ -431,6 +432,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = packaging/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "A widget script wants to control another app, for example to show or pause the music that is playing.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "A widget script wants to read your calendar to show upcoming events.";

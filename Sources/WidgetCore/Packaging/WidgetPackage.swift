@@ -11,6 +11,7 @@ public enum WidgetPackageError: Error, LocalizedError, Equatable {
     case badManifest
     case newerFormat
     case badWidget(String)
+    case cannotRename
 
     public var errorDescription: String? {
         switch self {
@@ -24,6 +25,8 @@ public enum WidgetPackageError: Error, LocalizedError, Equatable {
         case .badManifest: return L("The description of the package cannot be read.")
         case .newerFormat: return L("The package was made with a newer version of DeskWidgets.")
         case .badWidget(let reason): return L("The widget in the package has an error: %@", reason)
+        case .cannotRename:
+            return L("A widget or a file with the same name is already there, and this widget cannot be renamed automatically.")
         }
     }
 }

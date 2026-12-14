@@ -11,6 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var manager: WidgetManager?
     private var statusItem: NSStatusItem?
     private var editor: WidgetEditorWindowController?
+    private var installer: InstallWindowController?
+    /// Files opened before the app finished launching.
+    private var filesToInstall: [URL] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -37,6 +40,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.mainMenu = Self.mainMenu()
         rebuildMenu(manager)
         manager.start()
+        installer = InstallWindowController(manager: manager)
+        filesToInstall.forEach { installer?.open($0) }
+        filesToInstall = []
+    }
+
+    /// A `.deskwidget` file opened from the Finder.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let installer else { return filesToInstall += urls }
+        urls.forEach { installer.open($0) }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -61,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let new = action(L("New Widget…"), #selector(newWidget))
         new.keyEquivalent = "n"
         menu.addItem(new)
+        menu.addItem(action(L("Install Widget…"), #selector(installWidget)))
 
         if !issues.isEmpty {
             menu.addItem(.separator())
@@ -149,6 +162,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if presenter.windows.isArranging { toggleMoving() }
         editor?.show()
     }
+
+    @objc private func installWidget() { installer?.chooseFile() }
 
     private func confirmDelete(widgetNamed name: String) {
         guard let manager else { return }

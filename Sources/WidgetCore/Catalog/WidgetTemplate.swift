@@ -76,7 +76,7 @@ extension WidgetTemplate {
 
 extension WidgetDefinition {
     /// Every script the widget runs: its data script and the ones of its buttons.
-    var scriptPaths: Set<String> {
+    public var scriptPaths: Set<String> {
         var paths = Set(layout.buttons.compactMap { button -> String? in
             if case .runScript(let path, _, _) = button.action { return path }
             return nil

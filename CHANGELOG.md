@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Install widgets made by others from a `.deskwidget` file: double-click it, or choose **Install Widget…**. You see its scripts and what it opens before anything is written, and it starts turned off.
+
 ## [0.3.1] - 2026-12-14
 
 ### Added
