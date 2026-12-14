@@ -870,17 +870,6 @@
         }
       }
     },
-    "Close": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
-          }
-        }
-      }
-    },
     "Color": {
       "extractionState": "manual",
       "localizations": {
@@ -1464,6 +1453,17 @@
         }
       }
     },
+    "Hide Details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Details"
+          }
+        }
+      }
+    },
     "Hint": {
       "extractionState": "manual",
       "localizations": {
@@ -1541,17 +1541,6 @@
         }
       }
     },
-    "Installed. It is off, under Not Used.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installed. It is off, under Not Used."
-          }
-        }
-      }
-    },
     "It has a console: what is typed in it runs in a shell with your permissions.": {
       "extractionState": "manual",
       "localizations": {
@@ -1559,6 +1548,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "It has a console: what is typed in it runs in a shell with your permissions."
+          }
+        }
+      }
+    },
+    "It is off: add it to the desktop in Edit Widgets, under Not Used.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is off: add it to the desktop in Edit Widgets, under Not Used."
           }
         }
       }
@@ -2542,6 +2542,17 @@
         }
       }
     },
+    "Show Details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Details"
+          }
+        }
+      }
+    },
     "Show Live Data": {
       "extractionState": "manual",
       "localizations": {
@@ -3301,13 +3312,13 @@
         }
       }
     },
-    "Whoever gets the file can read everything in it. Look for your city, keys and personal paths.": {
+    "Whoever gets the file can read everything in it.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whoever gets the file can read everything in it. Look for your city, keys and personal paths."
+            "value": "Whoever gets the file can read everything in it."
           }
         }
       }
@@ -3389,13 +3400,13 @@
         }
       }
     },
-    "“%@” is on your desktop.": {
+    "“%@” is installed": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” is on your desktop."
+            "value": "“%@” is installed"
           }
         }
       }

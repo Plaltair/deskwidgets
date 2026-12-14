@@ -4,24 +4,57 @@ import WidgetCore
 /// What a package holds and would do, before the user installs it.
 struct InstallView: View {
     @ObservedObject var model: InstallModel
+    let onInstall: () -> Void
     let onClose: () -> Void
+    @State private var showsDetails = false
 
     private var review: PackageReview { model.review }
     private var manifest: PackageManifest { model.package.manifest }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header.padding(16)
-            Divider()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) { details }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 12) {
+            header
+            Label(L("Its scripts run with your permissions, like any program. Install it only if you trust who made it."),
+                  systemImage: "exclamationmark.shield")
+                .font(.callout.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            // What should give pause is said without being asked for.
+            if review.hasConsole {
+                PackageContents.warning(L("It has a console: what is typed in it runs in a shell with your permissions."))
             }
-            Divider()
-            footer.padding(12)
+            ForEach(Array(review.warnings.enumerated()), id: \.offset) { _, found in
+                PackageContents.warning(found.description)
+            }
+            if model.plan.name != model.package.definition.name {
+                Label(L("That name is taken: it is installed as “%@”.", model.plan.name), systemImage: "info.circle")
+            }
+            Button {
+                showsDetails.toggle()
+            } label: {
+                Label(showsDetails ? L("Hide Details") : L("Show Details"),
+                      systemImage: showsDetails ? "chevron.down" : "chevron.right")
+            }
+            .buttonStyle(.link)
+            if showsDetails {
+                ScrollView {
+                    PackageContents(review: review, widgetText: model.plan.widgetText)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(height: 300)
+                .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
+            }
+            if let message = model.errorMessage {
+                Text(message).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button(L("Cancel"), action: onClose).keyboardShortcut(.cancelAction)
+                Button(L("Install"), action: onInstall)
+            }
         }
-        .frame(minWidth: 520, minHeight: 420)
+        .padding(16)
+        .frame(width: 480)
     }
 
     private var header: some View {
@@ -36,45 +69,5 @@ struct InstallView: View {
             }
         }
         .textSelection(.enabled)
-    }
-
-    @ViewBuilder private var details: some View {
-        Label(L("Its scripts run with your permissions, like any program. Install it only if you trust who made it."),
-              systemImage: "exclamationmark.shield")
-            .font(.callout.weight(.semibold))
-        if review.hasConsole {
-            warning(L("It has a console: what is typed in it runs in a shell with your permissions."))
-        }
-        ForEach(Array(review.warnings.enumerated()), id: \.offset) { _, found in
-            warning(found.description)
-        }
-        if model.plan.name != model.package.definition.name {
-            note(L("That name is taken: it is installed as “%@”.", model.plan.name))
-        }
-        PackageContents(review: review, widgetText: model.plan.widgetText)
-    }
-
-    private var footer: some View {
-        HStack {
-            if let message = model.errorMessage {
-                Text(message).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
-            } else if let name = model.installed {
-                Text(model.isOn ? L("“%@” is on your desktop.", name) : L("Installed. It is off, under Not Used."))
-            }
-            Spacer()
-            if model.installed == nil {
-                Button(L("Cancel"), action: onClose).keyboardShortcut(.cancelAction)
-                Button(L("Install")) { model.install() }
-            } else {
-                if !model.isOn { Button(L("Add to Desktop")) { model.addToDesktop() } }
-                Button(L("Close"), action: onClose).keyboardShortcut(.cancelAction)
-            }
-        }
-    }
-
-    private func warning(_ text: String) -> some View { PackageContents.warning(text) }
-
-    private func note(_ text: String) -> some View {
-        Label(text, systemImage: "info.circle")
     }
 }

@@ -29,12 +29,15 @@ public final class InstallWindowController: NSObject, NSWindowDelegate {
         do {
             let model = try InstallModel(package: WidgetPackage(contentsOf: url), manager: manager)
             window?.close()
-            let view = InstallView(model: model) { [weak self] in self?.window?.close() }
-            let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+            let view = InstallView(model: model, onInstall: { [weak self] in self?.install(model) },
+                                   onClose: { [weak self] in self?.window?.close() })
+            let host = NSHostingController(rootView: view)
+            // The window grows and shrinks with the details.
+            host.sizingOptions = .preferredContentSize
+            let window = NSWindow(contentViewController: host)
             window.title = L("Install Widget")
-            window.styleMask = [.titled, .closable, .resizable]
+            window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
-            window.setContentSize(NSSize(width: 580, height: 560))
             window.delegate = self
             window.center()
             self.window = window
@@ -46,6 +49,17 @@ public final class InstallWindowController: NSObject, NSWindowDelegate {
             alert.informativeText = error.localizedDescription
             alert.runModal()
         }
+    }
+
+    /// Installs, then only says it is done.
+    private func install(_ model: InstallModel) {
+        model.install()
+        guard let name = model.installed else { return }
+        window?.close()
+        let alert = NSAlert()
+        alert.messageText = L("“%@” is installed", name)
+        alert.informativeText = L("It is off: add it to the desktop in Edit Widgets, under Not Used.")
+        alert.runModal()
     }
 
     public func windowWillClose(_ notification: Notification) { window = nil }

@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- Install widgets made by others from a `.deskwidget` file: double-click it, or choose **Install Widget…**. You see its scripts and what it opens before anything is written, and it starts turned off.
+- Install widgets made by others from a `.deskwidget` file: double-click it, or choose **Install Widget…**. The app asks first, with its scripts and what it opens under **Show Details**, and the widget starts turned off.
 - Share a widget of yours: right-click it in **Edit Widgets** and choose **Export…**. You see everything that goes into the file, with the lines that may be personal, before saving it.
 - `deskwidgets export` and `deskwidgets install` do the same from a terminal.
 

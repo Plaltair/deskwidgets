@@ -75,7 +75,7 @@ struct ExportView: View {
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Label(L("Whoever gets the file can read everything in it. Look for your city, keys and personal paths."),
+                    Label(L("Whoever gets the file can read everything in it."),
                           systemImage: "eye")
                         .font(.callout.weight(.semibold))
                     PackageContents.list(L("Check these lines"), model.package.personalLines)

@@ -2,7 +2,7 @@ import Foundation
 import WidgetCore
 import WidgetRuntime
 
-/// One package the user is deciding about, and then has installed.
+/// One package the user is deciding about.
 @MainActor
 final class InstallModel: ObservableObject {
     let package: WidgetPackage
@@ -11,7 +11,6 @@ final class InstallModel: ObservableObject {
     @Published private(set) var plan: PackageInstallPlan
     /// The name it was installed under.
     @Published private(set) var installed: String?
-    @Published private(set) var isOn = false
     @Published private(set) var errorMessage: String?
 
     init(package: WidgetPackage, manager: WidgetManager) throws {
@@ -44,11 +43,5 @@ final class InstallModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
-    }
-
-    func addToDesktop() {
-        guard let installed else { return }
-        manager.setEnabled(true, widgetNamed: installed)
-        isOn = true
     }
 }
