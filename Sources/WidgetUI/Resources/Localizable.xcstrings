@@ -1959,13 +1959,13 @@
         }
       }
     },
-    "New Widget…": {
+    "New Widget": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New Widget…"
+            "value": "New Widget"
           }
         }
       }

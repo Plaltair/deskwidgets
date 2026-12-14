@@ -34,7 +34,7 @@ You can make one without writing any code: pick a template or start from a blank
 
 ### Build a widget without writing code
 
-Choose **New Widget…** from the menu bar. Start from one of twenty templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
+Choose **New Widget** from the menu bar. Start from one of twenty templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
 
 <p align="center"><img src="docs/images/editor.gif" alt="In the editor, a few templates are tried, then a widget is built from a blank one by adding a title, the CPU load, a memory ring, a line chart and a bar, and giving it a blue background" width="1000"></p>
 
@@ -53,7 +53,7 @@ Press **Done**, press Esc, or just click the desktop when you are happy.
 
 <p align="center"><img src="docs/images/edit-widgets.gif" alt="The shelf opens at the bottom of the screen. The battery widget is dragged from it onto the desktop, then the clock is dragged back onto the shelf, which says it will be removed from the desktop. Done is pressed" width="840"></p>
 
-<p align="center"><img src="docs/images/shelf.jpg" alt="The widget shelf: a search field, filters for all, on-desktop and unused widgets, and a preview of each widget, with a New Widget card first" width="700"></p>
+<p align="center"><img src="docs/images/shelf.jpg" alt="The widget shelf: a search field, My Widgets split into On Desktop and Not Used, the Ready-Made ones apart, and a preview of each widget, with a New Widget card first" width="700"></p>
 
 ### Edit the file, the widget follows
 
@@ -101,7 +101,7 @@ In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, wh
 
 ## Your first widget
 
-1. Click the menu bar icon and choose **New Widget…**.
+1. Click the menu bar icon and choose **New Widget**.
 2. Pick a template, or **Blank widget**.
 3. Make it yours while you watch the preview.
 4. Press **Add to Desktop**.

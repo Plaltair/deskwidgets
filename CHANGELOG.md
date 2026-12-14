@@ -99,7 +99,7 @@ Make and arrange widgets without writing any YAML.
 
 ### Removed
 
-- **New Example Widget** in the menu bar: **New Widget…** does the same and more.
+- **New Example Widget** in the menu bar: **New Widget** does the same and more.
 
 ### Added
 
@@ -107,7 +107,7 @@ Make and arrange widgets without writing any YAML.
 - **Start at Login** in the menu bar, so your widgets come back after a restart.
 - Undo and redo in the editor (⌘Z, ⇧⌘Z, or the arrows at the bottom).
 - **Delete Widget** in the menu bar: after a confirmation, the widget's file goes to the Trash.
-- **New Widget…** in the menu bar: make a widget without writing any YAML. Pick one of fifteen templates, change its size, background, accent color and position while watching a live preview, and add it to your desktop.
+- **New Widget** in the menu bar: make a widget without writing any YAML. Pick one of fifteen templates, change its size, background, accent color and position while watching a live preview, and add it to your desktop.
 - An element editor in the same window: build a widget from a blank one, or change a template, by adding, reordering and deleting texts, icons, bars, rings, charts, buttons, rows and columns, each with its own settings. Choose where the data comes from in a menu.
 - Every slider in the editor has a field next to it, to type the exact value.
 - Add your own picture in the editor: **Add > Picture**, then **Choose File…**. It is copied next to your widgets when you save.

@@ -79,7 +79,7 @@ Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors;
 
 ## Menu bar app
 
-The menu has *Manage Widgets*, *New Widget…*, *Install Widget*, the *Errors* list, *Reload All*, *Open Config Folder*, *Diagnostics*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
+The menu has *Manage Widgets*, *New Widget*, *Install Widget*, the *Errors* list, *Reload All*, *Open Config Folder*, *Diagnostics*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
 
 **Many widgets with scripts.** Each widget runs its script on its own timer, started at a different point of its interval so they do not all tick together, and at most `max_concurrent_scripts` (default 3) run at once; the others wait their turn. *Diagnostics* shows, for every widget, how often its script runs, how long it takes, how much of the time it is busy, how long it waited, and how many reads were late or failed, plus the events it listens to and how many reads they started: look there first when the Mac feels busy, then raise that widget's `interval` or make its script faster. Scripts started by a button or a field never wait.
 

@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         edit.state = presenter.windows.isArranging ? .on : .off
         edit.toolTip = L("Add widgets to the desktop or take them off, move and resize them, then press Done or Esc.")
         menu.addItem(edit)
-        menu.addItem(action(L("New Widget…"), #selector(newWidget)))
+        menu.addItem(action(L("New Widget"), #selector(newWidget)))
         menu.addItem(action(L("Install Widget"), #selector(installWidget)))
 
         if !issues.isEmpty {

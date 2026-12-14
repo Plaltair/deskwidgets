@@ -229,7 +229,7 @@ private struct NewWidgetCard: View {
                     .frame(maxWidth: .infinity)
                     .overlay(RoundedRectangle(cornerRadius: 12)
                         .strokeBorder(.white.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
-                Text(L("New Widget…")).font(.system(size: 12))
+                Text(L("New Widget")).font(.system(size: 12))
             }
             .contentShape(Rectangle())
         }
