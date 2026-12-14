@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- The menu bar menu has no keyboard shortcuts any more.
 - **Edit Widgets** is now called **Manage Widgets**.
 - Each widget now has a folder of its own, `widgets/<name>/`, with its `widget.yaml`, `scripts` and `images`: new, ready-made and installed widgets are made this way, and **Move to Trash** takes the whole folder. The widgets you already have, single files sharing `widgets/scripts`, keep working and are not moved.
 

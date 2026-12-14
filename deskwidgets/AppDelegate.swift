@@ -73,9 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         edit.state = presenter.windows.isArranging ? .on : .off
         edit.toolTip = L("Add widgets to the desktop or take them off, move and resize them, then press Done or Esc.")
         menu.addItem(edit)
-        let new = action(L("New Widget…"), #selector(newWidget))
-        new.keyEquivalent = "n"
-        menu.addItem(new)
+        menu.addItem(action(L("New Widget…"), #selector(newWidget)))
         menu.addItem(action(L("Install Widget"), #selector(installWidget)))
 
         if !issues.isEmpty {
@@ -95,9 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        let reload = action(L("Reload All"), #selector(reloadAll))
-        reload.keyEquivalent = "r"
-        menu.addItem(reload)
+        menu.addItem(action(L("Reload All"), #selector(reloadAll)))
         menu.addItem(action(L("Open Config Folder"), #selector(openConfigFolder)))
         menu.addItem(action(L("Diagnostics"), #selector(showDiagnostics)))
         menu.addItem(.separator())
@@ -105,9 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         login.identifier = Self.startAtLogin
         menu.addItem(login)
         menu.delegate = self
-        let quit = action(L("Quit DeskWidgets"), #selector(quit))
-        quit.keyEquivalent = "q"
-        menu.addItem(quit)
+        menu.addItem(action(L("Quit DeskWidgets"), #selector(quit)))
         statusItem?.menu = menu
     }
 
