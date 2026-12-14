@@ -9,7 +9,7 @@ final class DragGhost {
 
     init(item: ShelfItem, level: NSWindow.Level) {
         let content = item.lacksData
-            ? AnyView(Text(item.name)
+            ? AnyView(Text(item.title)
                 .font(.system(size: 13, weight: .medium))
                 .padding(.horizontal, 28)
                 .padding(.vertical, 22)

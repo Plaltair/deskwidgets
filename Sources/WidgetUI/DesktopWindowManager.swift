@@ -283,11 +283,16 @@ public final class DesktopWindowManager {
     public var onNew: (() -> Void)?
     /// Called when the user puts a widget on the desktop. It must show it before returning.
     var onAdd: ((_ id: String) -> Void)?
+    /// Called to add a ready-made widget. It must show it before returning its name, or return `nil`.
+    var onAddTemplate: ((_ template: WidgetTemplate) -> String?)?
+    /// Called when a ready-made widget just added is dragged back into the shelf: it was not wanted.
+    var onDiscard: ((_ id: String) -> Void)?
     var onArrangingChange: ((Bool) -> Void)?
     /// The widgets listed in the shelf.
     let shelfModel = ShelfModel()
     /// A widget being dragged out of the shelf.
-    private var shelfDrag: (id: String, hasLeft: Bool, monitor: Any?)?
+    /// `id` is the widget's name, or the card's id while a ready-made one is still to be added.
+    private var shelfDrag: (id: String, template: WidgetTemplate?, isNew: Bool, hasLeft: Bool, monitor: Any?)?
     /// What follows the pointer until the dragged widget is out of the shelf.
     private var ghost: DragGhost?
     /// Called when the user asks to stop arranging, from the bar or the keyboard. Without it,
@@ -338,7 +343,13 @@ public final class DesktopWindowManager {
         shelfModel.onDone = { [weak self] in self?.finishArranging() }
         shelfModel.onDrag = { [weak self] in self?.beginShelfDrag($0) }
         shelfModel.onToggle = { [weak self] item in
-            if item.isOnDesktop { self?.onRemove?(item.name) } else { self?.onAdd?(item.name) }
+            if let template = item.template {
+                _ = self?.onAddTemplate?(template)
+            } else if item.isOnDesktop {
+                self?.onRemove?(item.name)
+            } else {
+                self?.onAdd?(item.name)
+            }
         }
         shelfModel.onEdit = { [weak self] id in self?.finishArranging { self?.onEdit?(id) } }
         shelfModel.onNew = { [weak self] in self?.finishArranging { self?.onNew?() } }
@@ -483,7 +494,7 @@ public final class DesktopWindowManager {
     private func isOverShelf(_ point: CGPoint) -> Bool { shelf?.frame.contains(point) == true }
 
     /// Follows the mouse from the moment a card is dragged until it is let go.
-    private func beginShelfDrag(_ id: String) {
+    private func beginShelfDrag(_ item: ShelfItem) {
         guard shelfDrag == nil else { return }
         // Watching the events, because the card can disappear from the list while it is dragged.
         let monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDragged, .leftMouseUp]) { [weak self] event in
@@ -496,11 +507,9 @@ public final class DesktopWindowManager {
             }
             return event
         }
-        shelfDrag = (id, false, monitor)
-        if let item = shelfModel.items.first(where: { $0.name == id }) {
-            ghost = DragGhost(item: item, level: Self.draggedLevel)
-            ghost?.move(to: NSEvent.mouseLocation)
-        }
+        shelfDrag = (item.id, item.template, false, false, monitor)
+        ghost = DragGhost(item: item, level: Self.draggedLevel)
+        ghost?.move(to: NSEvent.mouseLocation)
     }
 
     private func moveShelfDrag(to mouse: CGPoint, snapping: Bool) {
@@ -508,6 +517,12 @@ public final class DesktopWindowManager {
         // Once out of the shelf, the widget itself follows the mouse.
         if !isOverShelf(mouse) {
             drag.hasLeft = true
+            if let template = drag.template, !drag.isNew {
+                // It could not be added: the drag ends here, so it is not tried again at every move.
+                guard let name = onAddTemplate?(template) else { return cancelShelfDrag() }
+                drag.id = name
+                drag.isNew = true
+            }
             shelfDrag = drag
             if entries[drag.id] == nil { onAdd?(drag.id) }
         }
@@ -524,7 +539,14 @@ public final class DesktopWindowManager {
     private func endShelfDrag(at mouse: CGPoint) {
         guard let drag = shelfDrag else { return }
         cancelShelfDrag()
-        if drag.hasLeft, entries[drag.id] != nil { dragEnded(drag.id, mouse: mouse) }
+        guard drag.hasLeft, entries[drag.id] != nil else { return }
+        if drag.isNew, isOverShelf(mouse) {
+            hideGuides()
+            shelfModel.isDropTarget = false
+            onDiscard?(drag.id)
+        } else {
+            dragEnded(drag.id, mouse: mouse)
+        }
     }
 
     private func closeGhost() {

@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- A **Ready-Made** section in the **Edit Widgets** shelf with all the example widgets, with a preview. Drag one onto the desktop, or click it, and it becomes a widget of yours. Those that use the internet or need a permission show no preview until they are added.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

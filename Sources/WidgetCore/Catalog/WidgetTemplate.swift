@@ -58,6 +58,22 @@ public struct WidgetTemplate: Identifiable, Equatable, Sendable {
     }
 }
 
+extension WidgetTemplate {
+    /// Adds the widget as shipped, under a name nothing else has: `clock`, then `clock-2`, `clock-3`…
+    /// - Parameter taken: Names of the widgets already loaded, which need not match their file names.
+    /// - Returns: The new widget file.
+    public func installCopy(in widgetsDirectory: URL, taken: Set<String>) throws -> URL {
+        var copy = try definition()
+        var number = 2
+        while taken.contains(copy.name)
+            || FileManager.default.fileExists(atPath: widgetsDirectory.appendingPathComponent("\(copy.name).yaml").path) {
+            copy.name = "\(id)-\(number)"
+            number += 1
+        }
+        return try install(copy, in: widgetsDirectory)
+    }
+}
+
 extension WidgetDefinition {
     /// Every script the widget runs: its data script and the ones of its buttons.
     var scriptPaths: Set<String> {

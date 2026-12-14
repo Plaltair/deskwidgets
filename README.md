@@ -43,6 +43,7 @@ Choose **New Widget…** from the menu bar. Start from one of twenty templates, 
 Choose **Edit Widgets**. Your other windows slide to the edges of the screen, as when you edit the widgets of macOS, and a shelf with all your widgets opens at the bottom.
 
 - **Add:** drag a widget from the shelf onto the desktop, or click it.
+- **Ready-made:** the **Ready-Made** section of the shelf has every [example widget](#ready-made-widgets). Drag one onto the desktop, or click it: a new widget of yours is created from it (a second one is named `clock-2`, and so on).
 - **Place:** drag a widget around. Guides appear as it lines up with the screen or with your other widgets, and it snaps into place (hold ⌘ to move it freely). Drop it in another corner and it is anchored to that corner.
 - **Resize:** pull any edge or corner.
 - **Take off:** drag it back onto the shelf, or press the ✕ beside it. It stays in the shelf, ready for later.

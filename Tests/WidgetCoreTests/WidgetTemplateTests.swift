@@ -72,6 +72,14 @@ final class WidgetTemplateTests: XCTestCase {
         XCTAssertTrue(exists("weather.yaml"))
     }
 
+    func testAReadyMadeCopyTakesAFreeName() throws {
+        let clock = try template("clock")
+        XCTAssertEqual(try clock.installCopy(in: folder, taken: []).lastPathComponent, "clock.yaml")
+        let second = try clock.installCopy(in: folder, taken: ["clock-2"])
+        XCTAssertEqual(second.lastPathComponent, "clock-3.yaml")
+        XCTAssertEqual(try WidgetParser.parse(file: second).name, "clock-3")
+    }
+
     func testAButtonScriptTheUserEditedIsLeftAlone() throws {
         let scripts = folder.appendingPathComponent("scripts")
         try FileManager.default.createDirectory(at: scripts, withIntermediateDirectories: true)

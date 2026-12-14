@@ -27,6 +27,8 @@ struct WidgetShelfView: View {
                 .textFieldStyle(.roundedBorder)
                 .padding(.bottom, 8)
             ForEach(ShelfModel.Filter.allCases, id: \.self) { filter in
+                // The ready-made ones are not the user's widgets yet.
+                if filter == .ready { Divider().padding(.vertical, 4) }
                 Button {
                     model.filter = filter
                 } label: {
@@ -52,7 +54,7 @@ struct WidgetShelfView: View {
     private var grid: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 18)], spacing: 18) {
-                if model.search.isEmpty, model.filter != .onDesktop { NewWidgetCard(action: model.onNew) }
+                if model.search.isEmpty, model.filter == .all || model.filter == .unused { NewWidgetCard(action: model.onNew) }
                 ForEach(model.shown) { item in
                     ShelfCard(item: item, model: model)
                 }
@@ -116,28 +118,42 @@ private struct ShelfCard: View {
                                   lineWidth: item.isOnDesktop ? 2 : 1))
                 .overlay(alignment: .topTrailing) { badge.padding(5) }
             HStack(spacing: 4) {
+                if item.template?.dataSource?.usesNetwork == true {
+                    Image(systemName: "globe").foregroundStyle(.secondary)
+                }
                 if item.hasProblem {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
                 }
-                Text(item.name).lineLimit(1)
+                Text(item.title).lineLimit(1)
             }
             .font(.system(size: 12))
         }
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
         .onTapGesture { model.onToggle(item) }
-        .gesture(DragGesture(minimumDistance: 6).onChanged { _ in model.onDrag(item.name) })
+        .gesture(DragGesture(minimumDistance: 6).onChanged { _ in model.onDrag(item) })
         .contextMenu {
             Button(item.isOnDesktop ? L("Remove from Desktop") : L("Add to Desktop")) { model.onToggle(item) }
-            Button(L("Edit…")) { model.onEdit(item.name) }
-            Divider()
-            Button(L("Move to Trash…"), role: .destructive) { model.onDelete(item.name) }
+            if item.template == nil { Button(L("Edit…")) { model.onEdit(item.name) } }
+            if item.template == nil {
+                Divider()
+                Button(L("Move to Trash…"), role: .destructive) { model.onDelete(item.name) }
+            }
         }
-        .help(item.isOnDesktop ? L("Click to remove it from the desktop") : L("Click or drag to add it to the desktop"))
+        .help(help)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.isOnDesktop ? L("%@, on the desktop", item.name) : item.name)
+        .accessibilityLabel(item.isOnDesktop ? L("%@, on the desktop", item.title) : item.title)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.onToggle(item) }
+    }
+
+    /// What a click does; for a ready-made widget also what it is, and what to know before adding it.
+    private var help: String {
+        guard let template = item.template else {
+            return item.isOnDesktop ? L("Click to remove it from the desktop") : L("Click or drag to add it to the desktop")
+        }
+        return [template.summary, template.dataSource?.notice, L("Click or drag to add it to the desktop")]
+            .compactMap { $0 }.joined(separator: "\n")
     }
 
     /// A check mark on those on the desktop; under the pointer, what a click would do.

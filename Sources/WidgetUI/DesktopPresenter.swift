@@ -14,6 +14,9 @@ public final class DesktopPresenter: WidgetManagerDelegate {
     /// Widgets that are off, running only to draw their preview in the shelf.
     private var previews: [String: (definition: WidgetDefinition, controller: WidgetController, folder: URL)] = [:]
 
+    /// The ready-made widgets as the shelf draws them, installed in a temporary folder.
+    private var templates: (folder: URL, items: [(item: ShelfItem, controller: WidgetController?)])?
+
     public init() {}
 
     public func widgetManager(_ manager: WidgetManager, show widget: LoadedWidget) {
@@ -70,6 +73,18 @@ public final class DesktopPresenter: WidgetManagerDelegate {
 
     public func widgetManagerDidUpdate(_ manager: WidgetManager) {
         windows.onAdd = { [weak manager] name in manager?.setEnabled(true, widgetNamed: name) }
+        windows.onAddTemplate = { [weak self, weak manager] template in
+            guard let manager else { return nil }
+            return self?.add(template, to: manager)
+        }
+        windows.onDiscard = { [weak self, weak manager] name in
+            do {
+                // Written a moment ago and not touched since: nothing to keep in the Trash.
+                try manager?.delete(widgetNamed: name) { try FileManager.default.removeItem(at: $0) }
+            } catch {
+                self?.onMoveError?(error)
+            }
+        }
         windows.onArrangingChange = { [weak self, weak manager] isArranging in
             guard let self, let manager else { return }
             if isArranging { self.fillShelf(from: manager) } else { self.stopPreviews() }
@@ -115,6 +130,54 @@ public final class DesktopPresenter: WidgetManagerDelegate {
                       store: previews[widget.name]?.controller.store ?? widget.controller.store,
                       hasProblem: broken.contains(widget.file))
         }
+        if templates == nil { loadTemplates(global: manager.globalConfig) }
+    }
+
+    private func add(_ template: WidgetTemplate, to manager: WidgetManager) -> String? {
+        do {
+            let file = try template.installCopy(in: manager.widgetsDirectory, taken: Set(manager.widgets.map(\.name)))
+            let name = file.deletingPathExtension().lastPathComponent
+            // In case a widget of this name was once taken off the desktop.
+            manager.setEnabled(true, widgetNamed: name)
+            manager.reload()
+            return name
+        } catch {
+            onMoveError?(error)
+            return nil
+        }
+    }
+
+    /// Fills the Ready-Made section. A script runs for its picture only if it needs neither the
+    /// network nor a permission.
+    private func loadTemplates(global: GlobalConfig) {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DeskWidgets-templates-\(UUID().uuidString)", isDirectory: true)
+        let folder = root.appendingPathComponent("widgets", isDirectory: true)
+        var loaded: [(item: ShelfItem, controller: WidgetController?)] = []
+        var started = 0
+        for template in WidgetTemplate.all {
+            guard let file = try? template.install(try template.definition(), in: folder),
+                  let definition = try? WidgetParser.parse(file: file) else { continue }
+            var controller: WidgetController?
+            if DataCatalog.canPreviewWithoutAsking(definition, widgetFile: file) {
+                let new = WidgetController(definition: definition, widgetFile: file, configDirectory: root,
+                                           settings: RuntimeSettings(global))
+                controller = new
+                let delay = Double(started) * 0.15
+                started += 1
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(delay))
+                    if self?.templates?.folder == root { new.refresh() }
+                }
+            }
+            let item = ShelfItem(name: definition.name, isOnDesktop: false, definition: definition,
+                                 theme: WidgetTheme(global: global, definition: definition), file: file,
+                                 store: controller?.store ?? WidgetStateStore(), hasProblem: false,
+                                 template: template)
+            loaded.append((item, controller))
+        }
+        templates = (root, loaded)
+        windows.shelfModel.templates = loaded.map(\.item)
     }
 
     private func stopPreview(_ name: String) {
@@ -126,5 +189,9 @@ public final class DesktopPresenter: WidgetManagerDelegate {
     private func stopPreviews() {
         for name in Array(previews.keys) { stopPreview(name) }
         windows.shelfModel.items = []
+        templates?.items.forEach { $0.controller?.stop() }
+        if let folder = templates?.folder { try? FileManager.default.removeItem(at: folder) }
+        templates = nil
+        windows.shelfModel.templates = []
     }
 }
