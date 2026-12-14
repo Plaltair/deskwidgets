@@ -37,6 +37,8 @@ xcodebuild -project deskwidgets.xcodeproj -scheme DeskWidgetsApp -configuration 
 - Never lose what a user wrote: the editor writes over a widget file only if it is byte for byte what the editor would write (`isAsTheEditorWroteIt`), otherwise it saves a copy; dragging a widget changes only the `position` and `offset` lines (`OffsetRewriter`, which refuses when re-parsing would differ in anything else).
 - The catalog names each script's output keys and option lines (`LOCATION=`, `COUNT=`, `SHOW=`): renaming one breaks `DataCatalogTests`.
 
+- A `.deskwidget` package (`WidgetCore/Packaging/`) is a ZIP we read and write ourselves, in memory, so it is judged whole before anything reaches the disk (no links, no paths leaving the folder, size limits). Do not extract one with an external tool. Installing and exporting from the app and the CLI are not built yet.
+
 - `docs/AGENT_GUIDE.md` is the guide for agents that write *widgets* for users (not for working on this repo). `AgentGuideTests` validates its YAML examples and its claims about errors: when you add a component, filter, key or change a validator message, update the guide and its tests.
 
 - The app icon is generated: edit `Tools/make-icon.swift` and run `swift Tools/make-icon.swift .`; do not hand-edit the PNGs in `AppIcon.appiconset`. The menu bar icon is an SF Symbol, not this artwork.

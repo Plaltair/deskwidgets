@@ -815,6 +815,17 @@
         }
       }
     },
+    "Only scripts in “scripts” and pictures in “images” can be packaged: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only scripts in “scripts” and pictures in “images” can be packaged: %@"
+          }
+        }
+      }
+    },
     "Open %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1266,6 +1277,17 @@
         }
       }
     },
+    "The description of the package cannot be read.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The description of the package cannot be read."
+          }
+        }
+      }
+    },
     "The newest files, like a small Finder": {
       "extractionState": "manual",
       "localizations": {
@@ -1284,6 +1306,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "The next event in your calendar"
+          }
+        }
+      }
+    },
+    "The package has a file that could end up outside its folder: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package has a file that could end up outside its folder: %@"
+          }
+        }
+      }
+    },
+    "The package has a file that does not belong in it: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package has a file that does not belong in it: %@"
+          }
+        }
+      }
+    },
+    "The package is too big.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package is too big."
+          }
+        }
+      }
+    },
+    "The package was made with a newer version of DeskWidgets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The package was made with a newer version of DeskWidgets."
           }
         }
       }
@@ -1328,6 +1394,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "The tasks are in notes.txt in the DeskWidgets folder."
+          }
+        }
+      }
+    },
+    "The widget in the package has an error: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The widget in the package has an error: %@"
+          }
+        }
+      }
+    },
+    "The widget needs a file that is not there: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The widget needs a file that is not there: %@"
+          }
+        }
+      }
+    },
+    "This is not a widget package, or it is damaged.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not a widget package, or it is damaged."
           }
         }
       }

@@ -21,50 +21,9 @@ func printErr(_ s: String) { FileHandle.standardError.write(Data((s + "\n").utf8
 
 /// Parses and checks a widget file. Returns the definition and prints diagnostics.
 func check(_ url: URL) -> (WidgetDefinition?, errors: Int, warnings: Int) {
-    var warnings = 0
-    if let text = try? String(contentsOf: url, encoding: .utf8) {
-        for w in SuspiciousPatternScanner.scan(text, file: url.lastPathComponent) { printErr("\(w)"); warnings += 1 }
-    }
-    let definition: WidgetDefinition
-    do {
-        definition = try WidgetParser.parse(file: url)
-    } catch let e as WidgetError {
-        printErr("\(e)")
-        return (nil, 1, warnings)
-    } catch {
-        printErr("\(url.lastPathComponent): error: \(error.localizedDescription)")
-        return (nil, 1, warnings)
-    }
-    var errors = 0
-    var scripts: [(path: String, what: String)] = []
-    if let source = definition.source { scripts.append((source.script, "script")) }
-    if !definition.layout.consoles.isEmpty {
-        printErr("\(url.lastPathComponent): warning: this widget has a console: what is typed in it runs in a shell with your permissions")
-        warnings += 1
-    }
-    for button in definition.layout.buttons {
-        if case .runScript(let path, _, _) = button.action { scripts.append((path, "button script")) }
-    }
-    for field in definition.layout.fields where !field.script.isEmpty { scripts.append((field.script, "field script")) }
-    let name = url.lastPathComponent
-    for (path, what) in scripts {
-        if let script = ScriptPath.resolve(path, widgetFile: url) {
-            if !FileManager.default.fileExists(atPath: script.path) {
-                printErr("\(name): warning: \(what) not found: \(path)"); warnings += 1
-            } else {
-                if !FileManager.default.isExecutableFile(atPath: script.path) {
-                    printErr("\(name): warning: \(what) is not executable (chmod +x \(path))"); warnings += 1
-                }
-                if let text = try? String(contentsOf: script, encoding: .utf8) {
-                    for w in SuspiciousPatternScanner.scan(text, file: path) { printErr("\(w)"); warnings += 1 }
-                }
-            }
-        } else {
-            printErr("\(name): error: \(what) '\(path)' is outside the widget's folder; scripts must live next to the widget file")
-            errors += 1
-        }
-    }
-    return (definition, errors, warnings)
+    let report = WidgetInspector.inspect(url)
+    for diagnostic in report.diagnostics { printErr("\(diagnostic)") }
+    return (report.definition, report.errors, report.warnings)
 }
 
 func fileURL(_ path: String) -> URL {
