@@ -142,7 +142,7 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 
 ## Install a widget someone made
 
-A `.deskwidget` file is one widget with its scripts and pictures. Double-click it, or choose **Install Widget…** in the menu bar. DeskWidgets asks before installing it; **Show Details** lists what is in it (the scripts, what the buttons open, the folders it reads). It goes under **Not Used**: nothing runs until you add it to the desktop, and nothing of yours is overwritten.
+A `.deskwidget` file is one widget with its scripts and pictures. Double-click it, or choose **Install Widget** in the menu bar. DeskWidgets asks before installing it; **Show Details** lists what is in it (the scripts, what the buttons open, the folders it reads). It goes under **Not Used**: nothing runs until you add it to the desktop, and nothing of yours is overwritten.
 
 A widget's scripts run with your permissions, so read them, or install only from people you trust.
 

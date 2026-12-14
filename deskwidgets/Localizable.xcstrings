@@ -177,13 +177,13 @@
         }
       }
     },
-    "Install Widget…": {
+    "Install Widget": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install Widget…"
+            "value": "Install Widget"
           }
         }
       }
@@ -210,13 +210,13 @@
         }
       }
     },
-    "Manage Widgets…": {
+    "Manage Widgets": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manage Widgets…"
+            "value": "Manage Widgets"
           }
         }
       }
