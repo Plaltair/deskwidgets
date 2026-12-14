@@ -356,6 +356,7 @@ Working, tested widgets with their scripts are in `Examples/widgets/`: copy thei
 - `deskwidgets validate` warns about risky patterns such as `curl | sh`. It is a heuristic, **not a sandbox**: a clean result does not mean a script is safe.
 - A button runs a script on a click, with the user's permissions: say in a sentence what each button does, and never make a button delete, upload or change files without the user asking for exactly that.
 - Do not turn on `allow_scripts_outside_widget_folder` in `config.yaml` to make a script work; move the script instead.
+- To share a widget, `deskwidgets export <name>` makes a `.deskwidget` file (scripts must be in `scripts/`, pictures in `images/`; `--add` includes a file only a script names). Tell the user which printed lines may be personal. Leave `deskwidgets install` to the user: it asks them to trust the scripts, so do not answer it for them.
 
 ## 10. Do not
 

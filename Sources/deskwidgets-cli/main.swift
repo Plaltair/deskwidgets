@@ -12,6 +12,10 @@ USAGE:
   deskwidgets run <file>        Preview a single widget on the desktop (Ctrl-C to quit)
   deskwidgets list              List widgets in the config folder
   deskwidgets new <name>        Create a starter widget in the config folder
+  deskwidgets export <name|file> [--output <file>] [--description <text>]
+                     [--author <text>] [--add <path>]...
+                                Make a .deskwidget file to share a widget
+  deskwidgets install <file>    Show what a .deskwidget file holds and install it, turned off
   deskwidgets help              Show this message
 
 Config folder: $XDG_CONFIG_HOME/deskwidgets or ~/.config/deskwidgets
@@ -121,6 +125,8 @@ case "validate": exit(validate(rest))
 case "run": exit(run(rest))
 case "list": exit(list())
 case "new": exit(scaffold(rest))
+case "export": exit(export(rest))
+case "install": exit(install(rest))
 case nil, "help", "-h", "--help": print(usage); exit(0)
 default:
     printErr("unknown command '\(args[0])'\n\n\(usage)")

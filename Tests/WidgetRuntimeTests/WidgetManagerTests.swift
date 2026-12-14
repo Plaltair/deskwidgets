@@ -219,6 +219,17 @@ final class WidgetManagerTests: XCTestCase {
         XCTAssertFalse(delegate.shown.contains("later"))
     }
 
+    func testAWidgetTurnedOffByAnotherProcessWhileRunningNeverStarts() throws {
+        let (manager, delegate) = makeManager()
+        manager.start()
+        defer { manager.stop() }
+        WidgetManager.turnOff("later", in: defaults)
+        try write("later.yaml", yaml("later"))
+        manager.reload()
+        XCTAssertFalse(manager.isEnabled("later"))
+        XCTAssertFalse(delegate.shown.contains("later"))
+    }
+
     func testScriptErrorsAreListedAndClear() async throws {
         let script = widgets.appendingPathComponent("scripts/s.sh")
         try "#!/bin/sh\nexit 4\n".write(to: script, atomically: true, encoding: .utf8)

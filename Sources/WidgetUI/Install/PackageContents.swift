@@ -37,7 +37,7 @@ struct PackageContents: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
                 ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                    Text(verbatim: value).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                    Text(verbatim: WidgetPackage.visible(value)).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
                 }
             }
         }
@@ -46,7 +46,7 @@ struct PackageContents: View {
     private func source(_ title: String, _ text: String) -> some View {
         DisclosureGroup {
             ScrollView([.horizontal, .vertical]) {
-                Text(verbatim: text)
+                Text(verbatim: WidgetPackage.visible(text))
                     .font(.system(size: 11, design: .monospaced))
                     .textSelection(.enabled)
                     .fixedSize()

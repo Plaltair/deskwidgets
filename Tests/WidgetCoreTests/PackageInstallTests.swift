@@ -105,6 +105,17 @@ final class PackageInstallTests: XCTestCase {
                        ["scripts/me.sh: LOCATION='Milan'", "scripts/me.sh: API_KEY=abc", "scripts/me.sh: cat /Users/me/list"])
     }
 
+    func testNothingCanHideInWhatIsShown() {
+        XCTAssertEqual(WidgetPackage.visible("a\u{1b}[2Kb\r\u{202E}c\n\td è 🙂"), "a\\u{1b}[2Kb\\u{d}\\u{202e}c\n\td è 🙂")
+    }
+
+    func testWhatIsInUseInAFolder() throws {
+        try write("name: mine\nsource: { script: ./scripts/a.sh }\nlayout: { type: text, value: hi }\n", to: "other.yaml")
+        let used = WidgetPackage.inUse(in: folder)
+        XCTAssertEqual(used.names, ["mine"])
+        XCTAssertEqual(used.scripts, ["scripts/a.sh"])
+    }
+
     func testTheReviewShowsWhatItRuns() throws {
         let review = try package(widget + "\n    - { type: button, label: Web, action: { open_url: \"https://example.com\" } }\n    - { type: console }\n").review
         XCTAssertEqual(review.scripts.map(\.path), ["scripts/go.sh", "scripts/hello.sh", "scripts/helper.txt"])

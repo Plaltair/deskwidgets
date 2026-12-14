@@ -16,6 +16,34 @@ public struct PackageInstallPlan: Equatable, Sendable {
 }
 
 extension WidgetPackage {
+    /// What the widgets already in a folder occupy: their names, and the scripts they name.
+    public static func inUse(in widgetsDirectory: URL) -> (names: Set<String>, scripts: Set<String>) {
+        var names = Set<String>()
+        var scripts = Set<String>()
+        let files = (try? FileManager.default.contentsOfDirectory(at: widgetsDirectory, includingPropertiesForKeys: nil)) ?? []
+        for file in files where ["yaml", "yml"].contains(file.pathExtension.lowercased()) {
+            guard let definition = try? WidgetParser.parse(file: file) else { continue }
+            names.insert(definition.name)
+            scripts.formUnion(definition.scriptPaths.map(withoutDot))
+        }
+        return (names, scripts)
+    }
+
+    /// `text` with what a screen would obey instead of showing (escape sequences, characters that
+    /// reorder a line) written out, so a script cannot look like something else to whoever reads it.
+    public static func visible(_ text: String) -> String {
+        var result = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            let category = scalar.properties.generalCategory
+            if scalar == "\n" || scalar == "\t" || (category != .control && category != .format) {
+                result.append(scalar)
+            } else {
+                result.append(contentsOf: "\\u{\(String(scalar.value, radix: 16))}".unicodeScalars)
+            }
+        }
+        return String(result)
+    }
+
     /// Plans where everything goes. Nothing in the folder is ever overwritten.
     /// - Parameters:
     ///   - taken: Names of the widgets already loaded, which need not match their file names.

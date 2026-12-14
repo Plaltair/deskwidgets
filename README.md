@@ -148,6 +148,15 @@ A widget's scripts run with your permissions, so read them, or install only from
 
 To share one of yours, right-click it under **My Widgets** in **Edit Widgets** and choose **Export…**. Check what goes in first: whoever gets the file can read your scripts, with any city or key written in them.
 
+From a terminal:
+
+```bash
+deskwidgets export weather --description "Weather with a big icon"
+deskwidgets install weather.deskwidget
+```
+
+`install` prints the scripts and asks before writing anything.
+
 It is a ZIP with `package.yaml` (`format: 1`, and optionally `description`, `author`, `requires`), `widget.yaml`, `scripts/` and `images/`. To make one by hand, select those in the Finder, choose **Compress** and rename the `.zip` to `.deskwidget`.
 
 ## Ready-made widgets

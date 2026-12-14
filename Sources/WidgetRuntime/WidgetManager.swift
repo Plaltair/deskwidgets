@@ -63,7 +63,16 @@ public final class WidgetManager {
     private var placementWarnings: [String: String] = [:]
     private var disabled: Set<String>
     private var watcher: FileWatcher?
-    private static let disabledKey = "DeskWidgets.disabledWidgets"
+    private nonisolated static let disabledKey = "DeskWidgets.disabledWidgets"
+    /// Where the app keeps its settings, for a tool that is not the app.
+    public nonisolated static let appDefaultsSuite = "com.pierluca.deskwidgets"
+
+    /// Records that a widget is off without loading anything, for a widget about to be written.
+    public nonisolated static func turnOff(_ name: String, in defaults: UserDefaults) {
+        let off = Set(defaults.stringArray(forKey: disabledKey) ?? []).union([name])
+        defaults.set(off.sorted(), forKey: disabledKey)
+        defaults.synchronize()
+    }
 
     /// - Parameters:
     ///   - configDirectory: Folder holding `config.yaml` and `widgets/`.
@@ -203,6 +212,8 @@ public final class WidgetManager {
 
     /// Re-reads all files now. Called automatically on changes; also bound to "Reload All".
     public func reload() {
+        // `deskwidgets install` turns a widget off from another process, just before writing its file.
+        disabled = Set(defaults.stringArray(forKey: Self.disabledKey) ?? [])
         let restartAll = loadGlobalConfig()
         let files = widgetFiles()
         var present = Set<String>()
