@@ -1,6 +1,16 @@
 # Configuration reference
 
-Widgets live in `~/.config/deskwidgets/widgets/*.yaml` (or `$XDG_CONFIG_HOME/deskwidgets/widgets`).
+Widgets live in `~/.config/deskwidgets/widgets/` (or `$XDG_CONFIG_HOME/deskwidgets/widgets`). Each one has a folder of its own, with everything it needs:
+
+```
+widgets/weather/
+  widget.yaml     the widget
+  scripts/        its scripts
+  images/         its pictures
+```
+
+The folder should be named after the widget (`scripts` and `images` are reserved). A single `widgets/<name>.yaml` file, with its scripts in `widgets/scripts/`, as made by earlier versions, is read too.
+
 Unknown keys are errors, so typos are caught by `deskwidgets validate`.
 
 | Key | Type | Default | Notes |
@@ -45,8 +55,8 @@ Templates (`{{ }}`) are described in [writing scripts](writing-scripts.md).
 
 The menu bar app watches the config folder. Save a file and the change is applied within a fraction of a second, without restarting anything:
 
-- **Edit** `widgets/*.yaml`: only the widgets whose definition changed are restarted.
-- **Add / delete** a file: the widget appears / disappears.
+- **Edit** a widget file: only the widgets whose definition changed are restarted.
+- **Add / delete** a widget's folder or file: the widget appears / disappears.
 - **Typo or invalid file**: the **last valid version keeps running** and the error is listed in the menu under *Errors*, with file, line and column (click it to open the file). Fix the file and the error clears by itself.
 - Two files with the same `name`: the second one is reported and ignored.
 - Script failures (non-zero exit, timeout, invalid output) are listed too; the widget keeps its last data.
@@ -69,19 +79,19 @@ Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors;
 
 ## Menu bar app
 
-The menu has *Manage Widgets*, *New Widget…*, the *Errors* list, *Reload All*, *Open Config Folder*, *Diagnostics*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
+The menu has *Manage Widgets*, *New Widget…*, *Install Widget*, the *Errors* list, *Reload All*, *Open Config Folder*, *Diagnostics*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
 
 **Many widgets with scripts.** Each widget runs its script on its own timer, started at a different point of its interval so they do not all tick together, and at most `max_concurrent_scripts` (default 3) run at once; the others wait their turn. *Diagnostics* shows, for every widget, how often its script runs, how long it takes, how much of the time it is busy, how long it waited, and how many reads were late or failed, plus the events it listens to and how many reads they started: look there first when the Mac feels busy, then raise that widget's `interval` or make its script faster. Scripts started by a button or a field never wait.
 
 The pencil beside a widget in *Manage Widgets*, or *Edit…* when you right-click it in the shelf, opens it in the visual editor. A file the editor wrote, and nobody changed by hand since, is updated in place. Any other file stays as it is: the editor saves a copy under a new name and turns the original off.
 
-In the editor, *Data > My own script…* takes any script that starts with `#!`. One from outside the widgets folder is copied into `widgets/scripts/` when you save (an existing file is never overwritten), so later changes to the original are not picked up. The values it prints are offered in the editor's menus once you have shown the live data.
+In the editor, *Data > My own script…* takes any script that starts with `#!`. One from outside the widget's folder is copied into its `scripts/` when you save (an existing file is never overwritten), so later changes to the original are not picked up. The values it prints are offered in the editor's menus once you have shown the live data.
 
-A picture chosen in the editor (*Add > Picture > Choose File…*) is copied into `widgets/images/` when you save; an existing file is never overwritten.
+A picture chosen in the editor (*Add > Picture > Choose File…*) is copied into the widget's `images/` when you save; an existing file is never overwritten.
 
 While *Manage Widgets* is checked, the windows of other apps slide to the edges of the screen, as with *Show Desktop* (they come back when you are done), widgets float above other windows and can be dragged (their buttons do nothing until you are done: press *Done*, press Esc, click the desktop, switch to another app, or uncheck it). Starting it closes the widget editor if one is open, after asking when there are unsaved changes.
 
-A shelf at the bottom of the screen shows every widget. Drag one onto the desktop, or click it to put it where its file says; drag it back into the shelf, or click it again, to take it off (the choice is remembered across launches). Right-click one to edit it or move its file to the Trash. Drag the bar under the previews to move the shelf out of the way. To draw the preview of a widget that is off, only scripts that come with DeskWidgets, unchanged, and that neither use the internet nor need a permission are run, once each, when the shelf opens: they do not keep refreshing while it is open.
+A shelf at the bottom of the screen shows your widgets, on the desktop or not used, and the ready-made ones. Drag one onto the desktop, or click it to put it where its file says; drag it back into the shelf, or click it again, to take it off (the choice is remembered across launches). Right-click one of yours to edit it, export it or move it to the Trash (its whole folder, if it has one). Drag the bar under the previews to move the shelf out of the way. To draw the preview of a widget that is off, only scripts that come with DeskWidgets, unchanged, and that neither use the internet nor need a permission are run, once each, when the shelf opens: they do not keep refreshing while it is open.
 
 Dropping a widget rewrites only the `position` and `offset` in its file, and the widget stays on its display. The `position` is the part of the screen it was dropped in (a corner, or a centered one when it sits in the middle), so the offset stays small.
 

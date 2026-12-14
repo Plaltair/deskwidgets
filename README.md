@@ -47,13 +47,13 @@ Choose **Manage Widgets**. Your other windows slide to the edges of the screen, 
 - **Place:** drag a widget around. Guides appear as it lines up with the screen or with your other widgets, and it snaps into place (hold ⌘ to move it freely). Drop it in another corner and it is anchored to that corner.
 - **Resize:** pull any edge or corner.
 - **Take off:** drag it back onto the shelf, or press the ✕ beside it. It stays in the shelf, ready for later.
-- **Change:** the pencil beside a widget opens it in the editor. Right-click a card in the shelf to edit it or move it to the Trash.
+- **Change:** the pencil beside a widget opens it in the editor. Right-click one of your cards in the shelf to edit it, export it or move it to the Trash.
 
 Press **Done**, press Esc, or just click the desktop when you are happy.
 
 <p align="center"><img src="docs/images/edit-widgets.gif" alt="The shelf opens at the bottom of the screen. The battery widget is dragged from it onto the desktop, then the clock is dragged back onto the shelf, which says it will be removed from the desktop. Done is pressed" width="840"></p>
 
-<p align="center"><img src="docs/images/shelf.jpg" alt="The Manage Widgets shelf: a search field, filters for all, on-desktop and unused widgets, and a preview of each widget, with a New Widget card first" width="700"></p>
+<p align="center"><img src="docs/images/shelf.jpg" alt="The widget shelf: a search field, filters for all, on-desktop and unused widgets, and a preview of each widget, with a New Widget card first" width="700"></p>
 
 ### Edit the file, the widget follows
 
@@ -247,6 +247,8 @@ swift run deskwidgets new hello                     # create a new widget from a
 swift run deskwidgets validate path/to/widget.yaml  # errors with line and column, warnings for risky scripts
 swift run deskwidgets run path/to/widget.yaml       # preview one widget (Ctrl-C to quit)
 swift run deskwidgets list                          # list your widgets
+swift run deskwidgets export hello                  # make hello.deskwidget, to share it
+swift run deskwidgets install hello.deskwidget      # install one, after showing its scripts
 ```
 
 ## Security

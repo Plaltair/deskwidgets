@@ -137,7 +137,7 @@ Templates work in `text.value`, `icon.name`, `bar.value`, and in color values (`
 
 ## Example
 
-`~/.config/deskwidgets/widgets/cpu.yaml`
+`~/.config/deskwidgets/widgets/cpu/widget.yaml`
 
 ```yaml
 name: cpu
@@ -158,7 +158,7 @@ layout:
       color: "{{ percent > 80 ? '#F87171' : '#4ADE80' }}"
 ```
 
-`~/.config/deskwidgets/widgets/scripts/cpu.sh`
+`~/.config/deskwidgets/widgets/cpu/scripts/cpu.sh`
 
 ```sh
 #!/bin/sh
