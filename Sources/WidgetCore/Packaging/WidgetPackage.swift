@@ -82,7 +82,7 @@ public struct WidgetPackage: Equatable, Sendable {
     private static let manifestName = "package.yaml"
     private static let widgetName = "widget.yaml"
 
-    public let manifest: PackageManifest
+    public var manifest: PackageManifest
     /// The widget file, byte for byte, comments included.
     public let widgetText: String
     public let definition: WidgetDefinition

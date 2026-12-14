@@ -298,6 +298,17 @@
         }
       }
     },
+    "Add Files…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Files…"
+          }
+        }
+      }
+    },
     "Add a File or Folder…": {
       "extractionState": "manual",
       "localizations": {
@@ -448,6 +459,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "As designed"
+          }
+        }
+      }
+    },
+    "Author (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Author (optional)"
           }
         }
       }
@@ -705,6 +727,17 @@
         }
       }
     },
+    "Check these lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check these lines"
+          }
+        }
+      }
+    },
     "Choose File…": {
       "extractionState": "manual",
       "localizations": {
@@ -778,6 +811,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose a widget to install"
+          }
+        }
+      }
+    },
+    "Choose files in “scripts” or “images”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose files in “scripts” or “images”"
           }
         }
       }
@@ -914,6 +958,17 @@
         }
       }
     },
+    "Could not export “%@”": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not export “%@”"
+          }
+        }
+      }
+    },
     "Could not open “%@”": {
       "extractionState": "manual",
       "localizations": {
@@ -1020,6 +1075,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete"
+          }
+        }
+      }
+    },
+    "Description (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description (optional)"
           }
         }
       }
@@ -1222,6 +1288,28 @@
         }
       }
     },
+    "Export Widget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Widget"
+          }
+        }
+      }
+    },
+    "Export…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export…"
+          }
+        }
+      }
+    },
     "Faded": {
       "extractionState": "manual",
       "localizations": {
@@ -1240,6 +1328,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "File"
+          }
+        }
+      }
+    },
+    "Files the widget does not name, such as one a script reads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files the widget does not name, such as one a script reads"
           }
         }
       }
@@ -1570,6 +1669,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Largest first"
+          }
+        }
+      }
+    },
+    "Leave it out": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave it out"
           }
         }
       }
@@ -3187,6 +3297,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "When it changed"
+          }
+        }
+      }
+    },
+    "Whoever gets the file can read everything in it. Look for your city, keys and personal paths.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whoever gets the file can read everything in it. Look for your city, keys and personal paths."
           }
         }
       }

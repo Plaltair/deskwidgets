@@ -180,6 +180,25 @@ public struct PackageReview: Equatable, Sendable {
 }
 
 extension WidgetPackage {
+    /// Lines the maker should look at before sharing: values set at the top of the scripts, such as a
+    /// city or a key, and paths into a home folder. A heuristic, so nothing listed proves nothing.
+    public var personalLines: [String] {
+        var texts = files.keys.filter { $0.hasPrefix("scripts/") }.sorted().compactMap { path in
+            files[path].flatMap { String(data: $0, encoding: .utf8) }.map { (path, $0) }
+        }
+        texts.append(("widget.yaml", widgetText))
+        var found: [String] = []
+        for (path, text) in texts {
+            for line in text.split(separator: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) {
+                // `NAME=value` written out; a value computed by the shell says nothing about its maker.
+                let isSetting = path != "widget.yaml"
+                    && line.range(of: #"^(export )?[A-Z][A-Z0-9_]*=(?!["']?\$)(?!["']{2}$)."#, options: .regularExpression) != nil
+                if isSetting || line.contains("/Users/") { found.append("\(path): \(line)") }
+            }
+        }
+        return found
+    }
+
     public var review: PackageReview {
         var opens: [String] = []
         for button in definition.layout.buttons {

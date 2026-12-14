@@ -84,6 +84,27 @@ final class PackageInstallTests: XCTestCase {
         XCTAssertEqual(try read("hello.yaml"), "mine")
     }
 
+    func testEveryExampleExportsAndInstallsIntoAnEmptyFolder() throws {
+        let examples = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Examples/widgets")
+        for name in try FileManager.default.contentsOfDirectory(atPath: examples.path) where name.hasSuffix(".yaml") {
+            let exported = try WidgetPackage(widgetFile: examples.appendingPathComponent(name))
+            let target = folder.appendingPathComponent(name)
+            let package = try WidgetPackage(archive: exported.archive())
+            let file = try WidgetPackage.install(try package.installPlan(in: target, taken: []), in: target)
+            XCTAssertEqual(try WidgetParser.parse(file: file), package.definition, name)
+            XCTAssertEqual(try WidgetPackage(widgetFile: file).files, package.files, name)
+        }
+    }
+
+    func testWhatMayBePersonalIsPointedOut() throws {
+        try write("name: me\nsource: { script: ./scripts/me.sh }\nlayout: { type: text, value: hi }\n", to: "me.yaml")
+        try write("#!/bin/sh\nLOCATION='Milan'\n  API_KEY=abc\nNOW=$(date)\nEMPTY=\"\"\nx=1\ncat /Users/me/list\n", to: "scripts/me.sh")
+        XCTAssertEqual(try WidgetPackage(widgetFile: folder.appendingPathComponent("me.yaml")).personalLines,
+                       ["scripts/me.sh: LOCATION='Milan'", "scripts/me.sh: API_KEY=abc", "scripts/me.sh: cat /Users/me/list"])
+    }
+
     func testTheReviewShowsWhatItRuns() throws {
         let review = try package(widget + "\n    - { type: button, label: Web, action: { open_url: \"https://example.com\" } }\n    - { type: console }\n").review
         XCTAssertEqual(review.scripts.map(\.path), ["scripts/go.sh", "scripts/hello.sh", "scripts/helper.txt"])

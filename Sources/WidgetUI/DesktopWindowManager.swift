@@ -279,6 +279,8 @@ public final class DesktopWindowManager {
     public var onRemove: ((_ id: String) -> Void)?
     /// Called when the user asks to delete a widget for good, from the shelf.
     public var onDelete: ((_ id: String) -> Void)?
+    /// Called when the user asks to share a widget, from the shelf. Arranging is over by then.
+    public var onExport: ((_ id: String) -> Void)?
     /// Called when the user asks for a new widget, from the shelf. Arranging is over by then.
     public var onNew: (() -> Void)?
     /// Called when the user puts a widget on the desktop. It must show it before returning.
@@ -352,6 +354,7 @@ public final class DesktopWindowManager {
             }
         }
         shelfModel.onEdit = { [weak self] id in self?.finishArranging { self?.onEdit?(id) } }
+        shelfModel.onExport = { [weak self] id in self?.finishArranging { self?.onExport?(id) } }
         shelfModel.onNew = { [weak self] in self?.finishArranging { self?.onNew?() } }
         // After the menu is closed.
         shelfModel.onDelete = { [weak self] id in DispatchQueue.main.async { self?.onDelete?(id) } }

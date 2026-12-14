@@ -57,6 +57,7 @@ final class ShelfModel: ObservableObject {
     var onDrag: (ShelfItem) -> Void = { _ in }
     var onEdit: (String) -> Void = { _ in }
     var onDelete: (String) -> Void = { _ in }
+    var onExport: (String) -> Void = { _ in }
     var onNew: () -> Void = {}
     var onDone: () -> Void = {}
 

@@ -58,23 +58,7 @@ struct InstallView: View {
             warning(L("Your %@ is kept as it is, so the widget may not work as its author meant.", path))
         }
 
-        list(L("Opens"), review.opens)
-        list(L("Lists the folders"), review.folders)
-        list(L("Copies the files you drop into"), review.dropFolders)
-        list(L("Watches"), review.watches)
-        list(L("Pictures"), review.pictures)
-
-        if !review.scripts.isEmpty {
-            Text(L("Scripts")).font(.headline)
-            ForEach(review.scripts) { script in
-                if let text = script.text {
-                    source(script.path, text)
-                } else {
-                    warning(L("%@ is not text: it cannot be read before it runs.", script.path))
-                }
-            }
-        }
-        source("widget.yaml", model.plan.widgetText)
+        PackageContents(review: review, widgetText: model.plan.widgetText)
     }
 
     private var footer: some View {
@@ -95,39 +79,9 @@ struct InstallView: View {
         }
     }
 
-    private func warning(_ text: String) -> some View {
-        Label(text, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-    }
+    private func warning(_ text: String) -> some View { PackageContents.warning(text) }
 
     private func note(_ text: String) -> some View {
         Label(text, systemImage: "info.circle")
-    }
-
-    @ViewBuilder private func list(_ title: String, _ values: [String]) -> some View {
-        if !values.isEmpty {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                    Text(verbatim: value).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
-                }
-            }
-        }
-    }
-
-    private func source(_ title: String, _ text: String) -> some View {
-        DisclosureGroup {
-            ScrollView([.horizontal, .vertical]) {
-                Text(verbatim: text)
-                    .font(.system(size: 11, design: .monospaced))
-                    .textSelection(.enabled)
-                    .fixedSize()
-                    .padding(8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(height: 180)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
-        } label: {
-            Text(verbatim: title).font(.system(.callout, design: .monospaced))
-        }
     }
 }

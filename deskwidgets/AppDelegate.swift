@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var editor: WidgetEditorWindowController?
     private var installer: InstallWindowController?
+    private var exporter: ExportWindowController?
     /// Files opened before the app finished launching.
     private var filesToInstall: [URL] = []
 
@@ -33,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Only off the desktop: it stays in the shelf.
         presenter.windows.onRemove = { [weak manager] name in manager?.setEnabled(false, widgetNamed: name) }
         presenter.windows.onDelete = { [weak self] name in self?.confirmDelete(widgetNamed: name) }
+        presenter.windows.onExport = { [weak self] name in self?.exporter?.export(widgetNamed: name) }
         presenter.windows.onNew = { [weak self] in self?.newWidget() }
         presenter.windows.onDoneArranging = { [weak self] in self?.toggleMoving() }
         self.manager = manager
@@ -41,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         rebuildMenu(manager)
         manager.start()
         installer = InstallWindowController(manager: manager)
+        exporter = ExportWindowController(manager: manager)
         filesToInstall.forEach { installer?.open($0) }
         filesToInstall = []
     }

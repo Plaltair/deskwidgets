@@ -136,7 +136,10 @@ private struct ShelfCard: View {
         .gesture(DragGesture(minimumDistance: 6).onChanged { _ in model.onDrag(item) })
         .contextMenu {
             Button(item.isOnDesktop ? L("Remove from Desktop") : L("Add to Desktop")) { model.onToggle(item) }
-            if item.template == nil { Button(L("Edit…")) { model.onEdit(item.name) } }
+            if item.template == nil {
+                Button(L("Edit…")) { model.onEdit(item.name) }
+                Button(L("Export…")) { model.onExport(item.name) }
+            }
             if item.template == nil {
                 Divider()
                 Button(L("Move to Trash…"), role: .destructive) { model.onDelete(item.name) }
