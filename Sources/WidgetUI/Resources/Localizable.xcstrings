@@ -1552,13 +1552,13 @@
         }
       }
     },
-    "It is off: add it to the desktop in Edit Widgets, under Not Used.": {
+    "It is off: add it to the desktop in Manage Widgets, under Not Used.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It is off: add it to the desktop in Edit Widgets, under Not Used."
+            "value": "It is off: add it to the desktop in Manage Widgets, under Not Used."
           }
         }
       }

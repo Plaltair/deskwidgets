@@ -7,12 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **Edit Widgets** is now called **Manage Widgets…**.
 - Each widget now has a folder of its own, `widgets/<name>/`, with its `widget.yaml`, `scripts` and `images`: new, ready-made and installed widgets are made this way, and **Move to Trash** takes the whole folder. The widgets you already have, single files sharing `widgets/scripts`, keep working and are not moved.
 
 ### Added
 
 - Install widgets made by others from a `.deskwidget` file: double-click it, or choose **Install Widget…**. The app asks first, with its scripts and what it opens under **Show Details**, and the widget starts turned off.
-- Share a widget of yours: right-click it in **Edit Widgets** and choose **Export…**. You see everything that goes into the file, with the lines that may be personal, before saving it.
+- Share a widget of yours: right-click it in **Manage Widgets** and choose **Export…**. You see everything that goes into the file, with the lines that may be personal, before saving it.
 - `deskwidgets export` and `deskwidgets install` do the same from a terminal.
 
 ## [0.3.1] - 2026-12-14

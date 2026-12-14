@@ -69,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             accessibilityDescription: issues.isEmpty ? L("DeskWidgets") : L("DeskWidgets, %lld problem(s)", issues.count))
 
         let menu = NSMenu()
-        let edit = action(L("Edit Widgets"), #selector(toggleMoving))
+        let edit = action(L("Manage Widgets…"), #selector(toggleMoving))
         edit.state = presenter.windows.isArranging ? .on : .off
         edit.toolTip = L("Add widgets to the desktop or take them off, move and resize them, then press Done or Esc.")
         menu.addItem(edit)

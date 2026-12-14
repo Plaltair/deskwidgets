@@ -69,17 +69,17 @@ Global settings in `~/.config/deskwidgets/config.yaml`. Unknown keys are errors;
 
 ## Menu bar app
 
-The menu has *Edit Widgets*, *New Widget…*, the *Errors* list, *Reload All*, *Open Config Folder*, *Diagnostics…*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
+The menu has *Manage Widgets*, *New Widget…*, the *Errors* list, *Reload All*, *Open Config Folder*, *Diagnostics…*, *Start at Login* and *Quit*. The icon turns into a warning triangle while there are errors.
 
 **Many widgets with scripts.** Each widget runs its script on its own timer, started at a different point of its interval so they do not all tick together, and at most `max_concurrent_scripts` (default 3) run at once; the others wait their turn. *Diagnostics…* shows, for every widget, how often its script runs, how long it takes, how much of the time it is busy, how long it waited, and how many reads were late or failed, plus the events it listens to and how many reads they started: look there first when the Mac feels busy, then raise that widget's `interval` or make its script faster. Scripts started by a button or a field never wait.
 
-The pencil beside a widget in *Edit Widgets*, or *Edit…* when you right-click it in the shelf, opens it in the visual editor. A file the editor wrote, and nobody changed by hand since, is updated in place. Any other file stays as it is: the editor saves a copy under a new name and turns the original off.
+The pencil beside a widget in *Manage Widgets*, or *Edit…* when you right-click it in the shelf, opens it in the visual editor. A file the editor wrote, and nobody changed by hand since, is updated in place. Any other file stays as it is: the editor saves a copy under a new name and turns the original off.
 
 In the editor, *Data > My own script…* takes any script that starts with `#!`. One from outside the widgets folder is copied into `widgets/scripts/` when you save (an existing file is never overwritten), so later changes to the original are not picked up. The values it prints are offered in the editor's menus once you have shown the live data.
 
 A picture chosen in the editor (*Add > Picture > Choose File…*) is copied into `widgets/images/` when you save; an existing file is never overwritten.
 
-While *Edit Widgets* is checked, the windows of other apps slide to the edges of the screen, as with *Show Desktop* (they come back when you are done), widgets float above other windows and can be dragged (their buttons do nothing until you are done: press *Done*, press Esc, click the desktop, switch to another app, or uncheck it). Starting it closes the widget editor if one is open, after asking when there are unsaved changes.
+While *Manage Widgets* is checked, the windows of other apps slide to the edges of the screen, as with *Show Desktop* (they come back when you are done), widgets float above other windows and can be dragged (their buttons do nothing until you are done: press *Done*, press Esc, click the desktop, switch to another app, or uncheck it). Starting it closes the widget editor if one is open, after asking when there are unsaved changes.
 
 A shelf at the bottom of the screen shows every widget. Drag one onto the desktop, or click it to put it where its file says; drag it back into the shelf, or click it again, to take it off (the choice is remembered across launches). Right-click one to edit it or move its file to the Trash. Drag the bar under the previews to move the shelf out of the way. To draw the preview of a widget that is off, only scripts that come with DeskWidgets, unchanged, and that neither use the internet nor need a permission are run, once each, when the shelf opens: they do not keep refreshing while it is open.
 

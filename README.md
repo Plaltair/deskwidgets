@@ -40,7 +40,7 @@ Choose **New Widget…** from the menu bar. Start from one of twenty templates, 
 
 ### Arrange them on your desktop
 
-Choose **Edit Widgets**. Your other windows slide to the edges of the screen, as when you edit the widgets of macOS, and a shelf with all your widgets opens at the bottom.
+Choose **Manage Widgets**. Your other windows slide to the edges of the screen, as when you edit the widgets of macOS, and a shelf with all your widgets opens at the bottom.
 
 - **Add:** drag a widget from the shelf onto the desktop, or click it.
 - **Ready-made:** the **Ready-Made** section of the shelf has every [example widget](#ready-made-widgets). Drag one onto the desktop, or click it: a new widget of yours is created from it (a second one is named `clock-2`, and so on).
@@ -53,7 +53,7 @@ Press **Done**, press Esc, or just click the desktop when you are happy.
 
 <p align="center"><img src="docs/images/edit-widgets.gif" alt="The shelf opens at the bottom of the screen. The battery widget is dragged from it onto the desktop, then the clock is dragged back onto the shelf, which says it will be removed from the desktop. Done is pressed" width="840"></p>
 
-<p align="center"><img src="docs/images/shelf.jpg" alt="The Edit Widgets shelf: a search field, filters for all, on-desktop and unused widgets, and a preview of each widget, with a New Widget card first" width="700"></p>
+<p align="center"><img src="docs/images/shelf.jpg" alt="The Manage Widgets shelf: a search field, filters for all, on-desktop and unused widgets, and a preview of each widget, with a New Widget card first" width="700"></p>
 
 ### Edit the file, the widget follows
 
@@ -134,10 +134,10 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 | **Updates** | How often the data is read, and what else reads it at once: the charger, the date, the network, the volume, a file and more |
 | **Pictures** | **Choose File…** and your photo is copied next to your widgets |
 | **Look** | Colors, fonts, glass or solid background, rounded corners, exact width and height. Pull the edges or corners of the preview, drag a slider or type the number |
-| **Later** | The pencil beside a widget in **Edit Widgets** opens it again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
-| **Add** | In **Edit Widgets**, drag a widget from the shelf onto the desktop, or click it |
-| **Place** | In **Edit Widgets**, drag with alignment guides, or hold ⌘ to move freely |
-| **Resize** | In **Edit Widgets**, pull any edge or corner. Pull it back and the widget fits its content again |
+| **Later** | The pencil beside a widget in **Manage Widgets** opens it again. A file you wrote by hand is never overwritten: your changes are saved as a copy |
+| **Add** | In **Manage Widgets**, drag a widget from the shelf onto the desktop, or click it |
+| **Place** | In **Manage Widgets**, drag with alignment guides, or hold ⌘ to move freely |
+| **Resize** | In **Manage Widgets**, pull any edge or corner. Pull it back and the widget fits its content again |
 | **Remove** | Its ✕, or drag it back into the shelf: it stays there for later. To delete it, right-click it in the shelf |
 
 ## Install a widget someone made
@@ -146,7 +146,7 @@ A `.deskwidget` file is one widget with its scripts and pictures. Double-click i
 
 A widget's scripts run with your permissions, so read them, or install only from people you trust.
 
-To share one of yours, right-click it under **My Widgets** in **Edit Widgets** and choose **Export…**. Check what goes in first: whoever gets the file can read your scripts, with any city or key written in them.
+To share one of yours, right-click it under **My Widgets** in **Manage Widgets** and choose **Export…**. Check what goes in first: whoever gets the file can read your scripts, with any city or key written in them.
 
 From a terminal:
 

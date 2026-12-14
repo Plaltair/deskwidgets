@@ -107,7 +107,7 @@ func install(_ args: [String]) -> Int32 {
         // Before the file exists, so a running app never starts it.
         WidgetManager.turnOff(plan.name, in: defaults)
         let file = try WidgetPackage.install(plan, in: folder)
-        say("Installed \(file.path)\nIt is off: add it to the desktop in Edit Widgets.")
+        say("Installed \(file.path)\nIt is off: add it to the desktop in Manage Widgets.")
         return 0
     } catch {
         printErr("error: \(error.localizedDescription)")

@@ -58,7 +58,7 @@ public final class InstallWindowController: NSObject, NSWindowDelegate {
         window?.close()
         let alert = NSAlert()
         alert.messageText = L("“%@” is installed", name)
-        alert.informativeText = L("It is off: add it to the desktop in Edit Widgets, under Not Used.")
+        alert.informativeText = L("It is off: add it to the desktop in Manage Widgets, under Not Used.")
         alert.runModal()
     }
 

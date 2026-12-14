@@ -166,17 +166,6 @@
         }
       }
     },
-    "Edit Widgets": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edit Widgets"
-          }
-        }
-      }
-    },
     "Errors (%lld)": {
       "extractionState": "manual",
       "localizations": {
@@ -217,6 +206,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Its folder, with its scripts and pictures, is moved to the Trash."
+          }
+        }
+      }
+    },
+    "Manage Widgets…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Widgets…"
           }
         }
       }
