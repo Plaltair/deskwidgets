@@ -22,15 +22,7 @@ final class InstallModel: ObservableObject {
     }
 
     private static func plan(_ package: WidgetPackage, _ manager: WidgetManager) throws -> PackageInstallPlan {
-        let reserved = manager.widgets.flatMap { widget in
-            widget.definition.scriptPaths.map { path in
-                var path = path
-                while path.hasPrefix("./") { path.removeFirst(2) }
-                return path
-            }
-        }
-        return try package.installPlan(in: manager.widgetsDirectory, taken: Set(manager.widgets.map(\.name)),
-                                       reserved: Set(reserved))
+        try package.installPlan(in: manager.widgetsDirectory, taken: Set(manager.widgets.map(\.name)))
     }
 
     /// Writes the widget, off: none of its scripts runs until the user adds it to the desktop.

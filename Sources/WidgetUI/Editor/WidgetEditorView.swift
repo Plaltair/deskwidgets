@@ -140,7 +140,7 @@ struct WidgetEditorView: View {
             if let original = model.original, !original.canOverwrite,
                model.errorMessage == nil, model.layoutProblem == nil {
                 Text(L("%@ was written by hand, so it stays as it is. The copy takes its place on the desktop.",
-                       original.file.lastPathComponent))
+                       WidgetLayout.label(original.file)))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -420,7 +420,7 @@ private struct EditorSettings: View {
                 Text(L("A list, one per line")).tag(SourceFormat.lines)
             }
         }
-        Text(script.pathInWidgetsFolder == nil
+        Text(script.pathInWidgetFolder == nil
              ? L("A copy is saved with your widgets: later changes to the original file are not picked up.")
              : L("The script is in your widgets folder and is used from there."))
             .font(.caption).foregroundStyle(.secondary)

@@ -17,8 +17,13 @@ struct ConsoleNodeView: View {
         let folder = context.widgetFile?.deletingLastPathComponent() ?? FileManager.default.homeDirectoryForCurrentUser
         _session = StateObject(wrappedValue: ConsoleSession(
             spec: spec,
-            environment: ScriptEnvironment.make(widgetName: context.widgetFile?.deletingPathExtension().lastPathComponent ?? "console",
-                                                configDirectory: folder.deletingLastPathComponent())))
+            environment: ScriptEnvironment.make(widgetName: context.widgetFile.map(Self.widgetName) ?? "console",
+                                                configDirectory: context.widgetFile.map(WidgetLayout.configDirectory) ?? folder.deletingLastPathComponent())))
+    }
+
+    private static func widgetName(_ file: URL) -> String {
+        WidgetLayout.hasOwnFolder(file) ? file.deletingLastPathComponent().lastPathComponent
+            : file.deletingPathExtension().lastPathComponent
     }
 
     private var font: Font { .system(size: spec.size * context.theme.fontScale, design: .monospaced) }

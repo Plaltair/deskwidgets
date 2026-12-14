@@ -2,7 +2,7 @@ import Foundation
 
 /// A script of the user's own, chosen in the editor as the source of a widget's data.
 ///
-/// The engine only runs scripts that sit in the widgets folder, so one from elsewhere is copied there
+/// The engine only runs scripts that sit in the widget's folder, so one from elsewhere is copied there
 /// when the widget is saved.
 public struct CustomScript: Equatable, Sendable {
     public static let maximumBytes = 1_000_000
@@ -10,17 +10,17 @@ public struct CustomScript: Equatable, Sendable {
     /// The file the user chose.
     public let file: URL
     public let text: String
-    /// Its path relative to the widgets folder, when it is already inside it and so needs no copy.
-    public let pathInWidgetsFolder: String?
+    /// Its path relative to the widget's folder, when it is already inside it and so needs no copy.
+    public let pathInWidgetFolder: String?
 
     public var name: String { file.lastPathComponent }
 
     /// The `source.script` of a widget that uses it, before saving.
-    public var scriptPath: String { pathInWidgetsFolder ?? "./scripts/\(name)" }
+    public var scriptPath: String { pathInWidgetFolder ?? "./scripts/\(name)" }
 
     /// Reads and checks the file.
     /// - Throws: ``CustomScriptError`` saying what is wrong with it.
-    public init(file: URL, widgetsDirectory: URL) throws {
+    public init(file: URL, widgetFolder: URL) throws {
         let fm = FileManager.default
         guard let size = (try? fm.attributesOfItem(atPath: file.resolvingSymlinksInPath().path))?[.size] as? Int else {
             throw CustomScriptError.unreadable(file.lastPathComponent)
@@ -33,23 +33,23 @@ public struct CustomScript: Equatable, Sendable {
         self.file = file
         self.text = text
 
-        let folder = widgetsDirectory.resolvingSymlinksInPath().standardizedFileURL.path + "/"
+        let folder = widgetFolder.resolvingSymlinksInPath().standardizedFileURL.path + "/"
         let path = file.resolvingSymlinksInPath().standardizedFileURL.path
         if path.hasPrefix(folder) {
             guard fm.isExecutableFile(atPath: path) else { throw CustomScriptError.notExecutable(path) }
-            pathInWidgetsFolder = "./" + path.dropFirst(folder.count)
+            pathInWidgetFolder = "./" + path.dropFirst(folder.count)
         } else {
-            pathInWidgetsFolder = nil
+            pathInWidgetFolder = nil
         }
     }
 
-    /// Puts a copy in `widgetsDirectory/scripts`, so that it can be run from there.
-    /// Does nothing for a script that is already in the widgets folder.
+    /// Puts a copy in the `scripts` of `widgetFolder`, so that it can be run from there.
+    /// Does nothing for a script that is already in the widget's folder.
     /// - Returns: The `source.script` to use.
     @discardableResult
-    public func copy(to widgetsDirectory: URL) throws -> String {
-        if let pathInWidgetsFolder { return pathInWidgetsFolder }
-        let folder = widgetsDirectory.appendingPathComponent("scripts", isDirectory: true)
+    public func copy(to widgetFolder: URL) throws -> String {
+        if let pathInWidgetFolder { return pathInWidgetFolder }
+        let folder = widgetFolder.appendingPathComponent("scripts", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return "./scripts/\(try BundledFiles.write(text, named: name, in: folder))"
     }

@@ -3334,28 +3334,6 @@
         }
       }
     },
-    "You already have a different %@: this one is saved as %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You already have a different %@: this one is saved as %@."
-          }
-        }
-      }
-    },
-    "Your %@ is kept as it is, so the widget may not work as its author meant.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your %@ is kept as it is, so the widget may not work as its author meant."
-          }
-        }
-      }
-    },
     "Your widgets changed meanwhile. Check the details and install again.": {
       "extractionState": "manual",
       "localizations": {

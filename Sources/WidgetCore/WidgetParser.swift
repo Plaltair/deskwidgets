@@ -35,7 +35,7 @@ public enum WidgetParser {
         } catch {
             throw WidgetError(file: url.path, message: "cannot read file: \(error.localizedDescription)")
         }
-        return try parse(yaml: text, file: url.lastPathComponent)
+        return try parse(yaml: text, file: WidgetLayout.label(url))
     }
 }
 

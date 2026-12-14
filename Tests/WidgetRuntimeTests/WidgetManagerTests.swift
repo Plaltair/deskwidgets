@@ -230,6 +230,23 @@ final class WidgetManagerTests: XCTestCase {
         XCTAssertFalse(delegate.shown.contains("later"))
     }
 
+    func testAWidgetWithAFolderOfItsOwnIsLoadedAndTrashedWhole() throws {
+        let (manager, _) = makeManager()
+        manager.start()
+        defer { manager.stop() }
+        try FileManager.default.createDirectory(at: widgets.appendingPathComponent("own/scripts"), withIntermediateDirectories: true)
+        try write("own/widget.yaml", yaml("own"))
+        try write("single.yaml", yaml("single"))
+        manager.reload()
+        XCTAssertEqual(manager.widgets.map(\.name), ["own", "single"])
+
+        var trashed: [String] = []
+        try manager.delete(widgetNamed: "own") { trashed.append($0.lastPathComponent); try FileManager.default.removeItem(at: $0) }
+        try manager.delete(widgetNamed: "single") { trashed.append($0.lastPathComponent); try FileManager.default.removeItem(at: $0) }
+        XCTAssertEqual(trashed, ["own", "single.yaml"])
+        XCTAssertTrue(manager.widgets.isEmpty)
+    }
+
     func testScriptErrorsAreListedAndClear() async throws {
         let script = widgets.appendingPathComponent("scripts/s.sh")
         try "#!/bin/sh\nexit 4\n".write(to: script, atomically: true, encoding: .utf8)

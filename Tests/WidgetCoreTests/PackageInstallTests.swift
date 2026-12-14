@@ -39,49 +39,62 @@ final class PackageInstallTests: XCTestCase {
         try text.write(to: url, atomically: true, encoding: .utf8)
     }
 
-    func testIntoAnEmptyFolderTheTextIsUntouched() throws {
+    func testEachWidgetGetsItsOwnFolderAndTheTextIsUntouched() throws {
         let plan = try package().installPlan(in: folder, taken: [])
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path), "planning writes nothing")
         try WidgetPackage.install(plan, in: folder)
-        XCTAssertEqual(try read("hello.yaml"), widget)
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: folder.appendingPathComponent("scripts/go.sh").path))
-        XCTAssertFalse(FileManager.default.isExecutableFile(atPath: folder.appendingPathComponent("images/sun.png").path))
+        XCTAssertEqual(try read("hello/widget.yaml"), widget)
+        XCTAssertEqual(try read("hello/images/sun.png"), "sun")
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: folder.appendingPathComponent("hello/scripts/go.sh").path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["hello"])
     }
 
-    func testNothingOfTheUsersIsOverwritten() throws {
+    func testNothingOfTheUsersIsTouched() throws {
         try write("mine", to: "hello.yaml")
         try write("mine", to: "scripts/go.sh")
-        try write("mine", to: "scripts/helper.txt")
-        try write("mine", to: "images/sun.png")
-        try write("#!/bin/sh\necho\n", to: "scripts/hello.sh")
+        try write("mine", to: "hello-2/notes")
 
-        let plan = try package().installPlan(in: folder, taken: ["hello-2"])
-        XCTAssertEqual(plan.name, "hello-3")
-        XCTAssertEqual(plan.renamed, ["scripts/go.sh": "scripts/go-2.sh", "images/sun.png": "images/sun-2.png"])
-        XCTAssertEqual(plan.kept, ["scripts/helper.txt"])
-        XCTAssertNil(plan.files["scripts/hello.sh"], "an identical one is used as it is")
+        let plan = try package().installPlan(in: folder, taken: ["hello-3"])
+        XCTAssertEqual(plan.name, "hello-4")
         try WidgetPackage.install(plan, in: folder)
 
-        for path in ["hello.yaml", "scripts/go.sh", "scripts/helper.txt", "images/sun.png"] {
-            XCTAssertEqual(try read(path), "mine", path)
-        }
-        XCTAssertEqual(try read("hello-3.yaml"), widget
-            .replacingOccurrences(of: "\"hello\"", with: "\"hello-3\"")
-            .replacingOccurrences(of: "scripts/go.sh", with: "scripts/go-2.sh")
-            .replacingOccurrences(of: "images/sun.png", with: "images/sun-2.png"))
+        for path in ["hello.yaml", "scripts/go.sh", "hello-2/notes"] { XCTAssertEqual(try read(path), "mine", path) }
+        XCTAssertEqual(try read("hello-4/widget.yaml"), widget.replacingOccurrences(of: "\"hello\"", with: "\"hello-4\""))
     }
 
-    func testAScriptAnotherWidgetIsWaitingForIsNotSupplied() throws {
-        let plan = try package().installPlan(in: folder, taken: [], reserved: ["scripts/GO.sh"])
-        XCTAssertEqual(plan.renamed, ["scripts/go.sh": "scripts/go-2.sh"])
-    }
-
-    func testAFailureLeavesNothingBehind() throws {
+    func testANameTakenMeanwhileLeavesNothingBehind() throws {
         let plan = try package().installPlan(in: folder, taken: [])
-        try write("mine", to: "hello.yaml")
+        try write("mine", to: "hello/widget.yaml")
         XCTAssertThrowsError(try WidgetPackage.install(plan, in: folder))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.appendingPathComponent("scripts/go.sh").path))
-        XCTAssertEqual(try read("hello.yaml"), "mine")
+        XCTAssertEqual(try read("hello/widget.yaml"), "mine")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["hello"])
+    }
+
+    func testBothWaysOfKeepingAWidgetAreFound() throws {
+        for path in ["b.yaml", "a/widget.yaml", "scripts/x.yaml", "c/other.yaml", ".d/widget.yaml"] {
+            try write("", to: path)
+        }
+        XCTAssertEqual(WidgetLayout.files(in: folder).map(WidgetLayout.label), ["a/widget.yaml", "b.yaml"])
+        for name in ["a", "b", "c", "images"] { XCTAssertTrue(WidgetLayout.isTaken(name, in: folder), name) }
+        XCTAssertFalse(WidgetLayout.isTaken("e", in: folder))
+    }
+
+    func testASingleFileThatWatchesAroundItIsPackagedForItsOwnFolder() throws {
+        let text = "name: n\nsource:\n  script: ./scripts/n.sh\n  on:\n    - file: ../notes.txt  # mine\nlayout: { type: text, value: hi }\n"
+        try write(text, to: "n.yaml")
+        try write("#!/bin/sh\n", to: "scripts/n.sh")
+        let package = try WidgetPackage(widgetFile: folder.appendingPathComponent("n.yaml"))
+        XCTAssertEqual(package.widgetText, text.replacingOccurrences(of: "../notes.txt", with: "../../notes.txt"))
+    }
+
+    func testAWidgetFolderIsPackagedWithAllItsFiles() throws {
+        try write("name: n\nsource: { script: ./scripts/n.sh }\nlayout: { type: text, value: hi }\n", to: "n/widget.yaml")
+        try write("#!/bin/sh\n", to: "n/scripts/n.sh")
+        try write("data", to: "n/scripts/helper.txt")
+        try write("sun", to: "n/images/sun.png")
+        try write("kept", to: "n/state")
+        let package = try WidgetPackage(widgetFile: folder.appendingPathComponent("n/widget.yaml"))
+        XCTAssertEqual(package.files.keys.sorted(), ["images/sun.png", "scripts/helper.txt", "scripts/n.sh"])
     }
 
     func testEveryExampleExportsAndInstallsIntoAnEmptyFolder() throws {
@@ -94,8 +107,13 @@ final class PackageInstallTests: XCTestCase {
             let package = try WidgetPackage(archive: exported.archive())
             let file = try WidgetPackage.install(try package.installPlan(in: target, taken: []), in: target)
             XCTAssertEqual(try WidgetParser.parse(file: file), package.definition, name)
+            XCTAssertEqual(file.lastPathComponent, "widget.yaml")
             XCTAssertEqual(try WidgetPackage(widgetFile: file).files, package.files, name)
         }
+    }
+
+    func testNothingCanHideInWhatIsShown() {
+        XCTAssertEqual(WidgetPackage.visible("a\u{1b}[2Kb\r\u{202E}c\n\td è 🙂"), "a\\u{1b}[2Kb\\u{d}\\u{202e}c\n\td è 🙂")
     }
 
     func testWhatMayBePersonalIsPointedOut() throws {
@@ -103,17 +121,6 @@ final class PackageInstallTests: XCTestCase {
         try write("#!/bin/sh\nLOCATION='Milan'\n  API_KEY=abc\nNOW=$(date)\nEMPTY=\"\"\nx=1\ncat /Users/me/list\n", to: "scripts/me.sh")
         XCTAssertEqual(try WidgetPackage(widgetFile: folder.appendingPathComponent("me.yaml")).personalLines,
                        ["scripts/me.sh: LOCATION='Milan'", "scripts/me.sh: API_KEY=abc", "scripts/me.sh: cat /Users/me/list"])
-    }
-
-    func testNothingCanHideInWhatIsShown() {
-        XCTAssertEqual(WidgetPackage.visible("a\u{1b}[2Kb\r\u{202E}c\n\td è 🙂"), "a\\u{1b}[2Kb\\u{d}\\u{202e}c\n\td è 🙂")
-    }
-
-    func testWhatIsInUseInAFolder() throws {
-        try write("name: mine\nsource: { script: ./scripts/a.sh }\nlayout: { type: text, value: hi }\n", to: "other.yaml")
-        let used = WidgetPackage.inUse(in: folder)
-        XCTAssertEqual(used.names, ["mine"])
-        XCTAssertEqual(used.scripts, ["scripts/a.sh"])
     }
 
     func testTheReviewShowsWhatItRuns() throws {

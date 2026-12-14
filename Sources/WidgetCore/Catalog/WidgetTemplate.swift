@@ -42,10 +42,10 @@ public struct WidgetTemplate: Identifiable, Equatable, Sendable {
         WidgetTemplate("photo-of-the-day", L("Picture of the day"), L("Wikipedia's featured photo"), "photo", data: "photo-of-the-day"),
     ]
 
-    /// The widget as shipped, before any change.
+    /// The widget as shipped, before any change, with the paths it has once it is in its own folder.
     public func definition() throws -> WidgetDefinition {
         guard let url = BundledFiles.url("\(id).yaml") else { throw DataSourceError.missingScript("\(id).yaml") }
-        return try WidgetParser.parse(file: url)
+        return try WidgetParser.parse(file: url).movedIntoOwnFolder()
     }
 
     /// Writes `definition` (usually ``definition()`` after the user's changes) as a new widget in
@@ -66,7 +66,7 @@ extension WidgetTemplate {
         var copy = try definition()
         var number = 2
         while taken.contains(copy.name)
-            || FileManager.default.fileExists(atPath: widgetsDirectory.appendingPathComponent("\(copy.name).yaml").path) {
+            || WidgetLayout.isTaken(copy.name, in: widgetsDirectory) {
             copy.name = "\(id)-\(number)"
             number += 1
         }
@@ -75,6 +75,17 @@ extension WidgetTemplate {
 }
 
 extension WidgetDefinition {
+    /// The widget as it reads from a folder one level deeper: what it watches outside its own folder
+    /// is one step further away.
+    func movedIntoOwnFolder() -> WidgetDefinition {
+        var copy = self
+        copy.source?.on = (source?.on ?? []).map {
+            if case .file(let path) = $0, path.hasPrefix("../") { return .file("../" + path) }
+            return $0
+        }
+        return copy
+    }
+
     /// Every script the widget runs: its data script and the ones of its buttons.
     public var scriptPaths: Set<String> {
         var paths = Set(layout.buttons.compactMap { button -> String? in

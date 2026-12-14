@@ -43,7 +43,8 @@ func export(_ args: [String]) -> Int32 {
     // A name means a widget of the config folder.
     var widgetFile = fileURL(target)
     if Scaffold.isValidName(target), !FileManager.default.fileExists(atPath: widgetFile.path) {
-        widgetFile = ConfigPaths.widgetsDirectory().appendingPathComponent("\(target).yaml")
+        let folder = ConfigPaths.widgetsDirectory()
+        widgetFile = WidgetLayout.existingFile(for: target, in: folder) ?? WidgetLayout.file(for: target, in: folder)
     }
     guard FileManager.default.fileExists(atPath: widgetFile.path) else {
         printErr("error: no widget '\(target)'")
@@ -69,8 +70,7 @@ func install(_ args: [String]) -> Int32 {
     let folder = ConfigPaths.widgetsDirectory()
     do {
         let package = try WidgetPackage(contentsOf: fileURL(args[0]))
-        let used = WidgetPackage.inUse(in: folder)
-        let plan = try package.installPlan(in: folder, taken: used.names, reserved: used.scripts)
+        let plan = try package.installPlan(in: folder, taken: WidgetPackage.namesInUse(in: folder))
         let review = package.review
 
         for script in review.scripts {
@@ -92,10 +92,6 @@ func install(_ args: [String]) -> Int32 {
         show("Warnings (heuristics: none found proves nothing)", review.warnings.map(\.description))
         if review.hasConsole { say("\nwarning: it has a console: what is typed in it runs in a shell with your permissions") }
         if plan.name != package.definition.name { say("\nThat name is taken: it is installed as '\(plan.name)'.") }
-        for (old, new) in plan.renamed.sorted(by: { $0.key < $1.key }) {
-            say("You already have a different \(old): this one is saved as \(new).")
-        }
-        for path in plan.kept { say("Your \(path) is kept as it is, so the widget may not work as its author meant.") }
         say("\nIts scripts run with your permissions, like any program. Install it only if you trust who made it.")
         print("Install? [y/N] ", terminator: "")
         fflush(stdout)

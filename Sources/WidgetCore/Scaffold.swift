@@ -24,21 +24,24 @@ public enum Scaffold {
     public static func freeName(base: String, in widgetsDirectory: URL) -> String {
         var candidate = base
         var n = 2
-        while FileManager.default.fileExists(atPath: widgetsDirectory.appendingPathComponent("\(candidate).yaml").path) {
+        while WidgetLayout.isTaken(candidate, in: widgetsDirectory) {
             candidate = "\(base)\(n)"
             n += 1
         }
         return candidate
     }
 
-    /// Writes `<name>.yaml` and `scripts/<name>.sh` into `widgetsDirectory`. Never overwrites.
+    /// Writes `<name>/widget.yaml` and `<name>/scripts/<name>.sh` into `widgetsDirectory`. Never overwrites.
     @discardableResult
     public static func create(name: String, in widgetsDirectory: URL) throws -> (widget: URL, script: URL) {
         guard isValidName(name) else { throw ScaffoldError.invalidName(name) }
-        let widget = widgetsDirectory.appendingPathComponent("\(name).yaml")
-        let script = widgetsDirectory.appendingPathComponent("scripts/\(name).sh")
+        let widget = WidgetLayout.file(for: name, in: widgetsDirectory)
+        let script = widget.deletingLastPathComponent().appendingPathComponent("scripts/\(name).sh")
         let fm = FileManager.default
-        guard !fm.fileExists(atPath: widget.path) else { throw ScaffoldError.alreadyExists(widget.path) }
+        guard !WidgetLayout.isTaken(name, in: widgetsDirectory) else {
+            throw ScaffoldError.alreadyExists(WidgetLayout.existingFile(for: name, in: widgetsDirectory)?.path
+                ?? widgetsDirectory.appendingPathComponent(name).path)
+        }
         do {
             try fm.createDirectory(at: script.deletingLastPathComponent(), withIntermediateDirectories: true)
             try widgetYAML.replacingOccurrences(of: "%NAME%", with: name).write(to: widget, atomically: true, encoding: .utf8)

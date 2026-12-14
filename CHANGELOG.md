@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- Each widget now has a folder of its own, `widgets/<name>/`, with its `widget.yaml`, `scripts` and `images`: new, ready-made and installed widgets are made this way, and **Move to Trash** takes the whole folder. The widgets you already have, single files sharing `widgets/scripts`, keep working and are not moved.
+
 ### Added
 
 - Install widgets made by others from a `.deskwidget` file: double-click it, or choose **Install Widget…**. You see its scripts and what it opens before anything is written, and it starts turned off.

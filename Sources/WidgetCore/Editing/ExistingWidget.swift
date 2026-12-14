@@ -10,6 +10,29 @@ extension WidgetInstaller {
         return text == header + yaml
     }
 
+    /// Where a changed copy of the widget at `original` goes. For one with a folder of its own, a new
+    /// folder with a copy of everything beside its file.
+    public static func prepareCopy(of original: URL, named name: String) throws -> URL {
+        guard Scaffold.isValidName(name) else { throw ScaffoldError.invalidName(name) }
+        let parent = original.deletingLastPathComponent()
+        guard WidgetLayout.hasOwnFolder(original) else { return parent.appendingPathComponent("\(name).yaml") }
+        let widgets = parent.deletingLastPathComponent()
+        guard !WidgetLayout.isTaken(name, in: widgets) else { throw ScaffoldError.alreadyExists(name) }
+        let file = WidgetLayout.file(for: name, in: widgets)
+        let folder = file.deletingLastPathComponent()
+        let fm = FileManager.default
+        do {
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            for entry in try fm.contentsOfDirectory(atPath: parent.path)
+            where entry != WidgetLayout.fileName && !entry.hasPrefix(".") {
+                try fm.copyItem(at: parent.appendingPathComponent(entry), to: folder.appendingPathComponent(entry))
+            }
+        } catch {
+            throw DataSourceError.io(error.localizedDescription)
+        }
+        return file
+    }
+
     /// Saves a changed version of a widget that already exists.
     ///
     /// Scripts that are already there are left as they are. Bundled ones the widget now needs are added,
@@ -37,7 +60,7 @@ extension WidgetInstaller {
                 let name = (path as NSString).lastPathComponent
                 let text: String
                 if let script, path == definition.source?.script {
-                    if script.pathInWidgetsFolder == nil { replacements[path] = try script.copy(to: directory) }
+                    if script.pathInWidgetFolder == nil { replacements[path] = try script.copy(to: directory) }
                     continue
                 } else if let dataScript, path == definition.source?.script {
                     text = dataScript.1

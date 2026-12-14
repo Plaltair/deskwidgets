@@ -323,7 +323,7 @@ final class WidgetEditorModel: ObservableObject {
     /// Takes the data from a script of the user's own.
     func useScript(_ file: URL) {
         do {
-            let script = try CustomScript(file: file, widgetsDirectory: widgetsDirectory)
+            let script = try CustomScript(file: file, widgetFolder: widgetFolder)
             // Changing the file keeps the timing; a catalog entry's timing is not the script's.
             let interval = customScript == nil ? 5 : base.source?.interval ?? 5
             let events = customScript == nil ? [] : base.source?.on ?? []
@@ -361,12 +361,13 @@ final class WidgetEditorModel: ObservableObject {
         reloadPreview()
     }
 
-    /// Adds a file or folder to watch: relative to the widgets folder when it is near, else from home.
+    /// Adds a file or folder to watch: relative to the widget's folder when it is near, else from home.
     func watch(_ url: URL) {
         let path = url.standardizedFileURL.path
         let config = widgetsDirectory.deletingLastPathComponent().standardizedFileURL.path + "/"
+        let up = widgetFolder.standardizedFileURL == widgetsDirectory.standardizedFileURL ? "../" : "../../"
         let written = path.hasPrefix(config)
-            ? "../" + path.dropFirst(config.count)
+            ? up + path.dropFirst(config.count)
             : (path as NSString).abbreviatingWithTildeInPath
         let events = base.source?.on ?? []
         if !events.contains(.file(written)) { setEvents(events + [.file(written)]) }
@@ -457,7 +458,10 @@ final class WidgetEditorModel: ObservableObject {
     }
 
     /// Where the widget's file is, or is going to be.
-    private var widgetFolder: URL { original?.file.deletingLastPathComponent() ?? widgetsDirectory }
+    private var widgetFolder: URL {
+        original?.file.deletingLastPathComponent()
+            ?? widgetsDirectory.appendingPathComponent(definition.name, isDirectory: true)
+    }
 
     /// Inserting at a container puts the copy inside it, so a container is copied from its last neighbor.
     private var duplicationPoint: LayoutPath {
@@ -496,8 +500,8 @@ final class WidgetEditorModel: ObservableObject {
             let installed: WidgetDefinition
             if let customScript {
                 // One in the widgets folder runs where it is; any other runs from a copy.
-                let inPlace = customScript.pathInWidgetsFolder != nil
-                let folder = inPlace ? widgetsDirectory : root.appendingPathComponent("widgets")
+                let inPlace = customScript.pathInWidgetFolder != nil
+                let folder = inPlace ? widgetFolder : root.appendingPathComponent("widgets/preview")
                 var data = dataOnly
                 if !inPlace { data.source?.script = try customScript.copy(to: folder) }
                 file = folder.appendingPathComponent("preview.yaml")
@@ -558,9 +562,9 @@ final class WidgetEditorModel: ObservableObject {
                                             script: customScript, pictures: template?.id, in: widgetsDirectory)
                 return Saved(name: definition.name, replaces: nil, isNew: true)
             }
-            let file = original.canOverwrite
+            let file = try original.canOverwrite
                 ? original.file
-                : original.file.deletingLastPathComponent().appendingPathComponent("\(definition.name).yaml")
+                : WidgetInstaller.prepareCopy(of: original.file, named: definition.name)
             try WidgetInstaller.save(definition, to: file, overwriting: original.canOverwrite,
                                      newData: hasOriginalData ? nil : dataSource, values: values,
                                      script: customScript)
@@ -589,7 +593,7 @@ final class WidgetEditorModel: ObservableObject {
 
     private func isTaken(_ name: String) -> Bool {
         existingNames().contains(name)
-            || FileManager.default.fileExists(atPath: widgetsDirectory.appendingPathComponent("\(name).yaml").path)
+            || WidgetLayout.isTaken(name, in: widgetsDirectory)
     }
 
     private func freeName(_ base: String) -> String {

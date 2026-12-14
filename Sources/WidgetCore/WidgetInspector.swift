@@ -14,7 +14,7 @@ public struct WidgetInspection: Sendable {
 /// Parses a widget file and checks the scripts it runs. The warnings are heuristics, not a sandbox.
 public enum WidgetInspector {
     public static func inspect(_ url: URL) -> WidgetInspection {
-        let name = url.lastPathComponent
+        let name = WidgetLayout.label(url)
         var found: [WidgetError] = []
         func warn(_ message: String) { found.append(WidgetError(severity: .warning, file: name, message: message)) }
 

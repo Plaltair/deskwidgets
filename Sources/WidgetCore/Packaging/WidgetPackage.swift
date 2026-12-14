@@ -119,14 +119,15 @@ public struct WidgetPackage: Equatable, Sendable {
     public init(archive: Data) throws {
         var entries = try ZipArchive.read(archive)
         // Compressing a folder in the Finder puts everything inside a folder of the same name.
-        if entries[Self.manifestName] == nil, let first = entries.keys.first?.split(separator: "/").first {
+        if entries[Self.manifestName] == nil, entries[Self.widgetName] == nil, let first = entries.keys.first?.split(separator: "/").first {
             let prefix = "\(first)/"
             if entries.keys.allSatisfy({ $0.hasPrefix(prefix) }) {
                 entries = Dictionary(uniqueKeysWithValues: entries.map { (String($0.key.dropFirst(prefix.count)), $0.value) })
             }
         }
-        guard let manifest = entries.removeValue(forKey: Self.manifestName),
-              let widget = entries.removeValue(forKey: Self.widgetName) else { throw WidgetPackageError.damaged }
+        // A compressed widget folder has no description, and needs none.
+        let manifest = entries.removeValue(forKey: Self.manifestName) ?? Data("format: 1".utf8)
+        guard let widget = entries.removeValue(forKey: Self.widgetName) else { throw WidgetPackageError.damaged }
         for path in entries.keys.sorted() where !path.hasPrefix("scripts/") && !path.hasPrefix("images/") {
             throw WidgetPackageError.unexpectedFile(path)
         }
@@ -164,13 +165,20 @@ public struct WidgetPackage: Equatable, Sendable {
             guard let inside = Self.inside(path, "scripts") else { throw WidgetPackageError.notInFolder(path) }
             wanted.append(inside)
         }
+        // A widget with a folder of its own goes with all its scripts and pictures.
+        let ownFolder = WidgetLayout.hasOwnFolder(widgetFile)
+        if ownFolder {
+            wanted += ["scripts", "images"].filter {
+                FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path)
+            }
+        }
         var templated = false
         for path in definition.imagePaths {
             if path.contains("{{") { templated = true; continue }
             guard let inside = Self.inside(path, "images") else { throw WidgetPackageError.notInFolder(path) }
             wanted.append(inside)
         }
-        if templated {
+        if templated, !ownFolder {
             let names = [definition.name] + definition.scriptPaths.map {
                 (($0 as NSString).lastPathComponent as NSString).deletingPathExtension
             }
@@ -188,7 +196,8 @@ public struct WidgetPackage: Equatable, Sendable {
         var files: [String: Data] = [:]
         var total = 0
         for path in wanted { try Self.collect(path, in: folder, into: &files, total: &total) }
-        try self.init(manifest: manifest, widgetText: widgetText, files: files)
+        let packaged = ownFolder ? widgetText : try Self.movedIntoOwnFolder(widgetText, definition)
+        try self.init(manifest: manifest, widgetText: packaged, files: files)
     }
 
     /// The contents of the `.deskwidget` file.

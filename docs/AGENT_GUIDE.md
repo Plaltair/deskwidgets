@@ -7,9 +7,9 @@ Every ```` ```yaml widget ```` block below is validated by the test suite, so yo
 ## 1. Work loop
 
 1. Ask the user what they want to see and how often it should refresh, if it is not obvious.
-2. Write the widget file to `~/.config/deskwidgets/widgets/<name>.yaml`, and the script, if any, to `~/.config/deskwidgets/widgets/scripts/<name>.sh`. The file name must equal the widget's `name:`.
+2. Each widget has a folder of its own. Write the widget file to `~/.config/deskwidgets/widgets/<name>/widget.yaml`, and the script, if any, to `~/.config/deskwidgets/widgets/<name>/scripts/<name>.sh`. The folder name should equal the widget's `name:`, which cannot be `scripts` or `images`. (Older widgets are a single `widgets/<name>.yaml` sharing `widgets/scripts/`: leave them as they are.)
 3. `chmod +x` the script and run it by hand. Check that it prints valid JSON and exits 0.
-4. Run `deskwidgets validate ~/.config/deskwidgets/widgets/<name>.yaml` (one file per call). It prints `file:line:col: error: ...`. Fix and repeat until it prints `✓ ... is valid`.
+4. Run `deskwidgets validate ~/.config/deskwidgets/widgets/<name>/widget.yaml` (one file per call). It prints `file:line:col: error: ...`. Fix and repeat until it prints `✓ ... is valid`.
 5. The running app picks the file up by itself within a second (hot reload). If the user sees nothing, see [section 8](#8-when-nothing-appears).
 
 If a file has an error, the app keeps the previous valid version running and lists the error in the menu bar under **Errors**.
@@ -62,7 +62,7 @@ Events (`on:`), for data that changes at a known moment:
 
 | Event | Runs the script when |
 |---|---|
-| `{ file: ../notes.txt }` | that file, or anything inside that folder, changes. `~` works; a relative path starts from the widget's folder |
+| `{ file: ../../notes.txt }` | that file, or anything inside that folder, changes. `~` works; a relative path starts from the widget's folder |
 | `power` | the power adapter is plugged in or removed, or the battery's state changes |
 | `day` | the date changes |
 | `network` | the connection drops, comes back or moves to another network |

@@ -108,7 +108,7 @@ In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, wh
 
 > The visual editor is in version 0.1.1 and later.
 
-**Prefer to edit a file?** Make a widget from the **Clock** template, then choose **Open Config Folder**, open `widgets/clock.yaml` in any text editor, change something and save.
+**Prefer to edit a file?** Make a widget from the **Clock** template, then choose **Open Config Folder**, open `widgets/clock/widget.yaml` in any text editor, change something and save.
 
 **Or install the ready-made ones.** They are in this repository: download it (**Code > Download ZIP**, or `git clone`), then run this in its folder:
 
@@ -157,7 +157,7 @@ deskwidgets install weather.deskwidget
 
 `install` prints the scripts and asks before writing anything.
 
-It is a ZIP with `package.yaml` (`format: 1`, and optionally `description`, `author`, `requires`), `widget.yaml`, `scripts/` and `images/`. To make one by hand, select those in the Finder, choose **Compress** and rename the `.zip` to `.deskwidget`.
+It is a ZIP with `package.yaml` (`format: 1`, and optionally `description`, `author`, `requires`), `widget.yaml`, `scripts/` and `images/`. To make one by hand, compress a widget's folder in the Finder and rename the `.zip` to `.deskwidget`: `package.yaml` can be left out.
 
 ## Ready-made widgets
 
@@ -192,7 +192,7 @@ The guide holds everything the assistant needs, including how to check its own w
  (any language)                 (on a timer or on events)      (described in YAML)
 ```
 
-A complete widget is two files. First the look, `~/.config/deskwidgets/widgets/cpu.yaml`:
+A complete widget is a folder with two files. First the look, `~/.config/deskwidgets/widgets/cpu/widget.yaml`:
 
 ```yaml
 name: cpu
@@ -213,7 +213,7 @@ layout:
       color: "{{ percent > 80 ? '#F87171' : '#4ADE80' }}"
 ```
 
-Then the data, `~/.config/deskwidgets/widgets/scripts/cpu.sh`:
+Then the data, `~/.config/deskwidgets/widgets/cpu/scripts/cpu.sh`:
 
 ```sh
 #!/bin/sh
@@ -222,6 +222,8 @@ top -l 1 -n 0 | awk '/CPU usage/ { gsub("%", "", $3); gsub("%", "", $5); printf 
 ```
 
 Make the script executable (`chmod +x`) and the widget appears. Scripts can be written in shell, Python or anything else that starts with a `#!` line. The easiest way to give data is one `name=value` per line, as above. JSON works too, for lists and nested values; plain text and one item per line need `format: text` or `format: lines`.
+
+The folder is the whole widget: copy it, share it or delete it in one piece. A single `widgets/<name>.yaml`, with its scripts in `widgets/scripts/`, as made by earlier versions, keeps working.
 
 ## What you can build with
 

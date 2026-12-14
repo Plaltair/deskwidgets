@@ -172,7 +172,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let manager else { return }
         let confirm = NSAlert()
         confirm.messageText = L("Delete the widget “%@”?", name)
-        confirm.informativeText = L("Its file is moved to the Trash. Scripts and pictures stay in the config folder.")
+        let ownFolder = manager.widgets.first { $0.name == name }.map { WidgetLayout.hasOwnFolder($0.file) } ?? false
+        confirm.informativeText = ownFolder
+            ? L("Its folder, with its scripts and pictures, is moved to the Trash.")
+            : L("Its file is moved to the Trash. Scripts and pictures stay in the config folder.")
         confirm.addButton(withTitle: L("Move to Trash")).hasDestructiveAction = true
         confirm.addButton(withTitle: L("Cancel"))
         NSApp.activate()

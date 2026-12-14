@@ -28,50 +28,58 @@ final class CustomScriptTests: XCTestCase {
 
     func testAScriptFromElsewhereIsCopiedAndMadeExecutable() throws {
         let script = try CustomScript(file: try file("elsewhere/my data.py", "#!/usr/bin/env python3\n"),
-                                      widgetsDirectory: widgets)
+                                      widgetFolder: widgets)
         let saved = try WidgetInstaller.install(widget(using: script), script: script, in: widgets)
         XCTAssertEqual(try WidgetParser.parse(file: saved).source?.script, "./scripts/my data.py")
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("scripts/my data.py").path))
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: saved.deletingLastPathComponent().appendingPathComponent("scripts/my data.py").path))
     }
 
     func testACopyNeverOverwritesAnotherScript() throws {
-        _ = try file("widgets/scripts/data.py", "#!/bin/sh\n# other\n")
-        let script = try CustomScript(file: try file("elsewhere/data.py"), widgetsDirectory: widgets)
+        _ = try file("widgets/mine/scripts/data.py", "#!/bin/sh\n# other\n")
+        let script = try CustomScript(file: try file("elsewhere/data.py"), widgetFolder: widgets)
         let saved = try WidgetInstaller.install(widget(using: script), script: script, in: widgets)
         XCTAssertEqual(try WidgetParser.parse(file: saved).source?.script, "./scripts/data-2.py")
     }
 
     func testAScriptNamedLikeABundledOneIsTheUsersOwn() throws {
         let mine = "#!/bin/sh\n# not the bundled clock\n"
-        let script = try CustomScript(file: try file("elsewhere/clock.sh", mine), widgetsDirectory: widgets)
+        let script = try CustomScript(file: try file("elsewhere/clock.sh", mine), widgetFolder: widgets)
         try WidgetInstaller.install(widget(using: script), script: script, in: widgets)
-        XCTAssertEqual(try String(contentsOf: widgets.appendingPathComponent("scripts/clock.sh"), encoding: .utf8), mine)
+        XCTAssertEqual(try String(contentsOf: widgets.appendingPathComponent("mine/scripts/clock.sh"), encoding: .utf8), mine)
     }
 
-    func testAScriptAlreadyInTheFolderIsUsedWhereItIs() throws {
-        let url = try file("widgets/tools/data.sh")
+    func testAScriptAlreadyInTheWidgetsFolderIsUsedWhereItIs() throws {
+        let url = try file("widgets/mine/tools/data.sh")
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
-        let script = try CustomScript(file: url, widgetsDirectory: widgets)
+        let script = try CustomScript(file: url, widgetFolder: widgets.appendingPathComponent("mine"))
         XCTAssertEqual(script.scriptPath, "./tools/data.sh")
         let saved = try WidgetInstaller.install(widget(using: script), script: script, in: widgets)
         XCTAssertEqual(try WidgetParser.parse(file: saved).source?.script, "./tools/data.sh")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("scripts").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("mine/scripts").path))
+    }
+
+    func testAScriptFollowsAWidgetThatEndsUpElsewhere() throws {
+        let url = try file("widgets/old/tools/data.sh")
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+        let script = try CustomScript(file: url, widgetFolder: widgets.appendingPathComponent("old"))
+        let saved = try WidgetInstaller.install(widget(using: script), script: script, in: widgets)
+        XCTAssertEqual(try WidgetParser.parse(file: saved).source?.script, "./scripts/data.sh")
     }
 
     func testEditingAWidgetCanChangeItsScript() throws {
-        let first = try CustomScript(file: try file("elsewhere/one.sh"), widgetsDirectory: widgets)
+        let first = try CustomScript(file: try file("elsewhere/one.sh"), widgetFolder: widgets)
         let saved = try WidgetInstaller.install(widget(using: first), script: first, in: widgets)
-        let second = try CustomScript(file: try file("elsewhere/two.sh"), widgetsDirectory: widgets)
+        let second = try CustomScript(file: try file("elsewhere/two.sh"), widgetFolder: widgets)
         try WidgetInstaller.save(widget(using: second), to: saved, overwriting: true, script: second)
         XCTAssertEqual(try WidgetParser.parse(file: saved).source?.script, "./scripts/two.sh")
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("scripts/two.sh").path))
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: saved.deletingLastPathComponent().appendingPathComponent("scripts/two.sh").path))
     }
 
     func testFilesThatAreNotScriptsAreRefused() throws {
-        XCTAssertThrowsError(try CustomScript(file: try file("a.txt", "hello"), widgetsDirectory: widgets))
-        XCTAssertThrowsError(try CustomScript(file: root.appendingPathComponent("missing"), widgetsDirectory: widgets))
+        XCTAssertThrowsError(try CustomScript(file: try file("a.txt", "hello"), widgetFolder: widgets))
+        XCTAssertThrowsError(try CustomScript(file: root.appendingPathComponent("missing"), widgetFolder: widgets))
         // In the folder but not executable: it would never run.
-        XCTAssertThrowsError(try CustomScript(file: try file("widgets/plain.sh"), widgetsDirectory: widgets))
+        XCTAssertThrowsError(try CustomScript(file: try file("widgets/plain.sh"), widgetFolder: widgets))
     }
 
     func testTheOutputBecomesNamedValues() throws {

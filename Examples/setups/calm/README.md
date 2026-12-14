@@ -16,7 +16,7 @@ Four widgets that share one look, built only from what DeskWidgets already has (
 
 ## What makes it look like one design
 
-- **One recipe for glass:** `material: hudWindow` (the blur) plus a very light white `gradient` on top, a large `radius` (28) and a soft `shadow`. See `calm-vitals.yaml` and `calm-music.yaml`.
+- **One recipe for glass:** `material: hudWindow` (the blur) plus a very light white `gradient` on top, a large `radius` (28) and a soft `shadow`. See `calm-vitals/widget.yaml` and `calm-music/widget.yaml`.
 - **No box where there does not need to be one:** the clock is just text with a `shadow`, so it works on any wallpaper (the shadow keeps it readable on light pictures).
 - **A fade instead of a bar behind the caption:** the photo caption sits on a `gradient` from clear to dark.
 - **One font:** `design: rounded` everywhere, thin for the big numbers, medium or semibold for labels.
@@ -28,4 +28,4 @@ Four widgets that share one look, built only from what DeskWidgets already has (
 
 Open any file and change a few lines: `offset` to move things, the `colors` of a `gradient`, `font.size`, the ring colors. For a light desktop, change `theme: dark` to `light` and the white text and glass colors to dark ones (`#000000B3`). The files are plain YAML: see [components](../../../docs/components.md).
 
-The widgets reuse the scripts of the example widgets (`clock.sh`, `system.sh`, `slideshow.sh`, `now-playing.sh`); the installer copies them. Existing files are never overwritten. To remove the setup, delete the `calm-*.yaml` files from `~/.config/deskwidgets/widgets/`.
+The widgets reuse the scripts of the example widgets (`clock.sh`, `system.sh`, `slideshow.sh`, `now-playing.sh`); the installer copies them. Existing files are never overwritten. To remove the setup, delete the `calm-*` folders from `~/.config/deskwidgets/widgets/`.

@@ -62,7 +62,7 @@ public final class DesktopPresenter: WidgetManagerDelegate {
         let file = widget.file.resolvingSymlinksInPath()
         do {
             let text = try String(contentsOf: file, encoding: .utf8)
-            let new = try change(text, file.lastPathComponent)
+            let new = try change(text, WidgetLayout.label(file))
             try new.write(to: file, atomically: true, encoding: .utf8)
             return true
         } catch {
@@ -136,7 +136,7 @@ public final class DesktopPresenter: WidgetManagerDelegate {
     private func add(_ template: WidgetTemplate, to manager: WidgetManager) -> String? {
         do {
             let file = try template.installCopy(in: manager.widgetsDirectory, taken: Set(manager.widgets.map(\.name)))
-            let name = file.deletingPathExtension().lastPathComponent
+            let name = try WidgetParser.parse(file: file).name
             // In case a widget of this name was once taken off the desktop.
             manager.setEnabled(true, widgetNamed: name)
             manager.reload()

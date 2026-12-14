@@ -51,13 +51,6 @@ struct InstallView: View {
         if model.plan.name != model.package.definition.name {
             note(L("That name is taken: it is installed as “%@”.", model.plan.name))
         }
-        ForEach(model.plan.renamed.sorted(by: { $0.key < $1.key }), id: \.key) { old, new in
-            note(L("You already have a different %@: this one is saved as %@.", old, new))
-        }
-        ForEach(model.plan.kept, id: \.self) { path in
-            warning(L("Your %@ is kept as it is, so the widget may not work as its author meant.", path))
-        }
-
         PackageContents(review: review, widgetText: model.plan.widgetText)
     }
 

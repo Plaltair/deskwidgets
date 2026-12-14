@@ -5,7 +5,8 @@ public enum WidgetInstaller {
     /// First line of the files the editor writes.
     static let header = "# Made with the DeskWidgets editor.\n"
 
-    /// Writes `definition` as a new widget in `widgetsDirectory`, with the bundled scripts it runs.
+    /// Writes `definition` as a new widget, in a folder of its own in `widgetsDirectory`, with the bundled
+    /// scripts it runs.
     ///
     /// Existing files are never overwritten; the widget file is named after `definition.name`.
     /// - Parameters:
@@ -19,9 +20,16 @@ public enum WidgetInstaller {
                                values: [String: String] = [:], script: CustomScript? = nil,
                                pictures: String? = nil, in widgetsDirectory: URL) throws -> URL {
         guard Scaffold.isValidName(definition.name) else { throw ScaffoldError.invalidName(definition.name) }
-        let file = widgetsDirectory.appendingPathComponent("\(definition.name).yaml")
+        let file = WidgetLayout.file(for: definition.name, in: widgetsDirectory)
+        let own = file.deletingLastPathComponent()
         let fm = FileManager.default
-        guard !fm.fileExists(atPath: file.path) else { throw ScaffoldError.alreadyExists(file.lastPathComponent) }
+        // Its folder may be there already, with the pictures the user just chose.
+        if let other = WidgetLayout.existingFile(for: definition.name, in: widgetsDirectory) {
+            throw ScaffoldError.alreadyExists(WidgetLayout.label(other))
+        }
+        guard !["scripts", "images"].contains(definition.name.lowercased()) else {
+            throw ScaffoldError.invalidName(definition.name)
+        }
 
         // Read and check every script before writing anything.
         var scripts: [String: String] = [:]
@@ -29,7 +37,8 @@ public enum WidgetInstaller {
             let name = (path as NSString).lastPathComponent
             if let script, path == definition.source?.script {
                 // One that is already in the folder stays where it is.
-                if script.pathInWidgetsFolder == nil { scripts[path] = script.text }
+                let there = own.appendingPathComponent(path).resolvingSymlinksInPath().standardizedFileURL
+                if there != script.file.resolvingSymlinksInPath().standardizedFileURL { scripts[path] = script.text }
             } else if let dataSource, name == dataSource.script {
                 scripts[path] = try dataSource.scriptText(name, values: values)
             } else {
@@ -42,14 +51,14 @@ public enum WidgetInstaller {
         }
 
         do {
-            let folder = widgetsDirectory.appendingPathComponent("scripts", isDirectory: true)
-            try fm.createDirectory(at: scripts.isEmpty ? widgetsDirectory : folder, withIntermediateDirectories: true)
+            let folder = own.appendingPathComponent("scripts", isDirectory: true)
+            try fm.createDirectory(at: scripts.isEmpty ? own : folder, withIntermediateDirectories: true)
             var installed: [String: String] = [:]
             for (path, text) in scripts.sorted(by: { $0.key < $1.key }) {
                 let name = try BundledFiles.write(text, named: (path as NSString).lastPathComponent, in: folder)
                 installed[path] = "./scripts/\(name)"
             }
-            if let pictures { try copy(pictures: pictures, to: widgetsDirectory) }
+            if let pictures { try copy(pictures: pictures, to: own) }
             let yaml = try WidgetWriter.yaml(for: definition.replacingScriptPaths(installed))
             try (header + yaml).write(to: file, atomically: true, encoding: .utf8)
         } catch {

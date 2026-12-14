@@ -179,13 +179,13 @@ public final class WidgetManager {
         delegate?.widgetManagerDidUpdate(self)
     }
 
-    /// Removes a widget by moving its file to the Trash, so it can be recovered. Its scripts and
-    /// pictures stay, because other widgets may use them.
+    /// Removes a widget by moving it to the Trash, so it can be recovered: its folder, or, for a single
+    /// file, only the file, as other widgets may use the scripts and pictures.
     /// - Parameter trash: How to dispose of the file; tests replace it.
     public func delete(widgetNamed name: String,
                        trash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }) throws {
         guard let entry = entries.values.first(where: { $0.definition.name == name }) else { return }
-        try trash(entry.file)
+        try trash(WidgetLayout.hasOwnFolder(entry.file) ? entry.file.deletingLastPathComponent() : entry.file)
         // A new widget with the same name starts enabled.
         disabled.remove(name)
         defaults.set(disabled.sorted(), forKey: Self.disabledKey)
@@ -203,7 +203,10 @@ public final class WidgetManager {
             if path == config || path == widgetsDir { return true }
             if parent == config, url.lastPathComponent == "config.yaml" { return true }
             if let only = onlyFile { return path == normalized(only) }
-            return parent == widgetsDir && ["yaml", "yml"].contains(url.pathExtension.lowercased())
+            // A widget's folder appearing or going, or a widget file. Not what scripts write beside one.
+            if parent == widgetsDir { return ["", "yaml", "yml"].contains(url.pathExtension.lowercased()) }
+            return url.lastPathComponent == WidgetLayout.fileName
+                && normalized(url.deletingLastPathComponent().deletingLastPathComponent()) == widgetsDir
         }
         if relevant { reload() }
     }
@@ -231,8 +234,8 @@ public final class WidgetManager {
                 continue
             }
             if let other = claimedNames[definition.name] {
-                let error = WidgetError(file: file.lastPathComponent,
-                                        message: "duplicate widget name '\(definition.name)' (already used by \(other.lastPathComponent))")
+                let error = WidgetError(file: WidgetLayout.label(file),
+                                        message: "duplicate widget name '\(definition.name)' (already used by \(WidgetLayout.label(other)))")
                 fileIssues[key] = issue(.config, file: file, error: error)
                 continue
             }
@@ -253,10 +256,7 @@ public final class WidgetManager {
 
     private func widgetFiles() -> [URL] {
         if let onlyFile { return FileManager.default.fileExists(atPath: onlyFile.path) ? [onlyFile] : [] }
-        let contents = (try? FileManager.default.contentsOfDirectory(at: widgetsDirectory, includingPropertiesForKeys: nil)) ?? []
-        return contents
-            .filter { ["yaml", "yml"].contains($0.pathExtension.lowercased()) }
-            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        return WidgetLayout.files(in: widgetsDirectory)
     }
 
     /// Returns `true` when the effective settings changed and every widget must restart.
@@ -322,6 +322,6 @@ public final class WidgetManager {
 
     private func issue(_ kind: Issue.Kind, file: URL, error: Error) -> Issue {
         if let e = error as? WidgetError { return Issue(kind: kind, file: file, line: e.line, text: e.description) }
-        return Issue(kind: kind, file: file, line: nil, text: "\(file.lastPathComponent): error: \(error.localizedDescription)")
+        return Issue(kind: kind, file: file, line: nil, text: "\(WidgetLayout.label(file)): error: \(error.localizedDescription)")
     }
 }

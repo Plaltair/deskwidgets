@@ -37,11 +37,11 @@ final class WidgetTemplateTests: XCTestCase {
             let installed = try WidgetParser.parse(file: file)
             XCTAssertEqual(installed, definition, template.id)
             for script in installed.scriptPaths {
-                XCTAssertTrue(FileManager.default.isExecutableFile(atPath: folder.appendingPathComponent(script).path),
+                XCTAssertTrue(FileManager.default.isExecutableFile(atPath: file.deletingLastPathComponent().appendingPathComponent(script).path),
                               "\(template.id): \(script)")
             }
         }
-        XCTAssertTrue(exists("images/slideshow/dunes.jpg"))
+        XCTAssertTrue(exists("slideshow/images/slideshow/dunes.jpg"))
     }
 
     func testEveryTemplateSurvivesEveryBackgroundAndSize() throws {
@@ -62,26 +62,27 @@ final class WidgetTemplateTests: XCTestCase {
         }
     }
 
-    func testInstallingTwiceUsesTheNewNameAndKeepsTheFirst() throws {
+    func testInstallingTwiceGivesEachItsOwnScripts() throws {
         let weather = try template("weather")
         var second = try weather.definition()
         try weather.install(second, in: folder)
         second.name = "weather2"
         let file = try weather.install(second, values: ["LOCATION": "Milan"], in: folder)
-        XCTAssertEqual(try WidgetParser.parse(file: file).source?.script, "./scripts/weather-2.sh")
-        XCTAssertTrue(exists("weather.yaml"))
+        XCTAssertEqual(try WidgetParser.parse(file: file).source?.script, "./scripts/weather.sh")
+        XCTAssertTrue(exists("weather/widget.yaml"))
+        XCTAssertTrue(exists("weather2/scripts/weather.sh"))
     }
 
     func testAReadyMadeCopyTakesAFreeName() throws {
         let clock = try template("clock")
-        XCTAssertEqual(try clock.installCopy(in: folder, taken: []).lastPathComponent, "clock.yaml")
+        XCTAssertEqual(WidgetLayout.label(try clock.installCopy(in: folder, taken: [])), "clock/widget.yaml")
         let second = try clock.installCopy(in: folder, taken: ["clock-2"])
-        XCTAssertEqual(second.lastPathComponent, "clock-3.yaml")
+        XCTAssertEqual(WidgetLayout.label(second), "clock-3/widget.yaml")
         XCTAssertEqual(try WidgetParser.parse(file: second).name, "clock-3")
     }
 
     func testAButtonScriptTheUserEditedIsLeftAlone() throws {
-        let scripts = folder.appendingPathComponent("scripts")
+        let scripts = folder.appendingPathComponent("now-playing/scripts")
         try FileManager.default.createDirectory(at: scripts, withIntermediateDirectories: true)
         let mine = scripts.appendingPathComponent("music-control.sh")
         try "#!/bin/sh\n# mine\n".write(to: mine, atomically: true, encoding: .utf8)
@@ -97,7 +98,7 @@ final class WidgetTemplateTests: XCTestCase {
         let clock = try template("clock")
         try clock.install(try clock.definition(), in: folder)
         XCTAssertThrowsError(try clock.install(try clock.definition(), in: folder)) {
-            XCTAssertEqual($0 as? ScaffoldError, .alreadyExists("clock.yaml"))
+            XCTAssertEqual($0 as? ScaffoldError, .alreadyExists("clock/widget.yaml"))
         }
     }
 

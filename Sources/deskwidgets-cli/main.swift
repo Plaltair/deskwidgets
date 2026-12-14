@@ -47,9 +47,7 @@ func validate(_ args: [String]) -> Int32 {
 
 func list() -> Int32 {
     let dir = ConfigPaths.widgetsDirectory()
-    let files = ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
-        .filter { ["yaml", "yml"].contains($0.pathExtension) }
-        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    let files = WidgetLayout.files(in: dir)
     guard !files.isEmpty else {
         print("No widgets in \(dir.path). Create one with: deskwidgets new <name>")
         return 0
@@ -58,10 +56,10 @@ func list() -> Int32 {
     for url in files {
         do {
             let d = try WidgetParser.parse(file: url)
-            print("✓ \(d.name)\t\(d.position.rawValue)\t\(url.lastPathComponent)")
+            print("✓ \(d.name)\t\(d.position.rawValue)\t\(WidgetLayout.label(url))")
         } catch {
             failed = true
-            print("✗ \(url.lastPathComponent)\t\(error)")
+            print("✗ \(WidgetLayout.label(url))\t\(error)")
         }
     }
     return failed ? 1 : 0

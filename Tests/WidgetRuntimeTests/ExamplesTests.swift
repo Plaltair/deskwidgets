@@ -514,22 +514,23 @@ final class ExamplesTests: XCTestCase {
         let first = try install(["system-gauges", "bogus"])
         XCTAssertTrue(first.contains("added  system-gauges"))
         XCTAssertTrue(first.contains("skip   bogus"))
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("scripts/system.sh").path))
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("system-gauges/scripts/system.sh").path))
 
-        try "# mine\n".write(to: widgets.appendingPathComponent("system-gauges.yaml"), atomically: true, encoding: .utf8)
+        try "# mine\n".write(to: widgets.appendingPathComponent("system-gauges/widget.yaml"), atomically: true, encoding: .utf8)
         let second = try install(["system-gauges"])
         XCTAssertTrue(second.contains("already installed"))
-        XCTAssertEqual(try String(contentsOf: widgets.appendingPathComponent("system-gauges.yaml"), encoding: .utf8), "# mine\n")
+        XCTAssertEqual(try String(contentsOf: widgets.appendingPathComponent("system-gauges/widget.yaml"), encoding: .utf8), "# mine\n")
 
         _ = try install(["slideshow"])
-        XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("images/slideshow/marmolada.jpg").path),
+        XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("slideshow/images/slideshow/marmolada.jpg").path),
                       "a widget's photos are installed with it")
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("scripts/slideshow-step.sh").path),
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("slideshow/scripts/slideshow-step.sh").path),
                       "button scripts are installed too")
 
         _ = try install([])  // everything
-        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: widgets.path).filter { $0.hasSuffix(".yaml") }.count,
-                       try exampleFiles().count)
+        XCTAssertEqual(WidgetLayout.files(in: widgets).count, try exampleFiles().count)
+        XCTAssertEqual(try WidgetParser.parse(file: widgets.appendingPathComponent("notes/widget.yaml")),
+                       try XCTUnwrap(WidgetTemplate.all.first { $0.id == "notes" }).definition())
     }
 
     // MARK: Setups (several widgets that look good together)
@@ -596,18 +597,19 @@ final class ExamplesTests: XCTestCase {
         XCTAssertEqual(result.status, 0)
         let widgets = config.appendingPathComponent("deskwidgets/widgets")
         for name in ["calm-clock", "calm-photo", "calm-vitals", "calm-music"] {
-            XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("\(name).yaml").path), name)
-            XCTAssertNoThrow(try WidgetParser.parse(file: widgets.appendingPathComponent("\(name).yaml")))
+            let file = WidgetLayout.file(for: name, in: widgets)
+            let definition = try WidgetParser.parse(file: file)
+            for script in definition.scriptPaths {
+                XCTAssertTrue(FileManager.default.isExecutableFile(
+                    atPath: file.deletingLastPathComponent().appendingPathComponent(script).path), "\(name): \(script)")
+            }
         }
-        for script in ["clock.sh", "slideshow.sh", "slideshow-step.sh", "system.sh", "now-playing.sh", "music-control.sh"] {
-            XCTAssertTrue(FileManager.default.isExecutableFile(atPath: widgets.appendingPathComponent("scripts/\(script)").path), script)
-        }
-        XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("images/slideshow/marmolada.jpg").path),
+        XCTAssertTrue(FileManager.default.fileExists(atPath: widgets.appendingPathComponent("calm-photo/images/slideshow/marmolada.jpg").path),
                       "the photos of slideshow.sh come along")
 
-        try "# mine\n".write(to: widgets.appendingPathComponent("calm-clock.yaml"), atomically: true, encoding: .utf8)
+        try "# mine\n".write(to: widgets.appendingPathComponent("calm-clock/widget.yaml"), atomically: true, encoding: .utf8)
         let again = try install(["--setup", "calm"])
         XCTAssertTrue(again.output.contains("skip   calm-clock (already installed)"))
-        XCTAssertEqual(try String(contentsOf: widgets.appendingPathComponent("calm-clock.yaml"), encoding: .utf8), "# mine\n")
+        XCTAssertEqual(try String(contentsOf: widgets.appendingPathComponent("calm-clock/widget.yaml"), encoding: .utf8), "# mine\n")
     }
 }
