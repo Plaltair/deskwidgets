@@ -144,13 +144,13 @@
         }
       }
     },
-    "Diagnostics…": {
+    "Diagnostics": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diagnostics…"
+            "value": "Diagnostics"
           }
         }
       }

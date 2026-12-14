@@ -99,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         reload.keyEquivalent = "r"
         menu.addItem(reload)
         menu.addItem(action(L("Open Config Folder"), #selector(openConfigFolder)))
-        menu.addItem(action(L("Diagnostics…"), #selector(showDiagnostics)))
+        menu.addItem(action(L("Diagnostics"), #selector(showDiagnostics)))
         menu.addItem(.separator())
         let login = action(L("Start at Login"), #selector(toggleStartAtLogin))
         login.identifier = Self.startAtLogin

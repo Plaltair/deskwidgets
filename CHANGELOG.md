@@ -30,7 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
-- `source.on`: a widget can read its data as soon as something happens, not only every so often. The events are `file` (a file or a folder changes), `power` (the charger or the battery), `day` (the date changes), `network`, `volumes` (disks), `apps`, `displays`, `appearance` (light or dark), `music` (Music or Spotify) and `sound` (volume, mute, output device). With `interval: never` (**Never** in the editor) there is no timer at all. The editor has an **Updates** section to choose them, and *Diagnostics…* shows which events each widget listens to and how often they ran its script.
+- `source.on`: a widget can read its data as soon as something happens, not only every so often. The events are `file` (a file or a folder changes), `power` (the charger or the battery), `day` (the date changes), `network`, `volumes` (disks), `apps`, `displays`, `appearance` (light or dark), `music` (Music or Spotify) and `sound` (volume, mute, output device). With `interval: never` (**Never** in the editor) there is no timer at all. The editor has an **Updates** section to choose them, and *Diagnostics* shows which events each widget listens to and how often they ran its script.
 
 ### Changed
 
@@ -61,7 +61,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - A `field` component: a line you type, whose text goes to one of the widget's scripts as its last argument (never through a shell). A field can also open a web address with what you typed in it, on a site fixed in the widget. Two new templates use it: **Quick note** adds a task to your to-do list as you type it, and **Quick search** is a search capsule.
 - A `folder` component that shows a folder as a list or as icons, like a small Finder window: it updates by itself, a click opens an item, you can drag a file out, and the right-click menu shows it in the Finder. It only reads, unless you add `drop: copy`: then files dropped on it are copied in, never overwriting anything. New templates **Recent downloads** and **Folder as icons**.
-- **Diagnostics…** in the menu bar menu: for each widget, how often its script runs, how long it takes, how much of the time it is busy, how long it waited and how many reads were late or failed.
+- **Diagnostics** in the menu bar menu: for each widget, how often its script runs, how long it takes, how much of the time it is busy, how long it waited and how many reads were late or failed.
 
 ### Changed
 
