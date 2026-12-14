@@ -34,6 +34,8 @@ struct WidgetShelfView: View {
                 } label: {
                     HStack {
                         Text(filter.title)
+                            .fontWeight(filter.isPartOfMine ? .regular : .semibold)
+                            .padding(.leading, filter.isPartOfMine ? 14 : 0)
                         Spacer()
                         Text(verbatim: "\(model.count(filter))").foregroundStyle(.secondary)
                     }

@@ -364,17 +364,6 @@
         }
       }
     },
-    "All Widgets": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All Widgets"
-          }
-        }
-      }
-    },
     "Also on": {
       "extractionState": "manual",
       "localizations": {
@@ -1647,6 +1636,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Music"
+          }
+        }
+      }
+    },
+    "My Widgets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Widgets"
           }
         }
       }

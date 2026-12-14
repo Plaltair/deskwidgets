@@ -30,11 +30,14 @@ struct ShelfItem: Identifiable {
 @MainActor
 final class ShelfModel: ObservableObject {
     enum Filter: String, CaseIterable {
+        /// `onDesktop` and `unused` are the two halves of `all`, the user's widgets.
         case all, onDesktop, unused, ready
+
+        var isPartOfMine: Bool { self == .onDesktop || self == .unused }
 
         var title: String {
             switch self {
-            case .all: return L("All Widgets")
+            case .all: return L("My Widgets")
             case .onDesktop: return L("On Desktop")
             case .unused: return L("Not Used")
             case .ready: return L("Ready-Made")
