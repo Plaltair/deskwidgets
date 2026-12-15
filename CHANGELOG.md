@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- The **calendar** example now looks like the calendar widget of macOS: the month in red, the weekday initials, and today in a filled circle. The button that opened the Calendar app is gone.
+
 ## [0.4.0] - 2026-12-14
 
 ### Changed
