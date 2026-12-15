@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A slider for rough changes, with a field next to it to type the exact number.
+/// A slider for rough changes, with a field next to it to type the exact number (see ``NumberField``).
 struct SliderRow: View {
     let title: String
     @Binding var value: Double
@@ -25,23 +25,11 @@ struct SliderRow: View {
                                       set: { value = ($0 / step).rounded() * step }), in: range)
                     .labelsHidden()
                     .accessibilityLabel(title)
-                TextField(title, value: typed, format: .number.precision(.fractionLength(0...1)))
-                    .labelsHidden()
-                    .textFieldStyle(.roundedBorder)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
+                NumberField(title: title, value: $value, range: range)
                     .frame(width: 52)
                 if let unit { Text(unit).foregroundStyle(.secondary) }
             }
         }
-    }
-
-    private var typed: Binding<Double> {
-        Binding(get: { value }, set: { new in
-            // Leaving the field without typing anything must not count as a change.
-            let rounded = (clamped(new) * 10).rounded() / 10
-            if abs(new - value) > 0.05 { value = rounded }
-        })
     }
 
     private func clamped(_ number: Double) -> Double {

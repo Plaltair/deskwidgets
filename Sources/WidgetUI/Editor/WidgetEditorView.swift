@@ -3,21 +3,17 @@ import SwiftUI
 import WidgetCore
 import WidgetRuntime
 
-/// The editor window: templates or elements on the left, preview in the middle, settings on the right.
+/// The editor window: templates, or the widget with its elements, on the left, the preview in the middle and
+/// the settings of what is selected (the widget itself, or one element) on the right.
 struct WidgetEditorView: View {
     @ObservedObject var model: WidgetEditorModel
     let onSave: () -> Void
     let onCancel: () -> Void
 
-    private enum Panel: String, CaseIterable, Titled {
-        case element, widget
-        var title: String { self == .element ? L("Element") : L("Widget") }
-    }
     /// A new widget is made in two steps: the template, then everything else.
     private enum Step { case choose, customize }
 
     @State private var step: Step
-    @State private var panel = Panel.element
     /// A template waiting for the user to agree to lose their changes. The inner `nil` is the blank one.
     @State private var pending: WidgetTemplate??
 
@@ -41,12 +37,11 @@ struct WidgetEditorView: View {
                 PreviewArea(model: model, highlightsSelection: step == .customize).frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
                 if step == .customize {
                     Divider()
-                    VStack(spacing: 0) {
-                        switcher(L("Right panel"), Panel.allCases, $panel)
-                        if panel == .element {
-                            ElementInspector(model: model)
-                        } else {
+                    Group {
+                        if model.isDeselected {
                             EditorSettings(model: model)
+                        } else {
+                            ElementInspector(model: model)
                         }
                     }
                     .frame(width: 300)
@@ -66,16 +61,6 @@ struct WidgetEditorView: View {
         } message: {
             Text(L("The changes you made to the elements will be lost."))
         }
-    }
-
-    private func switcher<Value: Titled & Hashable>(_ title: String, _ values: [Value],
-                                                    _ selection: Binding<Value>) -> some View {
-        Picker(title, selection: selection) {
-            ForEach(values, id: \.self) { Text($0.title).tag($0) }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .padding(8)
     }
 
     private static let blankID = "blank"
@@ -546,8 +531,11 @@ private struct EditorSettings: View {
             get: { model[size: side] != nil },
             set: { model[size: side] = $0 ? start : nil }))
         if let current = model[size: side] {
-            TextField(points, value: Binding(get: { current }, set: { model[size: side] = $0 }),
-                      format: .number)
+            LabeledContent(points) {
+                NumberField(title: points, value: Binding(get: { current }, set: { model[size: side] = $0 }),
+                            range: 20...4000, fractionDigits: 0)
+                    .frame(width: 70)
+            }
         }
     }
 

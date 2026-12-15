@@ -11,6 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **The editor shows the widget as the root of its elements**: the left list starts with a **Widget** row, and the elements are inside it. Select it to change the whole widget (name, data, size, position, background) on the right; select an element for its own settings. The switch between **Element** and **Widget** on the right is gone.
+- **Typing a size or a number in the editor no longer changes what you type**: a field that cannot go under 10 turned the first digit of 150 into 10 and rewrote the field. The text is now yours until you press Return or leave the field.
+
 - **The weather widget is now a square card like the macOS one**: city with the location arrow, a large light temperature, the symbol and the conditions at the bottom. The colors follow the weather (clear, cloudy, rain, snow, storm, fog) and turn dark at night, with a moon in place of the sun. This applies to the example and to the New Widget template; widgets you already installed keep their look.
 
 ## [0.5.0] - 2026-12-15

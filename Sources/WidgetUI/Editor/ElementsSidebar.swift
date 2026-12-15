@@ -2,12 +2,16 @@ import AppKit
 import SwiftUI
 import WidgetCore
 
-/// The widget's elements as an indented list, with buttons to add, move, copy and remove them.
+/// The widget as the root of an indented list of its elements, with buttons to add, move, copy and remove them.
+/// The root row is "nothing selected": the settings of the whole widget show on the right.
 struct ElementsSidebar: View {
     @ObservedObject var model: WidgetEditorModel
     /// Elements whose children are hidden in the list.
     @State private var collapsed: Set<LayoutPath> = []
     @StateObject private var press = PressWatcher()
+
+    /// The tag of the root row. No element has a path like it.
+    private static let widgetRow: LayoutPath = [-1]
 
     private struct Row: Identifiable {
         let id: LayoutPath
@@ -18,31 +22,48 @@ struct ElementsSidebar: View {
         let rows = model.base.layout.outline
             .filter { entry in !collapsed.contains { $0.count < entry.path.count && entry.path.starts(with: $0) } }
             .map { Row(id: $0.path, node: $0.node) }
-        let selection = Binding<LayoutPath?>(get: { model.isDeselected ? nil : model.selection }, set: { new in
+        let selection = Binding<LayoutPath?>(get: { model.isDeselected ? Self.widgetRow : model.selection }, set: { new in
             // The list sets this while it is being updated, when nothing may change yet.
             DispatchQueue.main.async {
-                if let new, new != model.selection || model.isDeselected { model.selection = new }
+                guard let new else { return }
+                if new == Self.widgetRow {
+                    if !model.isDeselected { model.deselect() }
+                } else if new != model.selection || model.isDeselected {
+                    model.selection = new
+                }
             }
         })
         VStack(spacing: 0) {
-            List(rows, selection: selection) { row in
-                let type = ElementType(of: row.node)
+            List(selection: selection) {
                 HStack(spacing: 8) {
-                    disclosure(row)
-                    Image(systemName: type.symbol).frame(width: 18).modifier(SidebarIconColor()).accessibilityHidden(true)
-                    Text(type.title)
-                    Text(detail(row.node)).foregroundStyle(.secondary).lineLimit(1)
+                    Image(systemName: "macwindow").frame(width: 18).modifier(SidebarIconColor()).accessibilityHidden(true)
+                    Text(L("Widget")).fontWeight(.medium)
+                    Text(model.customization.name).foregroundStyle(.secondary).lineLimit(1)
                 }
-                .padding(.leading, CGFloat(row.id.count) * 14)
-                // The whole row answers a click, also its empty part on the right.
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
-                .tag(row.id)
+                .tag(Self.widgetRow)
                 .accessibilityElement(children: .combine)
-                // Clicking the selected row again selects nothing.
-                .simultaneousGesture(TapGesture().onEnded {
-                    if press.wasSelected == row.id { model.deselect() }
-                })
+                ForEach(rows) { row in
+                    let type = ElementType(of: row.node)
+                    HStack(spacing: 8) {
+                        disclosure(row)
+                        Image(systemName: type.symbol).frame(width: 18).modifier(SidebarIconColor()).accessibilityHidden(true)
+                        Text(type.title)
+                        Text(detail(row.node)).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    // One step in from the widget they belong to.
+                    .padding(.leading, CGFloat(row.id.count + 1) * 14)
+                    // The whole row answers a click, also its empty part on the right.
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .tag(row.id)
+                    .accessibilityElement(children: .combine)
+                    // Clicking the selected row again goes back to the widget.
+                    .simultaneousGesture(TapGesture().onEnded {
+                        if press.wasSelected == row.id { model.deselect() }
+                    })
+                }
             }
             .listStyle(.sidebar)
             .onAppear { press.start { model.isDeselected ? nil : model.selection } }

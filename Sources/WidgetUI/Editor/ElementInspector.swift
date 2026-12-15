@@ -7,17 +7,6 @@ struct ElementInspector: View {
     @ObservedObject var model: WidgetEditorModel
 
     var body: some View {
-        if model.isDeselected {
-            Text(L("Select an element to change it."))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding()
-        } else {
-            form
-        }
-    }
-
-    private var form: some View {
         let node = model.selectedNode
         return Form {
             Section(ElementType(of: node).title) { content(node) }

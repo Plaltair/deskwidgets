@@ -1354,17 +1354,6 @@
         }
       }
     },
-    "Element": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Element"
-          }
-        }
-      }
-    },
     "Elements are drawn on top of each other, the first one at the back.": {
       "extractionState": "manual",
       "localizations": {
@@ -2619,17 +2608,6 @@
         }
       }
     },
-    "Right panel": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Right panel"
-          }
-        }
-      }
-    },
     "Rounded": {
       "extractionState": "manual",
       "localizations": {
@@ -2747,17 +2725,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Second"
-          }
-        }
-      }
-    },
-    "Select an element to change it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select an element to change it."
           }
         }
       }
