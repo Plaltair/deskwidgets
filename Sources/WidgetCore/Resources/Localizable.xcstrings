@@ -309,6 +309,61 @@
         }
       }
     },
+    "Changes when it is switched": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes when it is switched"
+          }
+        }
+      }
+    },
+    "Changes when the Mac's look does": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes when the Mac's look does"
+          }
+        }
+      }
+    },
+    "Changes when the charge does": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes when the charge does"
+          }
+        }
+      }
+    },
+    "Changes when the volume does": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes when the volume does"
+          }
+        }
+      }
+    },
+    "Charge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge"
+          }
+        }
+      }
+    },
     "Charge level": {
       "extractionState": "manual",
       "localizations": {
@@ -338,6 +393,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Charge level and time left"
+          }
+        }
+      }
+    },
+    "Charge level, whether it is charging and whether the charger is plugged in. A Mac with no battery says present is false.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge level, whether it is charging and whether the charger is plugged in. A Mac with no battery says present is false."
+          }
+        }
+      }
+    },
+    "Charging or not": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charging or not"
           }
         }
       }
@@ -672,6 +749,28 @@
         }
       }
     },
+    "Icon (for an icon)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon (for an icon)"
+          }
+        }
+      }
+    },
+    "Icon by level (for an icon)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon by level (for an icon)"
+          }
+        }
+      }
+    },
     "Is charging": {
       "extractionState": "manual",
       "localizations": {
@@ -738,6 +837,17 @@
         }
       }
     },
+    "Light or dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light or dark"
+          }
+        }
+      }
+    },
     "Line chart": {
       "extractionState": "manual",
       "localizations": {
@@ -771,6 +881,17 @@
         }
       }
     },
+    "Low Power Mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low Power Mode"
+          }
+        }
+      }
+    },
     "Mark the first task done": {
       "extractionState": "manual",
       "localizations": {
@@ -800,6 +921,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Memory used"
+          }
+        }
+      }
+    },
+    "Muted or not": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muted or not"
           }
         }
       }
@@ -1134,6 +1266,17 @@
         }
       }
     },
+    "Red when low (for a color)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red when low (for a color)"
+          }
+        }
+      }
+    },
     "Refresh": {
       "extractionState": "manual",
       "localizations": {
@@ -1229,6 +1372,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Song title"
+          }
+        }
+      }
+    },
+    "Sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound"
           }
         }
       }
@@ -1350,6 +1504,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Text"
+          }
+        }
+      }
+    },
+    "Text color that fits (for a color)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text color that fits (for a color)"
           }
         }
       }
@@ -1552,6 +1717,17 @@
         }
       }
     },
+    "The volume of the sound output, from 0 to 100, and whether it is muted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The volume of the sound output, from 0 to 100, and whether it is muted."
+          }
+        }
+      }
+    },
     "The widget in the package has an error: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1673,6 +1849,17 @@
         }
       }
     },
+    "True while Low Power Mode is on. Show a small warning, or nothing at all.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "True while Low Power Mode is on. Show a small warning, or nothing at all."
+          }
+        }
+      }
+    },
     "Type a command, see what it prints": {
       "extractionState": "manual",
       "localizations": {
@@ -1728,6 +1915,28 @@
         }
       }
     },
+    "Volume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume"
+          }
+        }
+      }
+    },
+    "Warning (empty when off, so it can hide a text)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warning (empty when off, so it can hide a text)"
+          }
+        }
+      }
+    },
     "Weather": {
       "extractionState": "manual",
       "localizations": {
@@ -1757,6 +1966,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "When it starts"
+          }
+        }
+      }
+    },
+    "Whether the Mac is in light or dark mode: change a widget's colors or icon with it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whether the Mac is in light or dark mode: change a widget's colors or icon with it."
           }
         }
       }

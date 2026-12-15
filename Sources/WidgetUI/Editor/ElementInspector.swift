@@ -73,8 +73,10 @@ struct ElementInspector: View {
             if !readable.isEmpty { Divider() }
             Section(L("From DeskWidgets, no script needed")) {
                 ForEach(MacVariable.allCases.filter(\.isCheap)) { variable in
-                    ForEach(variable.examples) { example in
-                        Button(example.title) { insert(example.template) }
+                    Menu(variable.title) {
+                        ForEach(variable.examples.filter(\.forText)) { example in
+                            Button(example.title) { insert(example.template) }
+                        }
                     }
                 }
             }

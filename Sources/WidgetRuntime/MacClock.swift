@@ -27,6 +27,7 @@ public final class MacClock {
 
     /// Starts keeping `variables` of `store` current, now and from here on.
     public func subscribe(_ store: WidgetStateStore, to variables: Set<MacVariable>) {
+        let variables = variables.intersection(MacVariable.timeVariables)
         guard !variables.isEmpty else { return unsubscribe(store) }
         subscribers[ObjectIdentifier(store)] = Subscriber(store: store, variables: variables)
         store.setMacTime(at: Date(), variables: variables)

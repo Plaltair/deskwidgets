@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **More variables from DeskWidgets**: `mac.battery` (`level`, `charging`, `plugged_in`, `present`), `mac.appearance` (`light` or `dark`), `mac.low_power` and `mac.sound` (`volume`, `muted`). They change when the Mac announces it (no timer, no polling, no process, no permission), and the engine listens only while a loaded widget reads one. A widget no longer needs a script for them.
 - **Variables from DeskWidgets itself**: templates can read `mac.time` (the time, changing once a minute), `mac.hour` (the hour of the day, once an hour) and `mac.time_seconds` (once a second), so a clock needs no script. The menu bar has a new **Variables** window that lists them, shows what each gives right now with ready-made templates (each variable is a card that opens and closes), and has a **Copy** button for every one; the editor's **Insert a value** menu offers them too. The `date` filter takes a time zone: `date('HH:mm', 'Europe/London')`. DeskWidgets keeps one shared timer for them, runs it only while a widget uses them, and starts no process.
 - **Shapes**: a new `shape` component (rectangle, circle or capsule, filled and/or outlined), also in the editor.
 - **Rotation**: any component can be turned with `rotate`, by an angle (a number or a value from the data) or by the clock (`rotate: { clock: hour | minute | second }`). The clock reads the time of your Mac and moves the piece once a minute, the second hand once a second, with no script.

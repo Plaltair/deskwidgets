@@ -243,9 +243,26 @@ final class MacVariableTests: XCTestCase {
                 // a template the user pastes must be one the parser accepts, and must give something to read
                 let widget = try WidgetParser.parse(yaml: "name: t\nlayout: { type: text, value: \"\(example.template)\" }\n")
                 XCTAssertTrue(widget.layout.macVariables.contains(variable), example.template)
-                XCTAssertFalse(MacVariable.preview(example.template, at: Date()).isEmpty, example.template)
+                // the ones that are not about time are read from the Mac: MacSystemTests renders those
+                if variable.isTime { XCTAssertFalse(MacVariable.preview(example.template, at: Date()).isEmpty, example.template) }
             }
         }
+    }
+
+    func testNestedNamesAreCheckedToo() throws {
+        func parse(_ template: String) throws -> WidgetDefinition {
+            try WidgetParser.parse(yaml: "name: t\nlayout: { type: text, value: \"\(template)\" }\n")
+        }
+        XCTAssertEqual(try parse("{{ mac.battery.level }}").layout.macVariables, [.battery])
+        XCTAssertEqual(try parse("{{ mac.battery }}").layout.macVariables, [.battery])
+        XCTAssertEqual(try parse("{{ mac.sound.muted }}").layout.macVariables, [.sound])
+        XCTAssertEqual(try parse("{{ mac.low_power }}").layout.macVariables, [.lowPower])
+        XCTAssertThrowsError(try parse("{{ mac.battery.percent }}")) { error in
+            let text = "\(error)"
+            XCTAssertTrue(text.contains("unknown variable 'mac.battery.percent'"), text)
+            XCTAssertTrue(text.contains("mac.battery.level"), "the message lists what is available: \(text)")
+        }
+        XCTAssertThrowsError(try parse("{{ mac.volume }}"))
     }
 
     func testOnlyTheSecondsVariableIsSaidToBeCostly() {

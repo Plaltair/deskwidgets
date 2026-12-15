@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import WidgetCore
+import WidgetRuntime
 
 /// Every value DeskWidgets keeps for widgets (`mac.time`, …), with what each is for, how much it costs,
 /// ready-made templates that use it, and a button to copy each one.
@@ -11,11 +12,12 @@ struct VariablesView: View {
     var body: some View {
         // The examples show what they give right now, so the view is redrawn each second while it is open.
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            let system = MacSystem.values(for: Set(MacVariable.allCases))
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     ForEach(MacVariable.allCases) { variable in
-                        VariableCard(variable: variable, date: timeline.date, isOpen: isOpen(variable))
+                        VariableCard(variable: variable, date: timeline.date, system: system, isOpen: isOpen(variable))
                     }
                     Text(L("Paste a template into a Text element in the editor, or into the value of a text in the widget's file. It works in colors, visible and rotate too."))
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -63,6 +65,7 @@ struct VariablesView: View {
 private struct VariableCard: View {
     let variable: MacVariable
     let date: Date
+    let system: [String: TemplateValue]
     @Binding var isOpen: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -112,7 +115,7 @@ private struct VariableCard: View {
                 VStack(spacing: 0) {
                     ForEach(Array(variable.examples.enumerated()), id: \.element.id) { index, example in
                         if index > 0 { Divider() }
-                        ExampleRow(example: example, date: date)
+                        ExampleRow(example: example, date: date, system: system)
                     }
                 }
                 .background(Color(nsColor: .textBackgroundColor).opacity(0.6), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -142,12 +145,13 @@ private struct VariableCard: View {
 private struct ExampleRow: View {
     let example: MacVariableExample
     let date: Date
+    let system: [String: TemplateValue]
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(example.title).font(.caption).foregroundStyle(.secondary)
-                Text(MacVariable.preview(example.template, at: date))
+                Text(MacVariable.preview(example.template, at: date, system: system))
                     .font(.system(.title3, design: .rounded).weight(.semibold))
                     .monospacedDigit()
                     .lineLimit(1)

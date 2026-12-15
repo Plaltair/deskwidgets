@@ -175,15 +175,19 @@ Filters: `round(n)` · `int` · `default(x)` · `date("HH:mm")` or `date("HH:mm"
 
 Quote YAML strings that contain `{{`: `value: "{{ x }}"`.
 
-**Variables the engine provides (`mac`).** A widget that only needs the time needs **no script and no `source`**:
+**Variables the engine provides (`mac`).** A widget that only needs the time, the battery, the look of the Mac, Low Power Mode or the volume needs **no script and no `source`**:
 
 | Variable | Is | Changes |
 |---|---|---|
 | `mac.time` | the current time, Unix seconds | once a minute, on the minute |
 | `mac.hour` | the hour of the day, 0–23, in the Mac's time zone (`{{ mac.hour < 12 ? 'Good morning' : 'Hello' }}`) | once an hour |
 | `mac.time_seconds` | the current time, Unix seconds | once a second |
+| `mac.battery` | `mac.battery.present` (false on a Mac with no battery), `.level` (0–100), `.charging`, `.plugged_in` (true or false) | when the charge changes |
+| `mac.appearance` | `light` or `dark` (`{{ mac.appearance == 'dark' ? 'white' : 'black' }}` for a color) | when the Mac's look changes |
+| `mac.low_power` | true while Low Power Mode is on (`visible: "{{ mac.low_power }}"` shows a warning only then) | when it is switched |
+| `mac.sound` | `mac.sound.volume` (0–100) and `.muted` (true or false), of the output | when either changes |
 
-Use them with `date`: `{{ mac.time | date('HH:mm') }}`, `{{ mac.time | date('EEEE d MMMM') }}`, `{{ mac.time | date('HH:mm', 'Asia/Tokyo') }}` (a second clock). They work in any template (`visible`, `rotate.angle`, colors…). The engine keeps one shared timer, runs it only while a loaded widget reads one of them, and uses no process and no polling. **Pick `mac.time` unless the seconds are shown:** `mac.time_seconds` redraws the widget every second and uses roughly fifty times the processor time of a widget that changes once a minute. `mac` is a reserved name: a script cannot use it for its own data, and `mac.anything_else` is a validator error. The user can see this list, with what each gives right now and a Copy button, in the menu bar under **Variables**: point them there. For a clock face with hands, `rotate: { clock: … }` does the same job without any template.
+Use them with `date`: `{{ mac.time | date('HH:mm') }}`, `{{ mac.time | date('EEEE d MMMM') }}`, `{{ mac.time | date('HH:mm', 'Asia/Tokyo') }}` (a second clock). They work in any template (`visible`, `rotate.angle`, colors…). The engine keeps one shared timer for the time and listens to the Mac's own notifications for the others (the charge, the look, Low Power Mode, the volume), each only while a loaded widget reads it, with no process and no polling. A wrong name after `mac.battery.` or `mac.sound.` is a validator error too. **Pick `mac.time` unless the seconds are shown:** `mac.time_seconds` redraws the widget every second and uses roughly fifty times the processor time of a widget that changes once a minute. `mac` is a reserved name: a script cannot use it for its own data, and `mac.anything_else` is a validator error. The user can see this list, with what each gives right now and a Copy button, in the menu bar under **Variables**: point them there. For a clock face with hands, `rotate: { clock: … }` does the same job without any template.
 
 Text that looks like a number (`"37"`) compares and rounds like a number.
 

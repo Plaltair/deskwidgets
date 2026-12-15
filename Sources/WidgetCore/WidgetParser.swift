@@ -87,7 +87,7 @@ struct Reader {
             throw error("invalid template in \(what): \(e.message)", at: node)
         }
         if let name = Template.macVariables(in: s).unknown.first {
-            let all = MacVariable.allCases.map(\.path).joined(separator: ", ")
+            let all = MacVariable.allPaths.joined(separator: ", ")
             throw error("unknown variable 'mac.\(name)' in \(what) (available: \(all))", at: node)
         }
         return s

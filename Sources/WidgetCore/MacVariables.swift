@@ -14,12 +14,38 @@ public enum MacVariable: String, CaseIterable, Sendable {
     /// The current time as Unix seconds, changing once a second. Costs a redraw a second: use `time`
     /// unless the seconds are shown.
     case timeSeconds = "time_seconds"
+    /// The battery: `present`, `level` (0–100), `charging` and `plugged_in`. Changes when the charge does.
+    case battery
+    /// `light` or `dark`, as the Mac shows it now. Changes when the look of the Mac does.
+    case appearance
+    /// Whether Low Power Mode is on. Changes when it is switched.
+    case lowPower = "low_power"
+    /// The output sound: `volume` (0–100) and `muted`. Changes when either does.
+    case sound
 
     /// The name the templates use for the whole group.
     public static let namespace = "mac"
 
     /// How it is written in a template.
     public var path: String { "\(Self.namespace).\(rawValue)" }
+
+    /// The time ones, which the shared clock keeps; the others are kept by what the Mac tells us (`MacSystem`).
+    public var isTime: Bool { self == .time || self == .hour || self == .timeSeconds }
+    public static let timeVariables: Set<MacVariable> = [.time, .hour, .timeSeconds]
+
+    /// The names after the variable (`mac.battery.level`), for the ones that hold several values.
+    public var fields: [String] {
+        switch self {
+        case .battery: return ["present", "level", "charging", "plugged_in"]
+        case .sound: return ["volume", "muted"]
+        default: return []
+        }
+    }
+
+    /// Every way to write a variable, for messages: `mac.time`, `mac.battery.level`…
+    public static var allPaths: [String] {
+        allCases.flatMap { variable in variable.fields.isEmpty ? [variable.path] : variable.fields.map { "\(variable.path).\($0)" } }
+    }
 }
 
 // MARK: - What the app tells people about each variable
@@ -28,6 +54,8 @@ public enum MacVariable: String, CaseIterable, Sendable {
 public struct MacVariableExample: Equatable, Identifiable, Sendable {
     public let title: String
     public let template: String
+    /// Whether it is meant for a text (the editor's *Insert a value* offers only these); the others are for a color or an icon.
+    public let forText: Bool
     public var id: String { template }
 }
 
@@ -42,6 +70,10 @@ extension MacVariable: Identifiable {
         case .time: return L("Time and date")
         case .hour: return L("Hour of the day")
         case .timeSeconds: return L("Time, second by second")
+        case .battery: return L("Battery")
+        case .appearance: return L("Light or dark")
+        case .lowPower: return L("Low Power Mode")
+        case .sound: return L("Sound")
         }
     }
 
@@ -50,6 +82,10 @@ extension MacVariable: Identifiable {
         case .time: return L("The current time. Format it with the date filter to show the time, the date, the weekday, or the time in another city.")
         case .hour: return L("The hour, from 0 to 23. Good for greetings, or for showing something only by day or by night.")
         case .timeSeconds: return L("The current time, changing every second. Use it only when the seconds are shown.")
+        case .battery: return L("Charge level, whether it is charging and whether the charger is plugged in. A Mac with no battery says present is false.")
+        case .appearance: return L("Whether the Mac is in light or dark mode: change a widget's colors or icon with it.")
+        case .lowPower: return L("True while Low Power Mode is on. Show a small warning, or nothing at all.")
+        case .sound: return L("The volume of the sound output, from 0 to 100, and whether it is muted.")
         }
     }
 
@@ -59,6 +95,10 @@ extension MacVariable: Identifiable {
         case .time: return L("Changes once a minute")
         case .hour: return L("Changes once an hour")
         case .timeSeconds: return L("Changes every second")
+        case .battery: return L("Changes when the charge does")
+        case .appearance: return L("Changes when the Mac's look does")
+        case .lowPower: return L("Changes when it is switched")
+        case .sound: return L("Changes when the volume does")
         }
     }
 
@@ -70,12 +110,16 @@ extension MacVariable: Identifiable {
         case .time: return "clock"
         case .hour: return "sun.horizon"
         case .timeSeconds: return "stopwatch"
+        case .battery: return "battery.75"
+        case .appearance: return "circle.lefthalf.filled"
+        case .lowPower: return "leaf"
+        case .sound: return "speaker.wave.2"
         }
     }
 
     public var examples: [MacVariableExample] {
-        func example(_ title: String, _ expression: String) -> MacVariableExample {
-            MacVariableExample(title: title, template: "{{ \(expression) }}")
+        func example(_ title: String, _ expression: String, forText: Bool = true) -> MacVariableExample {
+            MacVariableExample(title: title, template: "{{ \(expression) }}", forText: forText)
         }
         switch self {
         case .time:
@@ -88,10 +132,24 @@ extension MacVariable: Identifiable {
                     example(L("Day or night"), "mac.hour >= 7 && mac.hour < 20 ? 'Day' : 'Night'")]
         case .timeSeconds:
             return [example(L("Time with seconds"), "mac.time_seconds | date('HH:mm:ss')")]
+        case .battery:
+            return [example(L("Charge"), "mac.battery.level | round(0)"),
+                    example(L("Charging or not"), "mac.battery.charging ? 'Charging' : 'On battery'"),
+                    example(L("Red when low (for a color)"), "mac.battery.level < 20 ? '#FF453A' : 'white'", forText: false),
+                    example(L("Icon by level (for an icon)"), "mac.battery.level > 60 ? 'battery.100' : mac.battery.level > 25 ? 'battery.50' : 'battery.0'", forText: false)]
+        case .appearance:
+            return [example(L("Light or dark"), "mac.appearance"),
+                    example(L("Text color that fits (for a color)"), "mac.appearance == 'dark' ? 'white' : 'black'", forText: false)]
+        case .lowPower:
+            return [example(L("Warning (empty when off, so it can hide a text)"), "mac.low_power ? 'Low Power Mode' : ''")]
+        case .sound:
+            return [example(L("Volume"), "mac.sound.volume | round(0)"),
+                    example(L("Muted or not"), "mac.sound.muted ? 'Muted' : 'On'"),
+                    example(L("Icon (for an icon)"), "mac.sound.muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'", forText: false)]
         }
     }
 
-    /// The values of `variables` at `date`, as the templates see them.
+    /// The values of the time `variables` at `date`, as the templates see them. The others are not about time.
     public static func values(at date: Date, for variables: Set<MacVariable>) -> [String: TemplateValue] {
         let seconds = floor(date.timeIntervalSince1970)
         var out: [String: TemplateValue] = [:]
@@ -102,8 +160,9 @@ extension MacVariable: Identifiable {
     }
 
     /// What `template` shows at `date`: the same text a widget would, for the window that lists the variables.
-    public static func preview(_ template: String, at date: Date) -> String {
-        let values = values(at: date, for: Set(MacVariable.allCases))
+    /// `system` holds the values of the other variables (``MacSystem`` reads them).
+    public static func preview(_ template: String, at date: Date, system: [String: TemplateValue] = [:]) -> String {
+        let values = values(at: date, for: Self.timeVariables).merging(system) { _, new in new }
         let context = TemplateValue.object([MacVariable.namespace: .object(values)])
         return (try? Template.parse(template))?.render(context) ?? ""
     }
@@ -138,8 +197,14 @@ extension Template {
         guard source.contains("mac"), let template = try? Template.parse(source) else { return ([], []) }
         var known = Set<MacVariable>(), unknown: [String] = []
         for path in template.referencedPaths where path.first == MacVariable.namespace {
-            if path.count >= 2, let variable = MacVariable(rawValue: path[1]) { known.insert(variable) }
-            else { unknown.append(path.dropFirst().first ?? "") }
+            if path.count >= 2, let variable = MacVariable(rawValue: path[1]) {
+                // A variable with several values must be asked for one of them by a name it has.
+                if path.count >= 3, !variable.fields.isEmpty, !variable.fields.contains(path[2]) {
+                    unknown.append("\(path[1]).\(path[2])")
+                } else {
+                    known.insert(variable)
+                }
+            } else { unknown.append(path.dropFirst().first ?? "") }
         }
         return (known, unknown)
     }

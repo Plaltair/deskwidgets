@@ -31,7 +31,7 @@ public final class WidgetStateStore: ObservableObject {
 
     public init(data: TemplateValue = .object([:])) {
         self.data = data
-        setMacTime(at: Date(), variables: Set(MacVariable.allCases))
+        setMacTime(at: Date(), variables: MacVariable.timeVariables)
     }
 
     /// What `{{ }}` templates read: the data of the script, plus `mac`.
@@ -44,9 +44,14 @@ public final class WidgetStateStore: ObservableObject {
 
     /// Updates the time variables in `variables`. Nothing is published when the values did not change.
     public func setMacTime(at date: Date, variables: Set<MacVariable>) {
+        setMac(MacVariable.values(at: date, for: variables))
+    }
+
+    /// Sets the values of some `mac` variables (by the name after `mac.`). Nothing is published when they did not change.
+    public func setMac(_ changes: [String: TemplateValue]) {
         var values: [String: TemplateValue] = [:]
         if case .object(let current) = mac { values = current }
-        values.merge(MacVariable.values(at: date, for: variables)) { _, new in new }
+        values.merge(changes) { _, new in new }
         let new = TemplateValue.object(values)
         if new != mac { mac = new }
     }
