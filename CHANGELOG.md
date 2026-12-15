@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-15
+
 ### Added
 
 - **GIFs**: `image` now reads animated pictures. A GIF is still by default and shows the frame you choose (`frame: 12`, from 1); `play: hover` makes it move while the pointer is over it and `play: click` starts and stops it with a click. It goes back to its frame when it stops, it never moves with Reduce Motion, and nothing runs while it is still. The editor has the same two choices for a GIF, and there is a new **Animated picture** template (no script).
