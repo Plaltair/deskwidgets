@@ -1,10 +1,10 @@
 # Part of the "studio" setup: a big thin clock and a greeting straight on the wallpaper.
 # It needs no script: the time and the hour come from DeskWidgets itself (`mac.time`, `mac.hour`).
-# Dark text, for a light wallpaper.
+# The shadows keep the white text readable on light pictures too.
 name: studio-clock
 position: top-left
 offset: { x: 36, y: 36 }
-theme: light
+theme: dark
 click_through: true
 
 layout:
@@ -16,12 +16,15 @@ layout:
     - type: text
       value: "{{ mac.hour < 5 ? 'Good night' : mac.hour < 12 ? 'Good morning' : mac.hour < 18 ? 'Good afternoon' : 'Good evening' }}"
       font: { size: 20, weight: medium, design: rounded }
-      color: "#1D1D1FCC"
+      color: "#FFFFFFD9"
+      shadow: { color: "#00000066", radius: 6, y: 1 }
     - type: text
       value: "{{ mac.time | date('HH:mm') }}"
       font: { size: 104, weight: thin, design: rounded }
-      color: "#1D1D1F"
+      color: white
+      shadow: { color: "#00000055", radius: 10, y: 3 }
     - type: text
       value: "{{ mac.time | date('EEEE d MMMM') }}"
       font: { size: 22, weight: light, design: rounded }
-      color: "#1D1D1FB3"
+      color: "#FFFFFFE6"
+      shadow: { color: "#00000066", radius: 6, y: 1 }

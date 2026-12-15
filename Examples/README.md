@@ -50,10 +50,6 @@ This copies files into `~/.config/deskwidgets/widgets/` and never overwrites. Th
 
 ![The top processes widget](../docs/images/top-processes.png)
 
-![The weather widget](../docs/images/weather.png)
-
-![The animated picture widget](../docs/images/gif-widget.gif)
-
 ![Several widgets together on a desktop](../docs/images/desktop.jpg)
 
 ## Setups: a whole desktop

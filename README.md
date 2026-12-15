@@ -69,8 +69,6 @@ Every time you save, the change is on your desktop within a moment. If you make 
 
 A GIF is still until you want it to move. Choose the frame it shows, and let it play while the pointer is over it (`play: hover`) or between two clicks (`play: click`). No script, no timer, and nothing runs while it is still. The **Animated picture** template is ready to use.
 
-<p align="center"><img src="docs/images/gif-widget.gif" alt="An animated picture that is still, moves while the pointer is on it and stops again when the pointer leaves" width="360"></p>
-
 ## Install
 
 You need macOS 14 (Sonoma) or later, on Apple silicon or Intel.
@@ -175,10 +173,9 @@ Twenty-two examples are included. Some of them:
 | <img src="docs/images/pomodoro.png" alt="Pomodoro timer widget" width="200"><br>**Pomodoro timer** | <img src="docs/images/top-processes.png" alt="List of the busiest apps" width="240"><br>**Busiest apps** |
 | <img src="docs/images/notes.png" alt="To-do list widget" width="240"><br>**To-do list** | <img src="docs/images/network.png" alt="Network speed and disk space" width="240"><br>**Network and disk** |
 | <img src="docs/images/quick-note.png" alt="A to-do list with a text field to add a task" width="240"><br>**Quick note**: type, press Return | <img src="docs/images/quick-search.png" alt="A search capsule" width="300"><br>**Quick search**: type, press Return |
-| <img src="docs/images/weather.png" alt="A weather card with the city, the temperature and the conditions, blue by day and dark at night" width="164"><br>**Weather**: colors follow the conditions | <img src="docs/images/gif-widget.gif" alt="An animated picture that moves when you point at it" width="200"><br>**Animated picture**: a GIF that plays under the pointer |
 | <img src="docs/images/downloads.png" alt="The newest files of the Downloads folder with previews" width="240"><br>**Recent downloads**: a folder as a list | <img src="docs/images/folder-icons.png" alt="A folder as a grid of icons with picture previews" width="260"><br>**Folder as icons**: with previews |
 
-Also: digital and analog clock, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
+Also: digital and analog clock, a weather card, an animated GIF that moves when you point at it, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
 
 ## Let an AI make your widgets
 

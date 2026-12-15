@@ -11,8 +11,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
-- **The studio setup is light**: white frosted cards with dark text and blue and orange accents, made for a light wallpaper (`theme: light`). The pictures in the README and in `Examples/` were retaken on a neutral light wallpaper with the new look, and new ones show the weather card and the animated picture. The calm setup is unchanged. `Tools/make-pictures.sh` retakes them from made-up data, so none of your own files, music or folders appear in them.
-
 - **The editor shows the widget as the root of its elements**: the left list starts with a **Widget** row, and the elements are inside it. Select it to change the whole widget (name, data, size, position, background) on the right; select an element for its own settings. The switch between **Element** and **Widget** on the right is gone.
 - **Typing a size or a number in the editor no longer changes what you type**: a field that cannot go under 10 turned the first digit of 150 into 10 and rewrote the field. The text is now yours until you press Return or leave the field.
 
