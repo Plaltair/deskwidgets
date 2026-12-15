@@ -34,7 +34,7 @@ You can make one without writing any code: pick a template or start from a blank
 
 ### Build a widget without writing code
 
-Choose **New Widget** from the menu bar. It takes two steps. First pick a template from the list, with a live preview next to it, or a blank widget, and press **Customize**. Then make it yours: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
+Choose **New Widget** from the menu bar. It takes two steps. First pick a template from the list, with a live preview next to it, or a blank widget, and press **Customize**. Then make it yours: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**. The list on the left starts with **Widget**: select it to change the whole widget (name, data, size, position, background), or select an element inside it for that element's own settings, shown on the right.
 
 <p align="center"><img src="docs/images/editor.gif" alt="In the editor, a few templates are tried, then a widget is built from a blank one by adding a title, the CPU load, a memory ring, a line chart and a bar, and giving it a blue background" width="1000"></p>
 
@@ -64,6 +64,12 @@ Every time you save, the change is on your desktop within a moment. If you make 
 ### Widgets you can click
 
 <p align="center"><img src="docs/images/buttons.gif" alt="A pomodoro timer is started with its play button, then tasks are ticked off a to-do list" width="600"></p>
+
+### Pictures that move
+
+A GIF is still until you want it to move. Choose the frame it shows, and let it play while the pointer is over it (`play: hover`) or between two clicks (`play: click`). No script, no timer, and nothing runs while it is still. The **Animated picture** template is ready to use.
+
+<p align="center"><img src="docs/images/gif-widget.gif" alt="An animated picture that is still, moves while the pointer is on it and stops again when the pointer leaves" width="360"></p>
 
 ## Install
 
@@ -161,7 +167,7 @@ It is a ZIP with `package.yaml` (`format: 1`, and optionally `description`, `aut
 
 ## Ready-made widgets
 
-Twenty-one examples are included. Some of them:
+Twenty-two examples are included. Some of them:
 
 | | |
 |:---:|:---:|
@@ -169,9 +175,10 @@ Twenty-one examples are included. Some of them:
 | <img src="docs/images/pomodoro.png" alt="Pomodoro timer widget" width="200"><br>**Pomodoro timer** | <img src="docs/images/top-processes.png" alt="List of the busiest apps" width="240"><br>**Busiest apps** |
 | <img src="docs/images/notes.png" alt="To-do list widget" width="240"><br>**To-do list** | <img src="docs/images/network.png" alt="Network speed and disk space" width="240"><br>**Network and disk** |
 | <img src="docs/images/quick-note.png" alt="A to-do list with a text field to add a task" width="240"><br>**Quick note**: type, press Return | <img src="docs/images/quick-search.png" alt="A search capsule" width="300"><br>**Quick search**: type, press Return |
+| <img src="docs/images/weather.png" alt="A weather card with the city, the temperature and the conditions, blue by day and dark at night" width="164"><br>**Weather**: colors follow the conditions | <img src="docs/images/gif-widget.gif" alt="An animated picture that moves when you point at it" width="200"><br>**Animated picture**: a GIF that plays under the pointer |
 | <img src="docs/images/downloads.png" alt="The newest files of the Downloads folder with previews" width="240"><br>**Recent downloads**: a folder as a list | <img src="docs/images/folder-icons.png" alt="A folder as a grid of icons with picture previews" width="260"><br>**Folder as icons**: with previews |
 
-Also: digital and analog clock, an animated GIF that moves when you point at it, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
+Also: digital and analog clock, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
 
 ## Let an AI make your widgets
 

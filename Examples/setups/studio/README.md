@@ -23,7 +23,7 @@ Eight widgets that share one look, made only from what DeskWidgets already has (
 ## Things to know
 
 - **The folder** shows `~/Pictures`. Change `path` in `studio-folder/widget.yaml` to show another one. The first time, macOS asks to let DeskWidgets read it. `drop: copy` copies files dropped on it and never overwrites, moves or removes anything; delete that line to turn it off.
-- **The glass** is `material: hudWindow` (the blur) with a dark violet `color` and a light white `gradient` on top. Change the `color` to match your wallpaper.
+- **The glass** is `material: popover` (the blur) with a white `color` and a light `gradient` on top, for a light wallpaper (`theme: light`). Change them for a dark one.
 - **The search** goes to Google. Change the address in `studio-search/widget.yaml` (`https://duckduckgo.com/?q={{ text }}`, for example); the typed text is encoded and can only follow the site written there.
 - **Sizes:** the picture above was taken on a 1680 × 1050 desktop. The widgets keep their distance from the screen edges, so on a bigger display there is more room between them.
 - To use the same look with other widgets, copy the `background` block of any of these files.

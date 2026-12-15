@@ -3,7 +3,7 @@
 name: studio-photo
 position: bottom-left
 offset: { x: 2, y: -2 }
-theme: dark
+theme: light
 click_through: false
 
 source:
@@ -19,7 +19,7 @@ layout:
       alignment: bottom
       width: 330
       height: 230
-      shadow: { color: "#00000066", radius: 12, y: 5 }
+      shadow: { color: "#00000040", radius: 14, y: 6 }
       children:
         - type: image
           path: "{{ image | default('') }}"
