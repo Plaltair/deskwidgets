@@ -2,7 +2,7 @@ import Foundation
 
 /// The kinds of element the editor offers, with the names people see.
 public enum ElementType: String, CaseIterable, Identifiable, Sendable {
-    case text, icon, bar, gauge, chart, button, field, folder, console, image, list, row, column, layers, spacer
+    case text, icon, bar, gauge, chart, shape, button, field, folder, console, image, list, row, column, layers, spacer
 
     public var id: Self { self }
 
@@ -13,6 +13,7 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .bar: return L("Progress bar")
         case .gauge: return L("Ring")
         case .chart: return L("Line chart")
+        case .shape: return L("Shape")
         case .button: return L("Button")
         case .field: return L("Text field")
         case .folder: return L("Folder")
@@ -33,6 +34,7 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .bar: return "minus.rectangle"
         case .gauge: return "gauge.with.needle"
         case .chart: return "chart.xyaxis.line"
+        case .shape: return "circle.square"
         case .button: return "button.programmable"
         case .field: return "character.cursor.ibeam"
         case .folder: return "folder"
@@ -53,6 +55,7 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
         case .bar: self = .bar
         case .gauge: self = .gauge
         case .sparkline: self = .chart
+        case .shape: self = .shape
         case .button: self = .button
         case .field: self = .field
         case .folder: self = .folder
@@ -90,6 +93,8 @@ public enum ElementType: String, CaseIterable, Identifiable, Sendable {
             return LayoutNode(.gauge(GaugeSpec(value: number)))
         case .chart:
             return LayoutNode(.sparkline(SparklineSpec(value: number, min: 0, max: 100, fill: true)))
+        case .shape:
+            return LayoutNode(.shape(ShapeSpec(shape: .circle, fill: .fixed(.accent))), style: Style(width: 40, height: 40))
         case .button:
             return LayoutNode(.button(ButtonSpec(icon: "arrow.clockwise", help: L("Refresh"), action: .refresh)))
         case .console:

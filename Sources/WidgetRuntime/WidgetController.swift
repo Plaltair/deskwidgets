@@ -87,6 +87,7 @@ public final class WidgetController {
 
     /// Starts refreshing. Widgets without a `source` need no controller activity.
     public func start() {
+        subscribeToMacVariables()
         guard !isStarted, let source = definition.source else { return }
         isStarted = true
         observeSleep()
@@ -98,6 +99,12 @@ public final class WidgetController {
                 self?.eventOccurred()
             }
         }
+    }
+
+    /// The time variables the layout reads are kept fresh by the shared clock while the widget runs.
+    private func subscribeToMacVariables() {
+        let variables = definition.layout.macVariables
+        if !variables.isEmpty { MacClock.shared.subscribe(store, to: variables) }
     }
 
     private func startTimer(every interval: TimeInterval) {
@@ -115,6 +122,7 @@ public final class WidgetController {
 
     /// Stops the timer and cancels a run in progress (its processes are killed).
     public func stop() {
+        MacClock.shared.unsubscribe(store)
         isStarted = false
         timer?.cancel()
         timer = nil

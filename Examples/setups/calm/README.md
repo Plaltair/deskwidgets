@@ -28,4 +28,4 @@ Four widgets that share one look, built only from what DeskWidgets already has (
 
 Open any file and change a few lines: `offset` to move things, the `colors` of a `gradient`, `font.size`, the ring colors. For a light desktop, change `theme: dark` to `light` and the white text and glass colors to dark ones (`#000000B3`). The files are plain YAML: see [components](../../../docs/components.md).
 
-The widgets reuse the scripts of the example widgets (`clock.sh`, `system.sh`, `slideshow.sh`, `now-playing.sh`); the installer copies them. Existing files are never overwritten. To remove the setup, delete the `calm-*` folders from `~/.config/deskwidgets/widgets/`.
+The widgets reuse the scripts of the example widgets (`system.sh`, `slideshow.sh`, `now-playing.sh`; the clock needs none: it reads `mac.time` and `mac.hour`); the installer copies them. Existing files are never overwritten. To remove the setup, delete the `calm-*` folders from `~/.config/deskwidgets/widgets/`.

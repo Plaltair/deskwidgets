@@ -86,6 +86,10 @@ struct Reader {
         do { _ = try Template.parse(s) } catch let e as TemplateError {
             throw error("invalid template in \(what): \(e.message)", at: node)
         }
+        if let name = Template.macVariables(in: s).unknown.first {
+            let all = MacVariable.allCases.map(\.path).joined(separator: ", ")
+            throw error("unknown variable 'mac.\(name)' in \(what) (available: \(all))", at: node)
+        }
         return s
     }
 
@@ -261,7 +265,7 @@ struct Reader {
 
     // MARK: Layout
 
-    private static let styleKeys = ["padding", "background", "width", "height", "opacity", "shadow"]
+    private static let styleKeys = ["padding", "background", "width", "height", "opacity", "shadow", "rotate", "visible"]
 
     func layout(_ node: Node) throws -> LayoutNode {
         guard let map = node.mapping, let typeNode = map["type"] else {
@@ -356,6 +360,18 @@ struct Reader {
                 color: try m["color"].map { try color($0, "color") }
             )), style: try styleSpec(m))
 
+        case "shape":
+            let m = try mapping(node, type, allowed: ["type", "shape", "fill", "stroke", "line_width", "radius"] + style)
+            let kind = try m["shape"].map { try enumValue($0, "shape", as: ShapeKind.self) } ?? .rect
+            if let r = m["radius"], kind != .rect { throw error("radius only applies to a rect shape", at: r) }
+            return LayoutNode(.shape(ShapeSpec(
+                shape: kind,
+                fill: try m["fill"].map { try color($0, "fill") },
+                stroke: try m["stroke"].map { try color($0, "stroke") },
+                lineWidth: try m["line_width"].map { try double($0, "line_width", min: 0) } ?? 1,
+                radius: try m["radius"].map { try double($0, "radius", min: 0) } ?? 0
+            )), style: try styleSpec(m))
+
         case "sparkline":
             let m = try mapping(node, type, allowed: ["type", "values", "value", "points", "min", "max", "color",
                                                       "line_width", "fill"] + style)
@@ -388,13 +404,25 @@ struct Reader {
             )), style: try styleSpec(m))
 
         case "list":
-            let m = try mapping(node, type, allowed: ["type", "items", "limit", "spacing", "item"] + style)
-            guard let itemsNode = m["items"] else { throw error("list is missing required key 'items'", at: node) }
+            let m = try mapping(node, type, allowed: ["type", "items", "range", "limit", "spacing", "direction", "item"] + style)
+            if m["items"] != nil && m["range"] != nil {
+                throw error("list takes either 'items' (a list from the data) or 'range' (a number of copies), not both", at: node)
+            }
+            if m["items"] == nil && m["range"] == nil { throw error("list is missing required key 'items' (or use 'range')", at: node) }
             guard let itemNode = m["item"] else { throw error("list is missing required key 'item' (the layout of one entry)", at: node) }
+            var range: Int?
+            if let r = m["range"] {
+                let count = try int(r, "range", min: 1)
+                guard count <= ListSpec.maxRange else { throw error("range must be at most \(ListSpec.maxRange)", at: r) }
+                if let l = m["limit"] { throw error("limit does not apply with range", at: l) }
+                range = count
+            }
             return LayoutNode(.list(ListSpec(
-                items: try templated(itemsNode, "items"),
+                items: try m["items"].map { try templated($0, "items") } ?? "",
+                range: range,
                 limit: try m["limit"].map { try int($0, "limit", min: 1) } ?? 10,
                 spacing: try m["spacing"].map { try double($0, "spacing", min: 0) },
+                direction: try m["direction"].map { try enumValue($0, "direction", as: ListDirection.self) } ?? .column,
                 item: try layout(itemNode)
             )), style: try styleSpec(m))
 
@@ -494,7 +522,7 @@ struct Reader {
                               style: try styleSpec(m))
 
         default:
-            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, sparkline, list, button, field, folder, console, spacer"
+            let known = "vstack, hstack, zstack, text, icon, image, bar, gauge, shape, sparkline, list, button, field, folder, console, spacer"
             throw error("unknown component type '\(type)' (available: \(known))", at: typeNode)
         }
     }
@@ -591,7 +619,29 @@ struct Reader {
             width: try m["width"].map { try double($0, "width", min: 0) },
             height: try m["height"].map { try double($0, "height", min: 0) },
             opacity: try m["opacity"].map { try double($0, "opacity", min: 0, max: 1) } ?? 1,
-            shadow: try m["shadow"].map(shadow)
+            shadow: try m["shadow"].map(shadow),
+            rotate: try m["rotate"].map(rotation),
+            visible: try m["visible"].map { try templated($0, "visible") }
+        )
+    }
+
+    func rotation(_ node: Node) throws -> RotationSpec {
+        let m = try mapping(node, "rotate", allowed: ["angle", "clock", "timezone"])
+        if m["angle"] != nil && m["clock"] != nil {
+            throw error("rotate takes either 'angle' or 'clock', not both", at: node)
+        }
+        if m["angle"] == nil && m["clock"] == nil {
+            throw error("rotate needs 'angle' (degrees, may be a template) or 'clock' (hour, minute or second)", at: node)
+        }
+        if let z = m["timezone"] {
+            if m["clock"] == nil { throw error("timezone only applies with 'clock'", at: z) }
+            let id = try string(z, "rotate.timezone")
+            if TimeZone(identifier: id) == nil { throw error("unknown time zone '\(id)' (use a name like Europe/Rome)", at: z) }
+        }
+        return RotationSpec(
+            angle: try m["angle"].map { try templated($0, "rotate.angle") },
+            clock: try m["clock"].map { try enumValue($0, "rotate.clock", as: ClockHand.self) },
+            timezone: try m["timezone"].map { try string($0, "rotate.timezone") }
         )
     }
 

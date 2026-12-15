@@ -41,6 +41,7 @@ struct ElementInspector: View {
         case .bar(let s): bar(bind(s) { .bar($0) })
         case .gauge(let s): gauge(bind(s) { .gauge($0) })
         case .sparkline(let s): chart(bind(s) { .sparkline($0) })
+        case .shape(let s): shape(bind(s) { .shape($0) })
         case .button(let s): ButtonSettings(spec: bind(s) { .button($0) }, source: model.elementData)
         case .field(let s): field(bind(s) { .field($0) })
         case .folder(let s): folder(bind(s) { .folder($0) })
@@ -60,16 +61,25 @@ struct ElementInspector: View {
     @ViewBuilder private func text(_ spec: Binding<TextSpec>) -> some View {
         TextField(L("Text"), text: spec.value, axis: .vertical).lineLimit(1...4)
         let readable = model.availableFields.filter(\.isReadable)
-        if !readable.isEmpty {
-            Menu(L("Insert a value")) {
-                ForEach(readable) { field in
-                    Button(field.title) {
-                        let current = spec.wrappedValue.value
-                        // The placeholder of a new element is replaced, anything else is kept.
-                        spec.wrappedValue.value = current == L("Text") || current.isEmpty ? field.text : "\(current) \(field.text)"
+        Menu(L("Insert a value")) {
+            // The placeholder of a new element is replaced, anything else is kept.
+            let insert = { (text: String) in
+                let current = spec.wrappedValue.value
+                spec.wrappedValue.value = current == L("Text") || current.isEmpty ? text : "\(current) \(text)"
+            }
+            ForEach(readable) { field in
+                Button(field.title) { insert(field.text) }
+            }
+            if !readable.isEmpty { Divider() }
+            Section(L("From DeskWidgets, no script needed")) {
+                ForEach(MacVariable.allCases.filter(\.isCheap)) { variable in
+                    ForEach(variable.examples) { example in
+                        Button(example.title) { insert(example.template) }
                     }
                 }
             }
+            Divider()
+            Button(L("All variables…")) { VariablesWindowController.shared.show() }
         }
         number(L("Text size"), spec.font.size, in: 8...96)
         Picker(L("Weight"), selection: spec.font.weight) {
@@ -125,6 +135,18 @@ struct ElementInspector: View {
         Toggle(L("Shade under the line"), isOn: spec.fill)
         number(L("Line thickness"), spec.lineWidth, in: 0.5...6)
         ColorSetting(color: spec.color)
+    }
+
+    @ViewBuilder private func shape(_ spec: Binding<ShapeSpec>) -> some View {
+        Picker(L("Shape"), selection: spec.shape) {
+            Text(L("Rectangle")).tag(ShapeKind.rect)
+            Text(L("Circle")).tag(ShapeKind.circle)
+            Text(L("Capsule")).tag(ShapeKind.capsule)
+        }
+        if spec.wrappedValue.shape == .rect { number(L("Corner radius"), spec.radius, in: 0...60) }
+        ColorSetting(title: L("Fill"), color: spec.fill)
+        ColorSetting(title: L("Outline"), color: spec.stroke)
+        if spec.wrappedValue.stroke != nil { number(L("Outline thickness"), spec.lineWidth, in: 0.5...10) }
     }
 
     @ViewBuilder private func field(_ spec: Binding<FieldSpec>) -> some View {
@@ -222,7 +244,10 @@ struct ElementInspector: View {
     }
 
     @ViewBuilder private func list(_ spec: Binding<ListSpec>) -> some View {
-        if let fields = model.elementData?.listFields, !fields.isEmpty {
+        if let range = spec.wrappedValue.range {
+            Stepper(L("Repeat %lld times", range), value: Binding(get: { range }, set: { spec.wrappedValue.range = $0 }),
+                    in: 1...ListSpec.maxRange)
+        } else if let fields = model.elementData?.listFields, !fields.isEmpty {
             Picker(L("Entries"), selection: spec.items) {
                 ForEach(fields) { Text($0.title).tag($0.value) }
                 if !fields.contains(where: { $0.value == spec.wrappedValue.items }) {
@@ -230,7 +255,9 @@ struct ElementInspector: View {
                 }
             }
         }
-        Stepper(L("Show at most %lld", spec.wrappedValue.limit), value: spec.limit, in: 1...20)
+        if spec.wrappedValue.range == nil {
+            Stepper(L("Show at most %lld", spec.wrappedValue.limit), value: spec.limit, in: 1...20)
+        }
         Text(L("Select the element inside to change how each entry looks.")).font(.caption).foregroundStyle(.secondary)
     }
 
@@ -334,12 +361,13 @@ private struct NumberValuePicker: View {
 
 /// Picks a color by name, or a custom one.
 private struct ColorSetting: View {
+    var title = L("Color")
     @Binding var color: ColorValue?
 
     private enum Choice: Hashable { case standard, primary, secondary, accent, custom, data }
 
     var body: some View {
-        Picker(L("Color"), selection: choice) {
+        Picker(title, selection: choice) {
             Text(L("Default")).tag(Choice.standard)
             Text(L("Text")).tag(Choice.primary)
             Text(L("Faded")).tag(Choice.secondary)

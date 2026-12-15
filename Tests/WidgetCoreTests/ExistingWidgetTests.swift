@@ -25,12 +25,12 @@ final class ExistingWidgetTests: XCTestCase {
     // MARK: Which files can be written over
 
     func testAFileTheEditorWroteCanBeWrittenOver() throws {
-        XCTAssertTrue(WidgetInstaller.isAsTheEditorWroteIt(try install("clock")))
+        XCTAssertTrue(WidgetInstaller.isAsTheEditorWroteIt(try install("battery")))
     }
 
     func testATouchedOrHandWrittenFileCannot() throws {
-        let file = try install("clock")
-        try (try read("clock/widget.yaml") + "# my note\n").write(to: file, atomically: true, encoding: .utf8)
+        let file = try install("battery")
+        try (try read("battery/widget.yaml") + "# my note\n").write(to: file, atomically: true, encoding: .utf8)
         XCTAssertFalse(WidgetInstaller.isAsTheEditorWroteIt(file))
         try "name: a\nlayout: { type: text, value: x }\n".write(to: file, atomically: true, encoding: .utf8)
         XCTAssertFalse(WidgetInstaller.isAsTheEditorWroteIt(file))
@@ -39,14 +39,14 @@ final class ExistingWidgetTests: XCTestCase {
     // MARK: Saving changes
 
     func testSavingKeepsTheScriptsThatAreThere() throws {
-        let file = try install("clock")
+        let file = try install("battery")
         let mine = "#!/bin/sh\n# mine\n"
-        try mine.write(to: folder.appendingPathComponent("clock/scripts/clock.sh"), atomically: true, encoding: .utf8)
+        try mine.write(to: folder.appendingPathComponent("battery/scripts/battery.sh"), atomically: true, encoding: .utf8)
         var definition = try WidgetParser.parse(file: file)
         definition.offset = Offset(x: -1, y: 2)
         try WidgetInstaller.save(definition, to: file, overwriting: true)
         XCTAssertEqual(try WidgetParser.parse(file: file), definition)
-        XCTAssertEqual(try read("clock/scripts/clock.sh"), mine)
+        XCTAssertEqual(try read("battery/scripts/battery.sh"), mine)
         XCTAssertTrue(WidgetInstaller.isAsTheEditorWroteIt(file))
     }
 
@@ -61,24 +61,24 @@ final class ExistingWidgetTests: XCTestCase {
     }
 
     func testAButtonAddedWhileEditingGetsItsScript() throws {
-        let file = try install("clock")
+        let file = try install("battery")
         var definition = try WidgetParser.parse(file: file)
         let next = try XCTUnwrap(DataCatalog.source("now-playing")?.actions.first)
         definition.layout.insert(LayoutNode(.button(ButtonSpec(label: "Next", action: next.buttonAction))), at: [])
         try WidgetInstaller.save(definition, to: file, overwriting: true)
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: folder.appendingPathComponent("clock/scripts/music-control.sh").path))
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: folder.appendingPathComponent("battery/scripts/music-control.sh").path))
     }
 
     func testSavingACopyLeavesTheOriginalAlone() throws {
-        let original = try install("clock")
-        let before = try read("clock/widget.yaml")
+        let original = try install("battery")
+        let before = try read("battery/widget.yaml")
         var definition = try WidgetParser.parse(file: original)
-        definition.name = "clock2"
-        let copy = try WidgetInstaller.prepareCopy(of: original, named: "clock2")
-        XCTAssertEqual(WidgetLayout.label(copy), "clock2/widget.yaml")
-        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("clock2/scripts/clock.sh").path))
+        definition.name = "battery2"
+        let copy = try WidgetInstaller.prepareCopy(of: original, named: "battery2")
+        XCTAssertEqual(WidgetLayout.label(copy), "battery2/widget.yaml")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("battery2/scripts/battery.sh").path))
         try WidgetInstaller.save(definition, to: copy, overwriting: false)
-        XCTAssertEqual(try read("clock/widget.yaml"), before)
+        XCTAssertEqual(try read("battery/widget.yaml"), before)
         XCTAssertThrowsError(try WidgetInstaller.save(definition, to: copy, overwriting: false))
     }
 
@@ -95,9 +95,9 @@ final class ExistingWidgetTests: XCTestCase {
     }
 
     func testAnEditedScriptIsNotRecognized() throws {
-        _ = try install("clock")
-        let script = folder.appendingPathComponent("clock/scripts/clock.sh")
-        try (try read("clock/scripts/clock.sh") + "echo more\n").write(to: script, atomically: true, encoding: .utf8)
+        _ = try install("battery")
+        let script = folder.appendingPathComponent("battery/scripts/battery.sh")
+        try (try read("battery/scripts/battery.sh") + "echo more\n").write(to: script, atomically: true, encoding: .utf8)
         XCTAssertNil(DataCatalog.match(script: script))
     }
 
@@ -199,8 +199,8 @@ final class ExistingWidgetTests: XCTestCase {
     }
 
     func testAMovedEditorFileCanStillBeWrittenOver() throws {
-        let file = try install("clock")
-        try rewritten(try read("clock/widget.yaml")).write(to: file, atomically: true, encoding: .utf8)
+        let file = try install("battery")
+        try rewritten(try read("battery/widget.yaml")).write(to: file, atomically: true, encoding: .utf8)
         XCTAssertTrue(WidgetInstaller.isAsTheEditorWroteIt(file))
     }
 

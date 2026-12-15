@@ -331,6 +331,17 @@
         }
       }
     },
+    "Variables": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variables"
+          }
+        }
+      }
+    },
     "Widget Diagnostics": {
       "extractionState": "manual",
       "localizations": {

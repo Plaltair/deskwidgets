@@ -117,6 +117,15 @@ public enum WidgetWriter {
             if let c = s.color { map.add("color", color(c)) }
             if let label = s.label { map.add("label", text(label)) }
 
+        case .shape(let s):
+            let standard = ShapeSpec()
+            map.add("type", text("shape"))
+            if s.shape != standard.shape { map.add("shape", text(s.shape.rawValue)) }
+            if let c = s.fill { map.add("fill", color(c)) }
+            if let c = s.stroke { map.add("stroke", color(c)) }
+            if s.lineWidth != standard.lineWidth { map.add("line_width", number(s.lineWidth)) }
+            if s.radius != standard.radius { map.add("radius", number(s.radius)) }
+
         case .sparkline(let s):
             let standard = SparklineSpec()
             map.add("type", text("sparkline"))
@@ -133,8 +142,9 @@ public enum WidgetWriter {
 
         case .list(let s):
             map.add("type", text("list"))
-            map.add("items", text(s.items))
-            if s.limit != ListSpec(items: s.items, item: s.item).limit { map.add("limit", number(Double(s.limit))) }
+            if let range = s.range { map.add("range", number(Double(range))) } else { map.add("items", text(s.items)) }
+            if s.range == nil, s.limit != ListSpec(items: s.items, item: s.item).limit { map.add("limit", number(Double(s.limit))) }
+            if s.direction != .column { map.add("direction", text(s.direction.rawValue)) }
             if let spacing = s.spacing { map.add("spacing", number(spacing)) }
             children.append(("item", layout(s.item)))
 
@@ -216,6 +226,16 @@ public enum WidgetWriter {
         if let background = style.background { map.add("background", self.background(background)) }
         if style.opacity != 1 { map.add("opacity", number(style.opacity)) }
         if let shadow = style.shadow { map.add("shadow", self.shadow(shadow)) }
+        if let rotate = style.rotate { map.add("rotate", self.rotation(rotate)) }
+        if let visible = style.visible { map.add("visible", text(visible)) }
+    }
+
+    private static func rotation(_ r: RotationSpec) -> Node {
+        var map = Fields()
+        if let angle = r.angle { map.add("angle", text(angle)) }
+        if let clock = r.clock { map.add("clock", text(clock.rawValue)) }
+        if let zone = r.timezone { map.add("timezone", text(zone)) }
+        return map.node
     }
 
     private static func padding(_ p: Insets) -> Node {

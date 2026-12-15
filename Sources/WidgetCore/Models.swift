@@ -139,6 +139,7 @@ public struct LayoutNode: Equatable, Sendable {
         case folder(FolderSpec)
         case console(ConsoleSpec)
         case sparkline(SparklineSpec)
+        case shape(ShapeSpec)
         case list(ListSpec)
         case spacer(minLength: Double?)
     }
@@ -225,17 +226,29 @@ public struct SparklineSpec: Equatable, Sendable {
 
 /// One copy of `item` for each entry of a list in the data. Inside `item`, templates can use
 /// `item` (the entry), `index` (0, 1, 2…) and `number` (1, 2, 3…).
+///
+/// With `range` instead of `items`, the list needs no data: it repeats `item` that many times, with
+/// `index` from 0 and `number` from 1 (a clock face is 60 ticks and 12 numbers this way).
 public struct ListSpec: Equatable, Sendable {
-    /// Template that gives a list (`"{{ events }}"`).
+    public static let maxRange = 120
+    /// Template that gives a list (`"{{ events }}"`). Empty when `range` is used.
     public var items: String
+    /// Repeats `item` this many times instead of reading `items`.
+    public var range: Int?
     /// How many entries at most are shown.
     public var limit: Int
     public var spacing: Double?
+    public var direction: ListDirection
     public var item: LayoutNode
-    public init(items: String, limit: Int = 10, spacing: Double? = nil, item: LayoutNode) {
-        self.items = items; self.limit = limit; self.spacing = spacing; self.item = item
+    public init(items: String, range: Int? = nil, limit: Int = 10, spacing: Double? = nil,
+                direction: ListDirection = .column, item: LayoutNode) {
+        self.items = items; self.range = range; self.limit = limit; self.spacing = spacing
+        self.direction = direction; self.item = item
     }
 }
+
+/// How a list lays its entries out: one under the other, side by side, or on top of each other.
+public enum ListDirection: String, CaseIterable, Sendable { case column, row, layers }
 
 public enum ImageFit: String, CaseIterable, Sendable { case fit, fill }
 
@@ -286,6 +299,57 @@ public struct IconSpec: Equatable, Sendable {
     }
 }
 
+public enum ShapeKind: String, CaseIterable, Sendable { case rect, circle, capsule }
+
+/// A plain shape: a rectangle (with rounded corners if `radius` says so), a circle or a capsule.
+/// It fills the room it is given, so set `width` and `height`.
+public struct ShapeSpec: Equatable, Sendable {
+    public var shape: ShapeKind
+    /// Inside color. With neither `fill` nor `stroke`, the shape is filled with the primary color.
+    public var fill: ColorValue?
+    /// Outline color, drawn inside the shape's edge.
+    public var stroke: ColorValue?
+    public var lineWidth: Double
+    /// Corner radius of a `rect`.
+    public var radius: Double
+    public init(shape: ShapeKind = .rect, fill: ColorValue? = nil, stroke: ColorValue? = nil,
+                lineWidth: Double = 1, radius: Double = 0) {
+        self.shape = shape; self.fill = fill; self.stroke = stroke; self.lineWidth = lineWidth; self.radius = radius
+    }
+}
+
+/// The hand of a clock that a rotation follows.
+public enum ClockHand: String, CaseIterable, Sendable { case hour, minute, second }
+
+/// Turns a component around its center. Angles are in degrees, clockwise from the upright position.
+///
+/// The angle is either `angle` (a number or a template, so data can drive it) or `clock`: the engine
+/// reads the time of the Mac itself and moves the component once a minute (once a second for `second`),
+/// with no script. The turn does not change the room the component takes in the layout.
+public struct RotationSpec: Equatable, Sendable {
+    public var angle: String?
+    public var clock: ClockHand?
+    /// Time zone identifier (`Europe/Rome`) for `clock`; the Mac's own when `nil`.
+    public var timezone: String?
+    public init(angle: String? = nil, clock: ClockHand? = nil, timezone: String? = nil) {
+        self.angle = angle; self.clock = clock; self.timezone = timezone
+    }
+
+    /// The angle of `hand` at `date`. Hour and minute hands include the smaller units, the second hand
+    /// moves in whole seconds like the one of the system clock.
+    public static func clockAngle(_ hand: ClockHand, at date: Date, in zone: TimeZone = .current) -> Double {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let c = calendar.dateComponents([.hour, .minute, .second], from: date)
+        let h = Double((c.hour ?? 0) % 12), m = Double(c.minute ?? 0), s = Double(c.second ?? 0)
+        switch hand {
+        case .hour: return (h + m / 60 + s / 3600) * 30
+        case .minute: return (m + s / 60) * 6
+        case .second: return s * 6
+        }
+    }
+}
+
 public struct BarSpec: Equatable, Sendable {
     /// Raw string, may contain `{{ }}` templates.
     public var value: String
@@ -310,9 +374,16 @@ public struct Style: Equatable, Sendable {
     public var opacity: Double
     /// A soft shadow behind whatever the component draws (the letters of a `text`, a picture, a background).
     public var shadow: ShadowSpec?
+    /// Turns the component around its center.
+    public var rotate: RotationSpec?
+    /// A template: the component is left out of the layout (and takes no room) when it is not true.
+    public var visible: String?
     public init(padding: Insets = .zero, background: BackgroundSpec? = nil,
-                width: Double? = nil, height: Double? = nil, opacity: Double = 1, shadow: ShadowSpec? = nil) {
+                width: Double? = nil, height: Double? = nil, opacity: Double = 1, shadow: ShadowSpec? = nil,
+                rotate: RotationSpec? = nil, visible: String? = nil) {
         self.shadow = shadow
+        self.rotate = rotate
+        self.visible = visible
         self.padding = padding
         self.background = background
         self.width = width
@@ -628,6 +699,20 @@ extension LayoutNode {
 
     /// Whether the widget needs the mouse (and the keyboard): a button, a text field, a folder or a console.
     public var isInteractive: Bool { !buttons.isEmpty || !fields.isEmpty || !folders.isEmpty || !consoles.isEmpty }
+
+    /// Whether the widget changes with the time of the Mac, with no data script: something turns with
+    /// `rotate: { clock: … }`, or a template reads `mac.time`.
+    public var followsTheClock: Bool { turnsWithTheClock || !macVariables.isEmpty }
+
+    private var turnsWithTheClock: Bool {
+        if style.rotate?.clock != nil { return true }
+        switch kind {
+        case .vstack(let s), .hstack(let s): return s.children.contains(where: \.turnsWithTheClock)
+        case .zstack(let s): return s.children.contains(where: \.turnsWithTheClock)
+        case .list(let s): return s.item.turnsWithTheClock
+        default: return false
+        }
+    }
 
     /// Room a widget's window needs around the layout so no shadow is cut off at its edge.
     /// A shadow inside a component with enough `padding` needs nothing extra: the padding is subtracted.

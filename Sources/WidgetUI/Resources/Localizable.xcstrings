@@ -386,6 +386,28 @@
         }
       }
     },
+    "All variables…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All variables…"
+          }
+        }
+      }
+    },
+    "Almost free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almost free"
+          }
+        }
+      }
+    },
     "Also on": {
       "extractionState": "manual",
       "localizations": {
@@ -694,6 +716,17 @@
         }
       }
     },
+    "Capsule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capsule"
+          }
+        }
+      }
+    },
     "Center": {
       "extractionState": "manual",
       "localizations": {
@@ -837,6 +870,17 @@
         }
       }
     },
+    "Circle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circle"
+          }
+        }
+      }
+    },
     "Click opens an item. Right-click shows it in the Finder. Files are only ever copied in, never overwritten, moved or removed.": {
       "extractionState": "manual",
       "localizations": {
@@ -866,6 +910,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Click to remove it from the desktop"
+          }
+        }
+      }
+    },
+    "Collapse %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse %@"
+          }
+        }
+      }
+    },
+    "Collapse all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse all"
           }
         }
       }
@@ -903,6 +969,17 @@
         }
       }
     },
+    "Copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
     "Copies the files you drop into": {
       "extractionState": "manual",
       "localizations": {
@@ -910,6 +987,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copies the files you drop into"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
+    "Copy %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy %@"
           }
         }
       }
@@ -932,6 +1031,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copy in files dropped on it"
+          }
+        }
+      }
+    },
+    "Corner radius": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corner radius"
           }
         }
       }
@@ -1277,6 +1387,28 @@
         }
       }
     },
+    "Expand %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand %@"
+          }
+        }
+      }
+    },
+    "Expand all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand all"
+          }
+        }
+      }
+    },
     "Export Widget": {
       "extractionState": "manual",
       "localizations": {
@@ -1328,6 +1460,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Files the widget does not name, such as one a script reads"
+          }
+        }
+      }
+    },
+    "Fill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill"
           }
         }
       }
@@ -1394,6 +1537,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Folder"
+          }
+        }
+      }
+    },
+    "From DeskWidgets, no script needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From DeskWidgets, no script needed"
           }
         }
       }
@@ -2157,6 +2311,28 @@
         }
       }
     },
+    "Outline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outline"
+          }
+        }
+      }
+    },
+    "Outline thickness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outline thickness"
+          }
+        }
+      }
+    },
     "Padding": {
       "extractionState": "manual",
       "localizations": {
@@ -2164,6 +2340,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Padding"
+          }
+        }
+      }
+    },
+    "Paste a template into a Text element in the editor, or into the value of a text in the widget's file. It works in colors, visible and rotate too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste a template into a Text element in the editor, or into the value of a text in the widget's file. It works in colors, visible and rotate too."
           }
         }
       }
@@ -2245,6 +2432,17 @@
         }
       }
     },
+    "Rectangle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rectangle"
+          }
+        }
+      }
+    },
     "Redo": {
       "extractionState": "manual",
       "localizations": {
@@ -2263,6 +2461,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Redo (⇧⌘Z)"
+          }
+        }
+      }
+    },
+    "Redraws the widget every second": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redraws the widget every second"
           }
         }
       }
@@ -2307,6 +2516,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove from Desktop"
+          }
+        }
+      }
+    },
+    "Repeat %lld times": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat %lld times"
           }
         }
       }
@@ -2527,6 +2747,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shade under the line"
+          }
+        }
+      }
+    },
+    "Shape": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shape"
           }
         }
       }
@@ -3231,6 +3462,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Value"
+          }
+        }
+      }
+    },
+    "Values the app keeps up to date for you. Put one in a widget and it follows by itself: no script needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values the app keeps up to date for you. Put one in a widget and it follows by itself: no script needed."
+          }
+        }
+      }
+    },
+    "Variables": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variables"
+          }
+        }
+      }
+    },
+    "Variables from DeskWidgets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variables from DeskWidgets"
           }
         }
       }

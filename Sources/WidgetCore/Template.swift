@@ -186,8 +186,8 @@ private func lex(_ source: String) throws -> [Token] {
 enum ExpressionParser {
     /// Filter name → allowed argument counts.
     static let filters: [String: ClosedRange<Int>] = [
-        "round": 0...1, "int": 0...0, "default": 1...1, "date": 1...1,
-        "upper": 0...0, "lower": 0...0, "trim": 0...0, "truncate": 1...1,
+        "round": 0...1, "int": 0...0, "default": 1...1, "date": 1...2,
+        "upper": 0...0, "lower": 0...0, "trim": 0...0, "truncate": 1...1, "times": 1...1,
     ]
 
     static func parse(_ source: String) throws -> Expression {
@@ -241,6 +241,9 @@ enum ExpressionParser {
                 }
                 guard arity.contains(args.count) else {
                     throw TemplateError("filter '\(name)' takes \(arity.lowerBound == arity.upperBound ? "\(arity.lowerBound)" : "\(arity.lowerBound) to \(arity.upperBound)") argument(s)")
+                }
+                if name == "date", args.count == 2, case .literal(.string(let zone)) = args[1], TimeZone(identifier: zone) == nil {
+                    throw TemplateError("unknown time zone '\(zone)' (use a name like Europe/Rome)")
                 }
                 e = .filter(e, name: name, args: args)
             }
@@ -396,9 +399,11 @@ enum Evaluator {
             }
         case "date":
             guard let date = date(from: v) else { return .string("") }
-            let formatter = DateFormatter()
-            formatter.dateFormat = args[0].displayString
-            return .string(formatter.string(from: date))
+            let zone = args.count > 1 ? TimeZone(identifier: args[1].displayString) ?? .current : .current
+            return .string(DateFormats.string(from: date, format: args[0].displayString, zone: zone))
+        case "times":
+            guard let n = v.asNumber, let factor = args.first?.asNumber else { return v }
+            return .number(n * factor)
         case "upper": return .string(v.displayString.uppercased())
         case "lower": return .string(v.displayString.lowercased())
         case "trim": return .string(v.displayString.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -421,5 +426,24 @@ enum Evaluator {
             return ISO8601DateFormatter().date(from: s) ?? withFraction.date(from: s)
         }
         return nil
+    }
+}
+
+/// Date formatters, kept because making one costs far more than using it and a clock asks every second.
+private enum DateFormats {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var cache: [String: DateFormatter] = [:]
+
+    static func string(from date: Date, format: String, zone: TimeZone) -> String {
+        let key = "\(zone.identifier)|\(format)"
+        lock.lock()
+        defer { lock.unlock() }
+        if let formatter = cache[key] { return formatter.string(from: date) }
+        if cache.count > 64 { cache.removeAll() }
+        let formatter = DateFormatter()
+        formatter.dateFormat = format
+        formatter.timeZone = zone
+        cache[key] = formatter
+        return formatter.string(from: date)
     }
 }

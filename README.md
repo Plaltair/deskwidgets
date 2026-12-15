@@ -34,7 +34,7 @@ You can make one without writing any code: pick a template or start from a blank
 
 ### Build a widget without writing code
 
-Choose **New Widget** from the menu bar. Start from one of twenty templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
+Choose **New Widget** from the menu bar. Start from one of twenty-one templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
 
 <p align="center"><img src="docs/images/editor.gif" alt="In the editor, a few templates are tried, then a widget is built from a blank one by adding a title, the CPU load, a memory ring, a line chart and a bar, and giving it a blue background" width="1000"></p>
 
@@ -127,9 +127,9 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 
 | | |
 |---|---|
-| **Start** | Twenty templates, or a blank widget |
-| **Elements** | Text, icon, picture, progress bar, ring, line chart, list, button, text field, folder, console, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them, with undo and redo |
-| **Data** | Date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
+| **Start** | Twenty-one templates, or a blank widget |
+| **Elements** | Text, icon, shape, picture, progress bar, ring, line chart, list, button, text field, folder, console, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them, with undo and redo |
+| **Data** | Values from DeskWidgets itself (time, hour: no script), date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
 | **Your own script** | Choose **My own script…**: what it prints shows up in the same menus. The editor asks before running it |
 | **Updates** | How often the data is read, and what else reads it at once: the charger, the date, the network, the volume, a file and more |
 | **Pictures** | **Choose File…** and your photo is copied next to your widgets |
@@ -161,7 +161,7 @@ It is a ZIP with `package.yaml` (`format: 1`, and optionally `description`, `aut
 
 ## Ready-made widgets
 
-Twenty examples are included. Some of them:
+Twenty-one examples are included. Some of them:
 
 | | |
 |:---:|:---:|
@@ -171,7 +171,7 @@ Twenty examples are included. Some of them:
 | <img src="docs/images/quick-note.png" alt="A to-do list with a text field to add a task" width="240"><br>**Quick note**: type, press Return | <img src="docs/images/quick-search.png" alt="A search capsule" width="300"><br>**Quick search**: type, press Return |
 | <img src="docs/images/downloads.png" alt="The newest files of the Downloads folder with previews" width="240"><br>**Recent downloads**: a folder as a list | <img src="docs/images/folder-icons.png" alt="A folder as a grid of icons with picture previews" width="260"><br>**Folder as icons**: with previews |
 
-Also: clock, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
+Also: digital and analog clock, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
 
 ## Let an AI make your widgets
 

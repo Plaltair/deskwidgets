@@ -1,10 +1,11 @@
 # Examples
 
-Twenty widgets. Most are driven by a small script you can read in `widgets/scripts/`; four need none (`quick-search`, `downloads`, `folder-icons`, `console`).
+Twenty-one widgets. Most are driven by a small script you can read in `widgets/scripts/`; six need none (`clock`, `analog-clock`, `quick-search`, `downloads`, `folder-icons`, `console`). The two clocks read the time from DeskWidgets itself (`mac.time`, see **Variables** in the menu bar).
 
 | Widget | Shows | Needs |
 | --- | --- | --- |
-| `clock` | Time and date | nothing |
+| `clock` | Time and date, from the variables DeskWidgets provides (no script) | nothing |
+| `analog-clock` | A round clock face with hour, minute and second hands, built from shapes and `rotate` (no script) | nothing |
 | `system` | CPU and memory bars | nothing |
 | `system-gauges` | CPU and memory as circular gauges | nothing |
 | `calendar` | The current month as a grid, today highlighted | nothing |

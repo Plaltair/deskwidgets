@@ -1,13 +1,12 @@
-# Clock: time and date, driven by a tiny script (see scripts/clock.sh).
+# Clock: time and date, with no script. `mac.time` is kept up to date by DeskWidgets itself, once a
+# minute, so nothing runs and nothing is polled: this widget costs about nothing.
+# For another time zone, add its name to the filter: date('HH:mm', 'Europe/London').
+# To show the seconds, use value: "{{ mac.time | date('HH:mm') }}". That redraws the widget
+# every second and uses roughly fifty times the processor time: leave it as it is unless you need it.
 name: clock
 position: top-right
 offset: { x: -24, y: 24 }
 click_through: true
-
-source:
-  script: ./scripts/clock.sh
-  interval: 1s
-  format: json
 
 layout:
   type: vstack
@@ -17,9 +16,9 @@ layout:
   background: { material: hudWindow, radius: 14 }
   children:
     - type: text
-      value: "{{ time | date('HH:mm:ss') | default('--:--:--') }}"
+      value: "{{ mac.time | date('HH:mm') }}"
       font: { size: 34, weight: semibold, design: rounded }
     - type: text
-      value: "{{ time | date('EEEE d MMMM') }}"
+      value: "{{ mac.time | date('EEEE d MMMM') }}"
       font: { size: 13, weight: medium }
       color: secondary

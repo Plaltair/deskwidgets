@@ -79,6 +79,7 @@ struct ElementsSidebar: View {
         case .bar(let s): return describe(s.value)
         case .gauge(let s): return describe(s.value)
         case .sparkline(let s): return describe(s.value ?? s.values ?? "")
+        case .shape(let s): return s.shape.rawValue
         case .button(let s): return s.label.map(describe) ?? s.help ?? ""
         case .field(let s): return s.placeholder
         case .folder(let s): return s.path

@@ -45,10 +45,10 @@ final class AgentGuideTests: XCTestCase {
 
     func testGuideCoversEveryAnchorComponentAndFilter() {
         for anchor in WidgetAnchor.allCases { XCTAssertTrue(guide.contains("`\(anchor.rawValue)`"), anchor.rawValue) }
-        for type in ["vstack", "hstack", "zstack", "text", "icon", "bar", "gauge", "image", "sparkline", "list", "button", "spacer"] {
+        for type in ["vstack", "hstack", "zstack", "text", "icon", "bar", "gauge", "shape", "image", "sparkline", "list", "button", "spacer"] {
             XCTAssertTrue(guide.contains("| `\(type)` |"), "component \(type) missing")
         }
-        for filter in ["round", "int", "default", "date", "upper", "lower", "trim", "truncate"] {
+        for filter in ["round", "int", "default", "date", "upper", "lower", "trim", "truncate", "times"] {
             XCTAssertTrue(guide.contains(filter), "filter \(filter) missing")
         }
     }
@@ -57,7 +57,7 @@ final class AgentGuideTests: XCTestCase {
         let layouts = [
             "{ type: vstack, children: [] }", "{ type: hstack, children: [] }", "{ type: zstack, children: [] }",
             "{ type: text, value: x }", "{ type: icon, name: sun.max }", "{ type: bar, value: 5 }",
-            "{ type: gauge, value: 5 }", "{ type: image, path: a.png }", "{ type: sparkline, value: \"{{ a }}\" }", "{ type: list, items: \"{{ a }}\", item: { type: text, value: x } }", "{ type: button, label: Go, action: { refresh: true } }", "{ type: spacer }",
+            "{ type: gauge, value: 5 }", "{ type: shape, shape: circle, fill: accent, width: 8, height: 8, rotate: { clock: minute } }", "{ type: image, path: a.png }", "{ type: sparkline, value: \"{{ a }}\" }", "{ type: list, items: \"{{ a }}\", item: { type: text, value: x } }", "{ type: button, label: Go, action: { refresh: true } }", "{ type: spacer }",
         ]
         for layout in layouts { XCTAssertNil(error(for: widget(layout: layout)), layout) }
     }
@@ -85,10 +85,40 @@ final class AgentGuideTests: XCTestCase {
         XCTAssertTrue(error(for: widget(layout: "{ type: bar, value: 5, max: \"{{ m }}\" }"))?.contains("max must be a number") == true)
     }
 
+    func testRotationClaimsInTheGuideAreTrue() {
+        for rotate in ["{ angle: 45 }", "{ angle: \"{{ heading }}\" }", "{ clock: hour }", "{ clock: minute }",
+                       "{ clock: second, timezone: Europe/London }"] {
+            XCTAssertNil(error(for: widget(layout: "{ type: text, value: x, rotate: \(rotate) }")), rotate)
+        }
+        XCTAssertNotNil(error(for: widget(layout: "{ type: text, value: x, rotate: { angle: 1, clock: hour } }")))
+        XCTAssertNotNil(error(for: widget(layout: "{ type: text, value: x, rotate: { clock: day } }")))
+    }
+
+    func testRangeAndVisibleClaimsInTheGuideAreTrue() {
+        let item = "item: { type: text, value: \"{{ number }}\" }"
+        for direction in ["column", "row", "layers"] {
+            XCTAssertNil(error(for: widget(layout: "{ type: list, range: 12, direction: \(direction), \(item) }")), direction)
+        }
+        XCTAssertNil(error(for: widget(layout: "{ type: list, range: 120, \(item) }")))
+        XCTAssertNotNil(error(for: widget(layout: "{ type: list, range: 121, \(item) }")))
+        XCTAssertNotNil(error(for: widget(layout: "{ type: list, range: 3, limit: 2, \(item) }")))
+        XCTAssertNil(error(for: widget(layout: "{ type: text, value: x, visible: \"{{ w5[0] }}\" }")))
+        XCTAssertNil(error(for: widget(layout: "{ type: text, value: x, rotate: { angle: \"{{ number | times(30) }}\" } }")))
+    }
+
+    func testMacVariablesTheGuideNamesExistAndNothingElseIsAccepted() {
+        for variable in MacVariable.allCases {
+            XCTAssertTrue(guide.contains("`\(variable.path)`"), "\(variable.path) missing from the guide")
+            XCTAssertNil(error(for: widget(layout: "{ type: text, value: \"{{ \(variable.path) | date('HH:mm') }}\" }")), variable.path)
+        }
+        XCTAssertNil(error(for: widget(layout: "{ type: text, value: \"{{ mac.time | date('HH:mm', 'Asia/Tokyo') }}\" }")))
+        XCTAssertTrue(error(for: widget(layout: "{ type: text, value: \"{{ mac.cpu }}\" }"))?.contains("unknown variable 'mac.cpu'") == true)
+    }
+
     func testDocumentedTemplateSyntaxIsAccepted() {
         for expr in ["cpu.percent", "items[0]", "cpu['name']", "a > 1 ? 'x' : 'y'", "a ? 'x' : b ? 'y' : 'z'",
                      "(a | round(0)) == 3", "v | round(1)", "t | date('HH:mm') | default('--')", "a && !b || c",
-                     "v | int", "s | upper | trim | truncate(5)", "s | lower"] {
+                     "v | int", "s | upper | trim | truncate(5)", "s | lower", "n | times(30)", "n | times(-6)"] {
             XCTAssertNil(error(for: widget(layout: "{ type: text, value: \"{{ \(expr) }}\" }")), expr)
         }
     }
@@ -156,6 +186,18 @@ final class AgentGuideTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(links.count, 5)
         for link in links {
             XCTAssertTrue(FileManager.default.fileExists(atPath: Self.root.appendingPathComponent(link).path), link)
+        }
+    }
+
+    /// A new `MacVariable` must be described where people and agents look: the guide's table,
+    /// the components page and the guide for scripts' templates. The Variables window builds itself from the enum.
+    func testEveryGlobalVariableIsDocumented() throws {
+        let components = try String(contentsOf: Self.root.appendingPathComponent("docs/components.md"), encoding: .utf8)
+        let scripts = try String(contentsOf: Self.root.appendingPathComponent("docs/writing-scripts.md"), encoding: .utf8)
+        for variable in MacVariable.allCases {
+            XCTAssertTrue(guide.contains("| `\(variable.path)` |"), "\(variable.path) is missing from the table in docs/AGENT_GUIDE.md")
+            XCTAssertTrue(components.contains("`\(variable.path)`"), "\(variable.path) is missing from docs/components.md")
+            XCTAssertTrue(scripts.contains("`\(variable.path)`"), "\(variable.path) is missing from docs/writing-scripts.md")
         }
     }
 }

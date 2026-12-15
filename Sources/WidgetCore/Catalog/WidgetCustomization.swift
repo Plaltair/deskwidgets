@@ -162,6 +162,10 @@ extension LayoutNode {
             case .button(var spec):
                 spec.size = s(spec.size)
                 node.kind = .button(spec)
+            case .shape(var spec):
+                spec.lineWidth = s(spec.lineWidth)
+                spec.radius = s(spec.radius)
+                node.kind = .shape(spec)
             case .folder:
                 break
             case .console(var spec):

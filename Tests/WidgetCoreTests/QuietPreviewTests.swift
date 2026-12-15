@@ -12,7 +12,6 @@ final class QuietPreviewTests: XCTestCase {
     }
 
     func testBundledScriptsThatStayOnTheMacRun() throws {
-        XCTAssertTrue(try canPreview("clock"))
         XCTAssertTrue(try canPreview("battery"))
     }
 

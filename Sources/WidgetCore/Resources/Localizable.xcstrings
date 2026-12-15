@@ -78,6 +78,17 @@
         }
       }
     },
+    "12-hour time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12-hour time"
+          }
+        }
+      }
+    },
     "25 minutes of focus, 5 of break": {
       "extractionState": "manual",
       "localizations": {
@@ -85,6 +96,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "25 minutes of focus, 5 of break"
+          }
+        }
+      }
+    },
+    "A round clock face with hands": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A round clock face with hands"
           }
         }
       }
@@ -118,6 +140,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Album"
+          }
+        }
+      }
+    },
+    "Analog clock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analog clock"
           }
         }
       }
@@ -239,6 +272,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calendar"
+          }
+        }
+      }
+    },
+    "Changes every second": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes every second"
+          }
+        }
+      }
+    },
+    "Changes once a minute": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes once a minute"
+          }
+        }
+      }
+    },
+    "Changes once an hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes once an hour"
           }
         }
       }
@@ -397,6 +463,17 @@
         }
       }
     },
+    "Day or night": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day or night"
+          }
+        }
+      }
+    },
     "Description": {
       "extractionState": "manual",
       "localizations": {
@@ -536,6 +613,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "From your calendar"
+          }
+        }
+      }
+    },
+    "Greeting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greeting"
+          }
+        }
+      }
+    },
+    "Hour of the day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hour of the day"
           }
         }
       }
@@ -1101,6 +1200,17 @@
         }
       }
     },
+    "Shape": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shape"
+          }
+        }
+      }
+    },
     "Skip to the next phase": {
       "extractionState": "manual",
       "localizations": {
@@ -1288,6 +1398,28 @@
         }
       }
     },
+    "The current time, changing every second. Use it only when the seconds are shown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current time, changing every second. Use it only when the seconds are shown."
+          }
+        }
+      }
+    },
+    "The current time. Format it with the date filter to show the time, the date, the weekday, or the time in another city.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current time. Format it with the date filter to show the time, the date, the weekday, or the time in another city."
+          }
+        }
+      }
+    },
     "The description of the package cannot be read.": {
       "extractionState": "manual",
       "localizations": {
@@ -1295,6 +1427,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "The description of the package cannot be read."
+          }
+        }
+      }
+    },
+    "The hour, from 0 to 23. Good for greetings, or for showing something only by day or by night.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The hour, from 0 to 23. Good for greetings, or for showing something only by day or by night."
           }
         }
       }
@@ -1464,6 +1607,17 @@
         }
       }
     },
+    "Time in another city": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time in another city"
+          }
+        }
+      }
+    },
     "Time left": {
       "extractionState": "manual",
       "localizations": {
@@ -1482,6 +1636,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time with seconds"
+          }
+        }
+      }
+    },
+    "Time, second by second": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time, second by second"
           }
         }
       }

@@ -1,7 +1,7 @@
 # Components
 
 Every component accepts these style keys: `padding` (number, or `{ top, bottom, leading, trailing, horizontal, vertical }`),
-`background` (`{ material, color, gradient, radius }`), `width`, `height`, `opacity` (0–1), `shadow` (`{ color, radius, x, y }`).
+`background` (`{ material, color, gradient, radius }`), `width`, `height`, `opacity` (0–1), `shadow` (`{ color, radius, x, y }`), `rotate` (`{ angle }` or `{ clock }`: see Shapes and rotation), `visible` (a `{{ template }}`: the component is hidden, and takes no room, when it gives nothing, `false`, `0` or empty text).
 
 | `type` | Keys |
 |---|---|
@@ -14,7 +14,8 @@ Every component accepts these style keys: `padding` (number, or `{ top, bottom, 
 | `gauge` | `value`, `max` (default 100), `size` (diameter, default 56), `line_width` (default 6), `color`, `label` (text in the middle) |
 | `image` | `path` (a file in the widget's folder, relative to the widget file; may be a `{{ template }}`), `fit` (`fit` or `fill`), `radius`. Give it `width`/`height`, or it uses the picture's own size. With `fill` the picture covers the box and the excess is cropped. When the path changes the new picture replaces the old one with `transition`: `fade` (default), `slide`, `scale` or `none`, lasting `duration` seconds (default 0.6, at least 0.05). No animation with Reduce Motion. A missing file, or a path outside the widget's folder, shows a placeholder |
 | `sparkline` | `values` (a list of numbers from the data) **or** `value` (one number that is remembered at every refresh) with `points` (how many, default 30, 2–500), `min`, `max` (fixed ends of the scale; default: follow the data), `color`, `line_width` (default 1.5), `fill` (shade under the line). Default size 120×28; set `width`/`height` |
-| `list` | `items` (a template that gives a list), `item` (the layout of one entry), `limit` (default 10), `spacing` |
+| `shape` | `shape` (`rect` default, `circle`, `capsule`), `fill`, `stroke`, `line_width` (default 1), `radius` (corner of a `rect`). Give it `width`/`height`. See Shapes and rotation |
+| `list` | `items` (a template that gives a list) **or** `range` (repeat `item` that many times, 1–120), `item` (the layout of one entry), `limit` (default 10), `spacing`, `direction` (`column` default, `row`, `layers`: all entries on top of each other, for the ticks of a dial) |
 | `button` | `label`, `icon` (SF Symbol), `help`, `size` (default 13), `color`, `look` (`filled` or `plain`), `action` |
 | `folder` | `path` (a folder, `~` allowed, no templates), `view` (`list` default or `grid`), `sort` (`modified` default, `name`, `size`, `kind`), `limit` (default 8), `show_hidden` (default false), `columns` (grid, default 4), `detail` (list: `date` default, `size`, `none`), `drop` (`none` default or `copy`). See Folders |
 | `field` | `placeholder` (the hint, default "Type here…"), `size` (default 13), `look` (`filled` default, or `plain`: only the text), `submit` (required: `run_script` or `open_url`). See Text fields |
@@ -180,3 +181,21 @@ Inside `item`, templates see the widget's data plus three names: `item` (the ent
 `index` (0, 1, 2…) and `number` (1, 2, 3…). A `source` with `format: lines` gives `{{ lines }}`, a list of text lines, ready for `items`.
 If `items` is not a list, nothing is shown. `item` can hold any component, buttons included; a button in a list that uses `item`
 in its `open_url` opens a different address for each row. The list takes only as many rows as there are entries, up to `limit`.
+
+## Shapes and rotation
+
+A `shape` is a plain rectangle, circle or capsule with a `fill` and/or an outline (`stroke`, `line_width`). Colors can be templates.
+
+`rotate` turns any component around its center, after its size is set. Give it either an `angle` (degrees, may be a template) or a `clock`, not both:
+
+```yaml
+- { type: shape, shape: capsule, fill: white, width: 4, height: 60, rotate: { angle: 45 } }            # a fixed angle
+- { type: shape, shape: capsule, fill: white, width: 4, height: 60, rotate: { angle: "{{ angle }}" } }  # from the data
+- { type: shape, shape: capsule, fill: white, width: 4, height: 60, rotate: { clock: minute } }         # follows the Mac's time
+```
+
+`clock` is `hour`, `minute` or `second` (with an optional `timezone`, for example `Europe/London`). The hands move by themselves, with no script and no timer of ours: the hour and minute hands once a minute, the second hand once a second (it ticks; it does not sweep, because sweeping would redraw the screen 60 times a second). A `list` with `range` and `direction: layers`, each entry turned by `rotate: { angle: "{{ index | times(30) }}" }`, draws the 12 marks of a dial. The `analog-clock` example is built this way; a `zstack` with a fixed size keeps its layers centered.
+
+## Variables from DeskWidgets
+
+Templates can read `mac.time`, `mac.hour` and `mac.time_seconds`: values DeskWidgets keeps up to date, so a clock needs no script. The set is closed and read-only, and needs no permission. See the **Variables** window in the menu bar for each one, what it costs and examples you can copy. A widget with a script can use them too; `mac` is a reserved name, so a script's own `mac` key is hidden.

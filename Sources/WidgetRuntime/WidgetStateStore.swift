@@ -9,7 +9,7 @@ import WidgetCore
 @MainActor
 public final class WidgetStateStore: ObservableObject {
     /// Last successfully parsed script output.
-    @Published public private(set) var data: TemplateValue
+    @Published public private(set) var data: TemplateValue { didSet { contextCache = nil } }
     /// Message about the most recent failure, cleared by the next success. The last good `data` is kept.
     @Published public private(set) var lastError: String?
     public private(set) var lastUpdate: Date?
@@ -24,8 +24,31 @@ public final class WidgetStateStore: ObservableObject {
     /// Counts optimistic changes. A run that started before one is stale and must not be shown.
     public private(set) var optimisticEpoch = 0
 
+    /// What the engine provides under `mac` (see ``MacVariable``). Starts with the current time, so a
+    /// widget shown without a running clock (a preview) is not empty.
+    @Published public private(set) var mac: TemplateValue = .object([:]) { didSet { contextCache = nil } }
+    private var contextCache: TemplateValue?
+
     public init(data: TemplateValue = .object([:])) {
         self.data = data
+        setMacTime(at: Date(), variables: Set(MacVariable.allCases))
+    }
+
+    /// What `{{ }}` templates read: the data of the script, plus `mac`.
+    public var context: TemplateValue {
+        if let contextCache { return contextCache }
+        let merged = data.adding([MacVariable.namespace: mac])
+        contextCache = merged
+        return merged
+    }
+
+    /// Updates the time variables in `variables`. Nothing is published when the values did not change.
+    public func setMacTime(at date: Date, variables: Set<MacVariable>) {
+        var values: [String: TemplateValue] = [:]
+        if case .object(let current) = mac { values = current }
+        values.merge(MacVariable.values(at: date, for: variables)) { _, new in new }
+        let new = TemplateValue.object(values)
+        if new != mac { mac = new }
     }
 
     /// Starts remembering the numbers the layout's sparklines ask for (see ``LayoutNode/sparklineSeries``).
@@ -80,7 +103,7 @@ public final class WidgetStateStore: ObservableObject {
 
     /// Evaluates a template or literal against the current data, keeping its type.
     public func evaluate(_ raw: String) -> TemplateValue {
-        OptimisticValue.evaluate(raw, in: data)
+        OptimisticValue.evaluate(raw, in: context)
     }
 
     public func fail(_ message: String) {
@@ -89,6 +112,6 @@ public final class WidgetStateStore: ObservableObject {
 
     /// Expands `{{ }}` templates in `raw` using the current data.
     public func resolve(_ raw: String) -> String {
-        resolver.resolve(raw, context: data)
+        resolver.resolve(raw, context: context)
     }
 }

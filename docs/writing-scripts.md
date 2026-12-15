@@ -127,11 +127,14 @@ Filters:
 | `round(n)` | Rounds to `n` decimals (default 0), always printed with `n` decimals |
 | `int` | Drops the decimals |
 | `default(x)` | `x` when the value is missing or empty text |
-| `date("HH:mm")` | Formats a Unix timestamp (seconds or milliseconds) or an ISO 8601 string. Pattern letters as in [Unicode date patterns](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table) |
+| `date("HH:mm")` | Formats a Unix timestamp (seconds or milliseconds) or an ISO 8601 string. A second argument gives a time zone: `date("HH:mm", "Europe/London")`. Pattern letters as in [Unicode date patterns](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table) |
 | `upper`, `lower`, `trim` | Text case and whitespace |
 | `truncate(n)` | Cuts to `n` characters and adds `…` |
+| `times(n)` | Multiplies a number by `n` (the only arithmetic: for angles, `{{ index \| times(30) }}`) |
 
-Templates are a closed language: there is no arithmetic, assignment, function call or loop, so they cannot run code. Syntax errors are found by `deskwidgets validate`, with the line number.
+Templates are a closed language: there is no arithmetic (beyond the `times(n)` filter), assignment, function call or loop, so they cannot run code. Syntax errors are found by `deskwidgets validate`, with the line number.
+
+Besides the script's data, templates can read `mac.time`, `mac.hour` and `mac.time_seconds`, which DeskWidgets provides (no script needed for a clock; see the **Variables** window).
 
 Templates work in `text.value`, `icon.name`, `bar.value`, and in color values (`color: "{{ … }}"` must produce a color such as `#RRGGBB`).
 

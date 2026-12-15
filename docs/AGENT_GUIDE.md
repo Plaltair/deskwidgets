@@ -99,7 +99,7 @@ What templates see:
 
 ## 3. Components
 
-Every component accepts: `padding` (number or `{ top, bottom, leading, trailing, horizontal, vertical }`), `background` (`{ material, color, gradient, radius }`), `width`, `height`, `opacity` (0–1), `shadow` (`{ color, radius, x, y }`).
+Every component accepts: `padding` (number or `{ top, bottom, leading, trailing, horizontal, vertical }`), `background` (`{ material, color, gradient, radius }`), `width`, `height`, `opacity` (0–1), `shadow` (`{ color, radius, x, y }`), `rotate` and `visible` (see below).
 
 | `type` | Keys |
 |---|---|
@@ -110,9 +110,10 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 | `icon` | `name` (an SF Symbol), `size`, `weight`, `color` |
 | `bar` | `value`, `max` (default 100), `color`, `bar_height` (default 6) |
 | `gauge` | `value`, `max` (default 100), `size` (default 56), `line_width` (default 6), `color`, `label` |
+| `shape` | `shape` (`rect` default, `circle`, `capsule`), `fill`, `stroke` (outline, drawn inside the edge), `line_width` (default 1), `radius` (corners of a `rect`). It fills the room it is given, so set `width` and `height`; with neither `fill` nor `stroke` it is filled with `primary` |
 | `image` | `path` (file inside the widget's folder), `fit` (`fit` `fill`), `radius`, `transition` (`fade` default, `none`, `slide`, `scale`: how a new picture replaces the old one when `path` changes), `duration` (seconds, default 0.6) |
 | `sparkline` | `values` (list of numbers from the data) **or** `value` (one number the engine remembers at each refresh, with `points`, default 30), `min`, `max`, `color`, `line_width`, `fill`. Default size 120×28: set `width`/`height` |
-| `list` | `items` (template giving a list), `item` (layout of one entry), `limit` (default 10), `spacing` |
+| `list` | `items` (template giving a list) **or** `range` (1–120: repeats `item` that many times, no data needed), `item` (layout of one entry), `limit` (default 10, not with `range`), `spacing`, `direction` (`column` default, `row`, `layers`: on top of each other) |
 | `button` | `label`, `icon`, `help`, `size`, `color`, `look` (`filled` `plain`), `action` (see below) |
 | `folder` | `path` (folder, `~` ok, no templates), `view` (`list` `grid`), `sort` (`modified` default, `name`, `size`, `kind`), `limit` (default 8), `show_hidden`, `columns` (grid, default 4), `detail` (`date` default, `size`, `none`), `drop` (`none` default, `copy`: files dropped on the widget are copied in, never overwriting; only when the user asks for it): a view of a folder that updates by itself; click opens an item, drag takes the file out, right-click shows it in the Finder. Needs `click_through: false`; macOS asks permission for Documents, Downloads and Desktop |
 | `field` | `placeholder`, `size`, `look` (`filled` `plain`), `submit` (required): a line the user types. `{ run_script: ./scripts/x.sh }` (optional `args`, `timeout`) gets the text as its **last argument**, then the data refreshes; `{ open_url: "https://site/search?q={{ text }}" }` opens the address with the text percent-encoded in it (the site must be written out before `{{ text }}`, which appears once, with no other template) |
@@ -123,6 +124,10 @@ Every component accepts: `padding` (number or `{ top, bottom, leading, trailing,
 - Colors: `#RRGGBB`, `#RRGGBBAA`, `primary`, `secondary`, `accent`, `white`, `black`, `clear`. Not CSS names: `red` is an error.
 - `background.material`: `hudWindow popover menu sidebar headerView sheet windowBackground titlebar selection contentBackground underWindowBackground underPageBackground toolTip fullScreenUI`. **`hudWindow` is always dark.** For a light widget use `popover`, `sidebar` or `windowBackground`.
 - `shadow` (all four keys optional; `shadow: {}` is a soft dark shadow one point down) works on any component: use it on `text` placed straight on the wallpaper so it stays readable. `background.gradient` is `{ colors: [2 to 6 colors], angle }` (CSS-like degrees: `180` top to bottom, the default; `90` left to right) and is drawn over `material`/`color`, so use translucent colors (`#RRGGBBAA`) to blend with them. The window grows by itself to make room for shadows, and `position`/`offset` measure from the visible content: no extra `padding` is needed for a shadow.
+- `rotate` turns any component around its center, in degrees clockwise: `rotate: { angle: 45 }` (a number or a template such as `"{{ heading }}"`) or `rotate: { clock: hour }` (`minute`, `second`; optional `timezone: Europe/London`). With `clock` the engine reads the time of the Mac and moves the component once a minute (once a second for `second`): no script, no polling, so a clock face costs almost nothing. The turn does not change the room the component takes in the layout. To put a piece at an angle on a round face, make a square `zstack` with `alignment: top`, a fixed `width` and `height`, `rotate` it, and put the piece inside: it sits at the top edge and swings around the center. A hand is the same square holding a long thin `shape` with `padding: { top: … }` so it starts at the center. Turn text back upright with a second `rotate` of the opposite angle on the text. `Examples/widgets/analog-clock.yaml` is a whole clock made this way.
+- `visible` is a template: the component is left out of the layout, and takes no room, when it is not true. A missing or empty value is false, so `visible: "{{ w5[0] }}"` hides a row whose first cell is empty. Use it to drop rows or pieces the data does not fill (a calendar of four weeks is shorter than one of six).
+- `list` with `range: 12` needs no data: inside `item`, `{{ index }}` counts from 0 and `{{ number }}` from 1. With `direction: layers` the copies sit on top of each other, which is how ticks and numbers go around a dial: `rotate: { angle: "{{ number | times(30) }}" }`.
+- A `zstack` with a fixed `width`/`height` keeps its layers where its `alignment` says (`top`, `bottom-trailing`, …), not in the middle.
 - `children` is a list of components. `layout` itself is one component, so wrap several in a `vstack`.
 - `max` on `bar`/`gauge` is a plain number, never a template.
 - `bar.value` and `gauge.value` are templates; `bar` and `gauge` animate unless the user turned on Reduce Motion.
@@ -148,7 +153,7 @@ Optional `optimistic: { name: value }` on a `run_script` button changes data val
 
 A button needs a `label` or an `icon`; an icon-only button also needs `help` (tooltip and VoiceOver text). There is **no** action that runs a command line or `shell:`: if the user wants something done, put it in a script in the widget's folder and call it with `run_script`. A button script is a script like any other (section 5), and the same safety rules apply (section 9). Only one runs at a time.
 
-**Where templates are allowed:** `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `sparkline.value`, `sparkline.values`, `list.items`, `image.path`, `button.label`, `button.icon`, `open_url`, `shadow.color`, `gradient` colors and any other color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
+**Where templates are allowed (and `mac.*` works in all of them):** `visible`, `text.value`, `icon.name`, `bar.value`, `gauge.value`, `gauge.label`, `rotate.angle`, `sparkline.value`, `sparkline.values`, `list.items`, `image.path`, `button.label`, `button.icon`, `open_url`, `shadow.color`, `gradient` colors and any other color. Nowhere else: `width`, `spacing`, `font.size`, `max` and `position` are literals.
 
 ## 4. Templates
 
@@ -164,11 +169,21 @@ A button needs a `label` or an `icon`; an icon-only button also needs `help` (to
 | Filters | `{{ value \| round(1) }}`; chain with more `\|` |
 | Grouping | `( ... )` |
 
-Filters: `round(n)` · `int` · `default(x)` · `date("HH:mm")` (Unix seconds, milliseconds or ISO 8601) · `upper` · `lower` · `trim` · `truncate(n)`.
+Filters: `round(n)` · `int` · `default(x)` · `date("HH:mm")` or `date("HH:mm", "Europe/London")` (Unix seconds, milliseconds or ISO 8601; the optional second argument is a time zone name) · `upper` · `lower` · `trim` · `truncate(n)` · `times(n)` (multiplies: `{{ number | times(30) }}`, `{{ index | times(-6) }}`).
 
-**There is no arithmetic.** `{{ a + b }}`, `{{ x * 100 }}`, function calls, loops, assignments and string concatenation with `+` do not exist. Do the math in the script and print the finished value. To join text, put several templates in one string: `"{{ used }} / {{ total }} GB"`.
+**There is almost no arithmetic.** The only operation is the `times(n)` filter. `{{ a + b }}`, `{{ x * 100 }}`, function calls, loops, assignments and string concatenation with `+` do not exist. Do the math in the script and print the finished value. To join text, put several templates in one string: `"{{ used }} / {{ total }} GB"`.
 
 Quote YAML strings that contain `{{`: `value: "{{ x }}"`.
+
+**Variables the engine provides (`mac`).** A widget that only needs the time needs **no script and no `source`**:
+
+| Variable | Is | Changes |
+|---|---|---|
+| `mac.time` | the current time, Unix seconds | once a minute, on the minute |
+| `mac.hour` | the hour of the day, 0–23, in the Mac's time zone (`{{ mac.hour < 12 ? 'Good morning' : 'Hello' }}`) | once an hour |
+| `mac.time_seconds` | the current time, Unix seconds | once a second |
+
+Use them with `date`: `{{ mac.time | date('HH:mm') }}`, `{{ mac.time | date('EEEE d MMMM') }}`, `{{ mac.time | date('HH:mm', 'Asia/Tokyo') }}` (a second clock). They work in any template (`visible`, `rotate.angle`, colors…). The engine keeps one shared timer, runs it only while a loaded widget reads one of them, and uses no process and no polling. **Pick `mac.time` unless the seconds are shown:** `mac.time_seconds` redraws the widget every second and uses roughly fifty times the processor time of a widget that changes once a minute. `mac` is a reserved name: a script cannot use it for its own data, and `mac.anything_else` is a validator error. The user can see this list, with what each gives right now and a Copy button, in the menu bar under **Variables**: point them there. For a clock face with hands, `rotate: { clock: … }` does the same job without any template.
 
 Text that looks like a number (`"37"`) compares and rounds like a number.
 
@@ -319,7 +334,7 @@ layout:
   background: { material: hudWindow, radius: 14 }
 ```
 
-Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `slideshow`, `pomodoro`, `notes`, `quick-note`, `quick-search`, `downloads`, `folder-icons`, `system-history`, `top-processes`, `network`, `photo-of-the-day`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`). `slideshow` shows a square photo frame: a script chooses the file, `image` shows `"{{ image }}"` with `fit: fill`, and `button`s step through. `pomodoro` shows state kept between runs: a small file in `$TMPDIR` that the button script writes and the data script reads, with an optimistic play/pause icon. `notes` shows a widget over the user's own text file: the data script reads it, a button script edits it (`open_path` opens it in an editor), and the list is one multi-line string so the widget shrinks when it is short. `network` computes a rate from the change of counters between two runs (previous values kept in `$TMPDIR`). `photo-of-the-day` downloads a photo next to the widget (a script may write inside the widget's folder) and shows it with `image`; it keeps a cache, works offline with the last photo, and prints the photo credit. `Examples/setups/calm/` shows a whole coordinated desktop (frosted glass = `material` plus a light `gradient`, text with `shadow`): copy its look when the user wants something pretty. `system-history` draws sparklines from numbers the engine remembers; `top-processes` is a `list` over an array the script prints. `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
+Working, tested widgets with their scripts are in `Examples/widgets/`: copy their structure (`clock`, `calendar`, `slideshow`, `pomodoro`, `notes`, `quick-note`, `quick-search`, `downloads`, `folder-icons`, `system-history`, `top-processes`, `network`, `photo-of-the-day`, `system`, `system-gauges`, `battery`, `now-playing`, `weather`, `next-event`, `analog-clock`). `slideshow` shows a square photo frame: a script chooses the file, `image` shows `"{{ image }}"` with `fit: fill`, and `button`s step through. `pomodoro` shows state kept between runs: a small file in `$TMPDIR` that the button script writes and the data script reads, with an optimistic play/pause icon. `notes` shows a widget over the user's own text file: the data script reads it, a button script edits it (`open_path` opens it in an editor), and the list is one multi-line string so the widget shrinks when it is short. `network` computes a rate from the change of counters between two runs (previous values kept in `$TMPDIR`). `photo-of-the-day` downloads a photo next to the widget (a script may write inside the widget's folder) and shows it with `image`; it keeps a cache, works offline with the last photo, and prints the photo credit. `Examples/setups/calm/` shows a whole coordinated desktop (frosted glass = `material` plus a light `gradient`, text with `shadow`): copy its look when the user wants something pretty. `system-history` draws sparklines from numbers the engine remembers; `top-processes` is a `list` over an array the script prints. `analog-clock` needs no script: shapes, `rotate`, `clock`, and `list` with `range`. `calendar` shows how to lay out a grid when templates have no loops: the script prints fixed keys (`w0[0]` … `w5[6]`) and the YAML lists every cell.
 
 ## 7. Validator messages and what they mean
 
@@ -361,7 +376,7 @@ Working, tested widgets with their scripts are in `Examples/widgets/`: copy thei
 ## 10. Do not
 
 - Invent keys, components (`html`, `chart`, `table`), actions (`shell`, `command`), filters or template syntax.
-- Use arithmetic, string `+`, or functions in `{{ }}`.
+- Use arithmetic (other than `times(n)`), string `+`, or functions in `{{ }}`.
 - Put a `{{ }}` in `max`, `width`, `font.size`, `spacing` or `position`.
 - Use CSS color names or `rgb()`.
 - Forget `export LC_ALL=C` in scripts that print decimals.

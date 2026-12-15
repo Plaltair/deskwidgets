@@ -95,6 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(action(L("Reload All"), #selector(reloadAll)))
         menu.addItem(action(L("Open Config Folder"), #selector(openConfigFolder)))
+        menu.addItem(action(L("Variables"), #selector(showVariables)))
         menu.addItem(action(L("Diagnostics"), #selector(showDiagnostics)))
         menu.addItem(.separator())
         let login = action(L("Start at Login"), #selector(toggleStartAtLogin))
@@ -222,6 +223,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         try? FileManager.default.createDirectory(at: manager.widgetsDirectory, withIntermediateDirectories: true)
         NSWorkspace.shared.open(manager.configDirectory)
     }
+
+    @objc private func showVariables() { VariablesWindowController.shared.show() }
 
     private var diagnosticsWindow: NSWindow?
 

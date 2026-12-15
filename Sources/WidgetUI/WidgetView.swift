@@ -42,7 +42,7 @@ public struct WidgetView: View {
                                     reduceMotion: reduceMotion, widgetFile: widgetFile,
                                     resolve: { store.resolve($0) }, perform: performAction,
                                     evaluate: { store.evaluate($0) },
-                                    data: store.data, series: store.series)
+                                    data: store.context, series: store.series)
         let margins = definition.layout.shadowMargins
         LayoutView(node: definition.layout, context: context)
             // Transparent room for the shadows that would otherwise be cut off at the window's edge.
@@ -55,7 +55,14 @@ struct LayoutView: View {
     let node: LayoutNode
     let context: RenderContext
 
-    var body: some View {
+    /// `visible` leaves a component out altogether, so a stack does not keep room (or spacing) for it.
+    private var isShown: Bool { node.style.visible.map { context.evaluate($0).isTruthy } ?? true }
+
+    @ViewBuilder var body: some View {
+        if isShown { shown }
+    }
+
+    private var shown: some View {
         content
             .modifier(StyleModifier(style: node.style, context: context, alignment: frameAlignment))
             // Content gets the space it needs before spacers do; otherwise a spacer in the same row
@@ -86,6 +93,9 @@ struct LayoutView: View {
             case .bottom: return Alignment(horizontal: .leading, vertical: .bottom)
             default: return .leading
             }
+        case .zstack(let spec):
+            // A fixed size keeps the layers where the stack's alignment puts them, not in the middle.
+            return spec.alignment.swiftUI
         default:
             return .center
         }
@@ -123,6 +133,8 @@ struct LayoutView: View {
             ConsoleNodeView(spec: spec, context: context)
         case .folder(let spec):
             FolderNodeView(spec: spec, context: context)
+        case .shape(let spec):
+            ShapeNodeView(spec: spec, context: context)
         case .sparkline(let spec):
             SparklineView(spec: spec, style: node.style, context: context)
         case .list(let spec):
@@ -334,6 +346,7 @@ struct StyleModifier: ViewModifier {
                                 bottom: style.padding.bottom, trailing: style.padding.trailing))
             .frame(width: style.width.map { CGFloat($0) }, height: style.height.map { CGFloat($0) }, alignment: alignment)
             .background { backgroundView }
+            .modifier(RotationModifier(spec: style.rotate, context: context))
             .opacity(style.opacity)
             .modifier(ShadowModifier(shadow: style.shadow, context: context))
     }
@@ -444,16 +457,24 @@ struct ListView: View {
     let context: RenderContext
 
     private var entries: [TemplateValue] {
-        context.evaluate(spec.items).listEntries(limit: spec.limit)
+        if let range = spec.range { return (0..<range).map { .number(Double($0)) } }
+        return context.evaluate(spec.items).listEntries(limit: spec.limit)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: spec.spacing.map { CGFloat($0) }) {
-            ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
-                LayoutView(node: spec.item,
-                           context: context.scoped(["item": entry, "index": .number(Double(index)),
-                                                    "number": .number(Double(index + 1))]))
-            }
+        let spacing = spec.spacing.map { CGFloat($0) }
+        switch spec.direction {
+        case .column: VStack(alignment: .leading, spacing: spacing) { rows }
+        case .row: HStack(spacing: spacing) { rows }
+        case .layers: ZStack { rows }
+        }
+    }
+
+    private var rows: some View {
+        ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+            LayoutView(node: spec.item,
+                       context: context.scoped(["item": entry, "index": .number(Double(index)),
+                                                "number": .number(Double(index + 1))]))
         }
     }
 }

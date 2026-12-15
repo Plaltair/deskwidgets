@@ -26,9 +26,9 @@ final class ExamplesTests: XCTestCase {
             XCTAssertTrue(names.insert(definition.name).inserted, "duplicate name \(definition.name)")
             XCTAssertEqual(SuspiciousPatternScanner.scan(try String(contentsOf: file, encoding: .utf8)).count, 0)
 
-            // A widget that only shows a folder or opens a search has no data script.
+            // A widget that only shows a folder, opens a search or follows the clock has no data script.
             guard let source = definition.source else {
-                XCTAssertTrue(definition.layout.isInteractive, "\(file.lastPathComponent) has no source and nothing to do")
+                XCTAssertTrue(definition.layout.isInteractive || definition.layout.followsTheClock, "\(file.lastPathComponent) has no source and nothing to do")
                 continue
             }
             XCTAssertGreaterThanOrEqual(source.interval, SourceSpec.minimumInterval)
@@ -564,8 +564,9 @@ final class ExamplesTests: XCTestCase {
                 let scripts = text.components(separatedBy: "./scripts/").dropFirst().map {
                     String($0.prefix { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" || $0 == "_" })
                 }
-                // a widget without a script must be one that is interactive by itself (a field or a folder)
-                if scripts.isEmpty { XCTAssertTrue(definition.layout.isInteractive, "\(name) has neither a script nor anything to use") }
+                // a widget without a script must be one that is interactive by itself (a field or a folder),
+                // or one that follows the clock
+                if scripts.isEmpty { XCTAssertTrue(definition.layout.isInteractive || definition.layout.followsTheClock, "\(name) has neither a script nor anything to use") }
                 for script in scripts {
                     XCTAssertTrue(FileManager.default.isExecutableFile(atPath: Self.widgets.appendingPathComponent("scripts/\(script)").path), script)
                 }

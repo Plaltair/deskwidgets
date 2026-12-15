@@ -5,8 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Variables from DeskWidgets itself**: templates can read `mac.time` (the time, changing once a minute), `mac.hour` (the hour of the day, once an hour) and `mac.time_seconds` (once a second), so a clock needs no script. The menu bar has a new **Variables** window that lists them, shows what each gives right now with ready-made templates (each variable is a card that opens and closes), and has a **Copy** button for every one; the editor's **Insert a value** menu offers them too. The `date` filter takes a time zone: `date('HH:mm', 'Europe/London')`. DeskWidgets keeps one shared timer for them, runs it only while a widget uses them, and starts no process.
+- **Shapes**: a new `shape` component (rectangle, circle or capsule, filled and/or outlined), also in the editor.
+- **Rotation**: any component can be turned with `rotate`, by an angle (a number or a value from the data) or by the clock (`rotate: { clock: hour | minute | second }`). The clock reads the time of your Mac and moves the piece once a minute, the second hand once a second, with no script.
+- **Repetition**: `list` takes `range: 60` instead of `items`, repeating its `item` that many times without any data (`index` from 0, `number` from 1), and `direction` (`column`, `row`, `layers`) to lay the copies out. The template filter `times(n)` multiplies, so a position becomes degrees.
+- **`visible`**: a template on any component that leaves it out of the layout, and out of the room it takes, when it is not true.
+- A new **Analog clock** example, made only of shapes and rotations. The face is drawn once; in tests it cost about 0.15 % of one processor core with the second hand and next to nothing without it.
+
 ### Changed
 
+- The **clock** example has no script any more and shows hours and minutes (`mac.time`), taking about 0.01 % of one processor core where it took about 2 % with the script. Showing the seconds is a one-line change (`mac.time_seconds`) that takes about 0.5–0.7 %. The `calm` and `studio` clocks need no script either, and their greeting reads `mac.hour`.
 - The **calendar** example now looks like the calendar widget of macOS: the month in red, the weekday initials, and today in a filled circle. The button that opened the Calendar app is gone.
 
 ## [0.4.0] - 2026-12-14

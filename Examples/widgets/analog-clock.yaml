@@ -1,0 +1,86 @@
+# An analog clock made only of shapes, rotations and repetition: no script, nothing polling.
+# The face is drawn once. The hands read the time of your Mac and turn once a minute (the second
+# hand once a second), through `rotate: { clock: ... }`.
+# A piece is placed at an angle on the face with a 140x140 square (the dial) that is turned around
+# its center and holds the piece at its top edge. `list` with `range` repeats it for every tick and
+# number, and `times` turns the position (1, 2, 3 ...) into degrees.
+name: analog-clock
+position: top-right
+offset: { x: -24, y: 24 }
+click_through: true
+
+layout:
+  type: zstack
+  width: 160
+  height: 160
+  background: { color: "#1B1A33", radius: 36 }
+  children:
+    - { type: shape, shape: circle, fill: white, width: 140, height: 140 }
+
+    # 60 small ticks, then 12 longer ones on top of every fifth
+    - type: list
+      range: 60
+      direction: layers
+      item:
+        type: zstack
+        alignment: top
+        width: 140
+        height: 140
+        rotate: { angle: "{{ index | times(6) }}" }
+        children:
+          - { type: shape, fill: "#B8B8BD", width: 1, height: 7, padding: { top: 3 } }
+    - type: list
+      range: 12
+      direction: layers
+      item:
+        type: zstack
+        alignment: top
+        width: 140
+        height: 140
+        rotate: { angle: "{{ index | times(30) }}" }
+        children:
+          - { type: shape, fill: "#1C1C1E", width: 1.8, height: 10, padding: { top: 3 } }
+
+    # the numbers: each one is turned out to its place, and the text itself is turned back upright
+    - type: list
+      range: 12
+      direction: layers
+      item:
+        type: zstack
+        alignment: top
+        width: 140
+        height: 140
+        rotate: { angle: "{{ number | times(30) }}" }
+        children:
+          - type: vstack
+            spacing: 0
+            children:
+              - { type: shape, fill: clear, width: 1, height: 14 }
+              - { type: text, value: "{{ number }}", font: { size: 17, weight: semibold, design: rounded }, color: "#1C1C1E", rotate: { angle: "{{ number | times(-30) }}" } }
+
+    # hour and minute hands: a thin capsule from the center up to its length (the padding is the gap
+    # at the top), with a short tail past the center
+    - type: zstack
+      alignment: top
+      width: 140
+      height: 140
+      rotate: { clock: hour }
+      children:
+        - { type: shape, shape: capsule, fill: "#1C1C1E", width: 5, height: 76, padding: { top: 32 } }
+    - type: zstack
+      alignment: top
+      width: 140
+      height: 140
+      rotate: { clock: minute }
+      children:
+        - { type: shape, shape: capsule, fill: "#1C1C1E", width: 3.6, height: 76, padding: { top: 14 } }
+
+    # the second hand (delete this block for a clock that moves only once a minute) and the pin
+    - type: zstack
+      alignment: top
+      width: 140
+      height: 140
+      rotate: { clock: second }
+      children:
+        - { type: shape, shape: capsule, fill: "#FF9F0A", width: 1.4, height: 82, padding: { top: 10 } }
+    - { type: shape, shape: circle, fill: white, stroke: "#FF9F0A", line_width: 2, width: 8, height: 8 }

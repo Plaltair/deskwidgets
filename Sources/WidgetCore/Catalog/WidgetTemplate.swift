@@ -20,7 +20,8 @@ public struct WidgetTemplate: Identifiable, Equatable, Sendable {
     }
 
     public static let all: [WidgetTemplate] = [
-        WidgetTemplate("clock", L("Clock"), L("Time and date"), "clock", data: "clock"),
+        WidgetTemplate("clock", L("Clock"), L("Time and date"), "clock"),
+        WidgetTemplate("analog-clock", L("Analog clock"), L("A round clock face with hands"), "clock"),
         WidgetTemplate("calendar", L("Calendar"), L("The current month"), "calendar"),
         WidgetTemplate("weather", L("Weather"), L("Current weather in your city"), "cloud.sun", data: "weather"),
         WidgetTemplate("battery", L("Battery"), L("Charge level and time left"), "battery.75", data: "battery"),
