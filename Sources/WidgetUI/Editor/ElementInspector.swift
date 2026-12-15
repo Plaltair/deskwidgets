@@ -241,6 +241,24 @@ struct ElementInspector: View {
             Text(L("Fill the space")).tag(ImageFit.fill)
         }
         number(L("Rounded corners"), spec.radius, in: 0...60)
+        if let count = frameCount(ofPicture: path) {
+            Picker(L("Moves"), selection: spec.play) {
+                Text(L("Never")).tag(ImagePlay.none)
+                Text(L("While the pointer is over it")).tag(ImagePlay.hover)
+                Text(L("Between two clicks")).tag(ImagePlay.click)
+            }
+            let frame = Binding(get: { min(spec.wrappedValue.frame, count) }, set: { spec.wrappedValue.frame = $0 })
+            Stepper(L("Still frame: %lld of %lld", frame.wrappedValue, count), value: frame, in: 1...count)
+            Text(L("It shows this frame when it is not moving."))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    /// How many frames the picture has, `nil` when it is not an animated one (or not found yet).
+    private func frameCount(ofPicture path: String) -> Int? {
+        let url = model.pictures.waiting[path]
+            ?? model.preview.flatMap { ScriptPath.resolve(path, widgetFile: $0.file) }
+        return url.flatMap { ImageCache.animation(at: $0)?.count }
     }
 
     private func choosePicture() {

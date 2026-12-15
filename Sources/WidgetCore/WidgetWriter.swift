@@ -98,6 +98,8 @@ public enum WidgetWriter {
             if s.radius != standard.radius { map.add("radius", number(s.radius)) }
             if s.transition != standard.transition { map.add("transition", text(s.transition.rawValue)) }
             if s.duration != standard.duration { map.add("duration", number(s.duration)) }
+            if s.play != standard.play { map.add("play", text(s.play.rawValue)) }
+            if s.frame != standard.frame { map.add("frame", number(Double(s.frame))) }
 
         case .bar(let s):
             let standard = BarSpec(value: s.value)

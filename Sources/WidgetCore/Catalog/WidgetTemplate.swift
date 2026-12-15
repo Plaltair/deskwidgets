@@ -40,6 +40,7 @@ public struct WidgetTemplate: Identifiable, Equatable, Sendable {
         WidgetTemplate("console", L("Console"), L("Type a command, see what it prints"), "terminal"),
         WidgetTemplate("pomodoro", L("Pomodoro"), L("Focus timer"), "timer", data: "pomodoro"),
         WidgetTemplate("slideshow", L("Photo frame"), L("Photos that change by themselves"), "photo.on.rectangle"),
+        WidgetTemplate("gif", L("Animated picture"), L("A GIF that moves when you point at it"), "play.rectangle"),
         WidgetTemplate("photo-of-the-day", L("Picture of the day"), L("Wikipedia's featured photo"), "photo", data: "photo-of-the-day"),
     ]
 

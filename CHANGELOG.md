@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **GIFs**: `image` now reads animated pictures. A GIF is still by default and shows the frame you choose (`frame: 12`, from 1); `play: hover` makes it move while the pointer is over it and `play: click` starts and stops it with a click. It goes back to its frame when it stops, it never moves with Reduce Motion, and nothing runs while it is still. The editor has the same two choices for a GIF, and there is a new **Animated picture** template (no script).
+
 ### Changed
 
 - **The weather widget is now a square card like the macOS one**: city with the location arrow, a large light temperature, the symbol and the conditions at the bottom. The colors follow the weather (clear, cloudy, rain, snow, storm, fog) and turn dark at night, with a moon in place of the sun. This applies to the example and to the New Widget template; widgets you already installed keep their look.

@@ -110,4 +110,15 @@ enum ImageCache {
         cache[url.path] = (modified, image)
         return image
     }
+
+    private static var animations: [String: (modified: Date, picture: AnimatedPicture?)] = [:]
+
+    /// The frames of the file when it is an animated picture, `nil` for any other.
+    static func animation(at url: URL) -> AnimatedPicture? {
+        let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+        if let hit = animations[url.path], hit.modified == modified { return hit.picture }
+        let picture = AnimatedPicture(url: url)
+        animations[url.path] = (modified, picture)
+        return picture
+    }
 }

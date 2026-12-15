@@ -584,6 +584,17 @@
         }
       }
     },
+    "Between two clicks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Between two clicks"
+          }
+        }
+      }
+    },
     "Black": {
       "extractionState": "manual",
       "localizations": {
@@ -1750,6 +1761,17 @@
         }
       }
     },
+    "It shows this frame when it is not moving.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It shows this frame when it is not moving."
+          }
+        }
+      }
+    },
     "Items: %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -2032,6 +2054,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move up"
+          }
+        }
+      }
+    },
+    "Moves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves"
           }
         }
       }
@@ -2971,6 +3004,17 @@
         }
       }
     },
+    "Still frame: %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still frame: %lld of %lld"
+          }
+        }
+      }
+    },
     "Stop the command": {
       "extractionState": "manual",
       "localizations": {
@@ -3605,6 +3649,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "When it changed"
+          }
+        }
+      }
+    },
+    "While the pointer is over it": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While the pointer is over it"
           }
         }
       }

@@ -171,7 +171,7 @@ Twenty-one examples are included. Some of them:
 | <img src="docs/images/quick-note.png" alt="A to-do list with a text field to add a task" width="240"><br>**Quick note**: type, press Return | <img src="docs/images/quick-search.png" alt="A search capsule" width="300"><br>**Quick search**: type, press Return |
 | <img src="docs/images/downloads.png" alt="The newest files of the Downloads folder with previews" width="240"><br>**Recent downloads**: a folder as a list | <img src="docs/images/folder-icons.png" alt="A folder as a grid of icons with picture previews" width="260"><br>**Folder as icons**: with previews |
 
-Also: digital and analog clock, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
+Also: digital and analog clock, an animated GIF that moves when you point at it, month calendar, system bars and gauges, battery, now playing, weather, picture of the day and next calendar event. The full list, with what each one needs, is in [`Examples/`](Examples/README.md).
 
 ## Let an AI make your widgets
 

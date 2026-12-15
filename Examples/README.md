@@ -9,6 +9,7 @@ Twenty-one widgets. Most are driven by a small script you can read in `widgets/s
 | `system` | CPU and memory bars | nothing |
 | `system-gauges` | CPU and memory as circular gauges | nothing |
 | `calendar` | The current month as a grid, today highlighted | nothing |
+| `gif` | A GIF that is still until you point at it (`play: hover`; `click` also works), on the frame you choose | nothing (a sample GIF is included; use your own) |
 | `slideshow` | A square photo frame: six landscapes that change by themselves, with caption, dots and < > buttons | nothing (photos included, CC0) |
 | `pomodoro` | A 25/5 minute timer with a progress ring, play/pause, skip and reset buttons, and a notification when a phase ends | nothing (macOS asks to allow notifications) |
 | `notes` | A to-do list read from a plain text file (`~/.config/deskwidgets/notes.txt`), with buttons to tick off the first task and to open the file | nothing (your own file; a sample is created on first run) |

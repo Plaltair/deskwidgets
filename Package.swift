@@ -26,5 +26,6 @@ let package = Package(
         .executableTarget(name: "deskwidgets-cli", dependencies: ["WidgetCore", "WidgetRuntime", "WidgetUI"]),
         .testTarget(name: "WidgetCoreTests", dependencies: ["WidgetCore"]),
         .testTarget(name: "WidgetRuntimeTests", dependencies: ["WidgetCore", "WidgetRuntime"]),
+        .testTarget(name: "WidgetUITests", dependencies: ["WidgetUI"]),
     ]
 )

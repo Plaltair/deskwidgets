@@ -325,24 +325,11 @@ struct ImageNodeView: View {
     }
 
     var body: some View {
-        if let image = loadImage() {
-            let natural = image.size
-            let bothUnset = style.width == nil && style.height == nil
-            // The picture gets its own frame, then is clipped to it: with `fill`, the part that does not
-            // fit is cut off instead of spilling out of the widget.
-            ZStack {
-                Image(nsImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: spec.fit == .fill ? .fill : .fit)
-                    .frame(width: style.width.map { CGFloat($0) } ?? (bothUnset ? natural.width : nil),
-                           height: style.height.map { CGFloat($0) } ?? (bothUnset ? natural.height : nil))
-                    .clipShape(RoundedRectangle(cornerRadius: spec.radius, style: .continuous))
-                    .id(context.resolve(spec.path))
-                    .transition(transition)
-            }
-            // The change is animated as `transition`/`duration` say, unless the user asked for reduced motion.
-            .animation(context.reduceMotion || spec.transition == .none ? nil : .easeInOut(duration: spec.duration),
-                       value: context.resolve(spec.path))
+        if let url = pictureURL(), let animation = ImageCache.animation(at: url) {
+            PlayablePicture(animation: animation, spec: spec, style: style, context: context,
+                            framed: { framed($0, natural: animation.pixelSize) })
+        } else if let url = pictureURL(), let image = ImageCache.image(at: url) {
+            framed(Image(nsImage: image), natural: image.size)
         } else {
             // Missing file, or a path outside the widget's folder.
             Image(systemName: "photo")
@@ -351,11 +338,61 @@ struct ImageNodeView: View {
         }
     }
 
-    private func loadImage() -> NSImage? {
-        if let file = pictureOverrides[context.resolve(spec.path)] { return ImageCache.image(at: file) }
-        guard let widgetFile = context.widgetFile,
-              let url = ScriptPath.resolve(context.resolve(spec.path), widgetFile: widgetFile) else { return nil }
-        return ImageCache.image(at: url)
+    private func framed(_ picture: Image, natural: CGSize) -> some View {
+        let bothUnset = style.width == nil && style.height == nil
+        // The picture gets its own frame, then is clipped to it: with `fill`, the part that does not
+        // fit is cut off instead of spilling out of the widget.
+        return ZStack {
+            picture
+                .resizable()
+                .aspectRatio(contentMode: spec.fit == .fill ? .fill : .fit)
+                .frame(width: style.width.map { CGFloat($0) } ?? (bothUnset ? natural.width : nil),
+                       height: style.height.map { CGFloat($0) } ?? (bothUnset ? natural.height : nil))
+                .clipShape(RoundedRectangle(cornerRadius: spec.radius, style: .continuous))
+                .id(context.resolve(spec.path))
+                .transition(transition)
+        }
+        // The change is animated as `transition`/`duration` say, unless the user asked for reduced motion.
+        .animation(context.reduceMotion || spec.transition == .none ? nil : .easeInOut(duration: spec.duration),
+                   value: context.resolve(spec.path))
+    }
+
+    private func pictureURL() -> URL? {
+        if let file = pictureOverrides[context.resolve(spec.path)] { return file }
+        guard let widgetFile = context.widgetFile else { return nil }
+        return ScriptPath.resolve(context.resolve(spec.path), widgetFile: widgetFile)
+    }
+}
+
+/// An animated picture: still on `frame`, moving only while the pointer is over it (`play: hover`) or
+/// between two clicks (`play: click`). The timeline runs only while it plays, and never with Reduce Motion.
+struct PlayablePicture<Framed: View>: View {
+    let animation: AnimatedPicture
+    let spec: ImageSpec
+    let style: Style
+    let context: RenderContext
+    let framed: (Image) -> Framed
+    @State private var startedAt: Date?
+
+    private var stillIndex: Int { min(spec.frame, animation.count) - 1 }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: startedAt == nil)) { timeline in
+            let index = startedAt.map { animation.index(at: timeline.date.timeIntervalSince($0)) } ?? stillIndex
+            if let frame = animation.frame(index) {
+                framed(Image(decorative: frame, scale: 1))
+            }
+        }
+        // SwiftUI's `onHover` does nothing in a window that is not the active one, which a widget's hardly ever is.
+        .overlay(PointerTracker { inside in
+            guard spec.play == .hover, !context.reduceMotion else { return }
+            startedAt = inside ? Date() : nil
+        })
+        .onTapGesture {
+            guard spec.play == .click, !context.reduceMotion else { return }
+            startedAt = startedAt == nil ? Date() : nil
+        }
+        .onChange(of: context.reduceMotion) { _, reduce in if reduce { startedAt = nil } }
     }
 }
 
@@ -564,5 +601,37 @@ struct SparklinePath: Shape {
             path.closeSubpath()
         }
         return path
+    }
+}
+
+/// Tells when the pointer is over the view it is laid over, even if its window is not the active one.
+/// It never takes a click: those go to whatever is under it.
+struct PointerTracker: NSViewRepresentable {
+    let onChange: (Bool) -> Void
+
+    func makeNSView(context: Context) -> TrackerView {
+        let view = TrackerView()
+        view.onChange = onChange
+        return view
+    }
+
+    func updateNSView(_ view: TrackerView, context: Context) { view.onChange = onChange }
+
+    final class TrackerView: NSView {
+        var onChange: ((Bool) -> Void)?
+        private var area: NSTrackingArea?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            if let area { removeTrackingArea(area) }
+            let new = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self)
+            addTrackingArea(new)
+            area = new
+        }
+
+        override func mouseEntered(with event: NSEvent) { onChange?(true) }
+        override func mouseExited(with event: NSEvent) { onChange?(false) }
     }
 }

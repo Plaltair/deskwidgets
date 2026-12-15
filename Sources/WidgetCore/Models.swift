@@ -255,6 +255,16 @@ public enum ImageFit: String, CaseIterable, Sendable { case fit, fill }
 /// How a new picture replaces the old one when `path` changes.
 public enum ImageTransition: String, CaseIterable, Sendable { case none, fade, slide, scale }
 
+/// What makes an animated picture (a GIF) move. Without it the picture shows one frame and never moves.
+public enum ImagePlay: String, CaseIterable, Sendable {
+    /// Always still, on `frame`.
+    case none
+    /// Moves while the pointer is over it.
+    case hover
+    /// A click starts it, another click stops it.
+    case click
+}
+
 /// A picture from a file inside the widget's folder.
 public struct ImageSpec: Equatable, Sendable {
     /// Path relative to the widget file (may contain templates). Must stay inside the widget's folder.
@@ -264,10 +274,16 @@ public struct ImageSpec: Equatable, Sendable {
     public var transition: ImageTransition
     /// Seconds the transition takes (ignored for `none`).
     public var duration: Double
+    /// What makes an animated picture move (`none`: never).
+    public var play: ImagePlay
+    /// The frame an animated picture shows while it is still, counted from 1. Past the last one, the last.
+    public var frame: Int
     public init(path: String, fit: ImageFit = .fit, radius: Double = 0,
-                transition: ImageTransition = .fade, duration: Double = 0.6) {
+                transition: ImageTransition = .fade, duration: Double = 0.6,
+                play: ImagePlay = .none, frame: Int = 1) {
         self.path = path; self.fit = fit; self.radius = radius
         self.transition = transition; self.duration = duration
+        self.play = play; self.frame = frame
     }
 }
 
@@ -686,6 +702,17 @@ extension LayoutNode {
         }
     }
 
+    /// Whether a picture in the tree reacts to the pointer (`play: hover` or `click`).
+    public var hasPlayablePicture: Bool {
+        switch kind {
+        case .image(let spec): return spec.play != .none
+        case .vstack(let s), .hstack(let s): return s.children.contains(where: \.hasPlayablePicture)
+        case .zstack(let s): return s.children.contains(where: \.hasPlayablePicture)
+        case .list(let s): return s.item.hasPlayablePicture
+        default: return false
+        }
+    }
+
     /// Every console in the tree.
     public var consoles: [ConsoleSpec] {
         switch kind {
@@ -697,8 +724,9 @@ extension LayoutNode {
         }
     }
 
-    /// Whether the widget needs the mouse (and the keyboard): a button, a text field, a folder or a console.
-    public var isInteractive: Bool { !buttons.isEmpty || !fields.isEmpty || !folders.isEmpty || !consoles.isEmpty }
+    /// Whether the widget needs the mouse (and the keyboard): a button, a text field, a folder, a console
+    /// or a picture that moves when the pointer is on it.
+    public var isInteractive: Bool { !buttons.isEmpty || !fields.isEmpty || !folders.isEmpty || !consoles.isEmpty || hasPlayablePicture }
 
     /// Whether the widget changes with the time of the Mac, with no data script: something turns with
     /// `rotate: { clock: … }`, or a template reads `mac.time`.

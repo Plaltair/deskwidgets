@@ -1,0 +1,18 @@
+# An animated picture (a GIF) that is still until you point at it. No script: `image` does it all.
+# `play: hover` moves it while the pointer is over it; `play: click` starts and stops it with a click;
+# leave `play` out and it never moves. `frame` is the one it shows while still (1 is the first).
+# Put your own GIF in images/ and change `path`. Not moving at all with Reduce Motion turned on.
+name: gif
+position: top-right
+offset: { x: -24, y: 24 }
+click_through: false
+
+layout:
+  type: image
+  path: ./images/gif/loop.gif
+  fit: fill
+  width: 160
+  height: 160
+  radius: 26
+  play: hover
+  frame: 1
