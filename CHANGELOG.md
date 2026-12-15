@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
 ### Added
 
 - **The editor's list can hide what is inside**: each row or column has an arrow that opens and closes its children. The selected element is outlined in the preview, and clicking it again, or an empty spot of the canvas, selects nothing.
