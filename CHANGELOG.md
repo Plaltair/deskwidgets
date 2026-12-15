@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- **The weather widget is now a square card like the macOS one**: city with the location arrow, a large light temperature, the symbol and the conditions at the bottom. The colors follow the weather (clear, cloudy, rain, snow, storm, fog) and turn dark at night, with a moon in place of the sun. This applies to the example and to the New Widget template; widgets you already installed keep their look.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added

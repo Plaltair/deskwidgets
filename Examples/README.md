@@ -23,7 +23,7 @@ Twenty-one widgets. Most are driven by a small script you can read in `widgets/s
 | `top-processes` | The five busiest apps, one row each (`list`) | nothing |
 | `battery` | Level, charging state, time left | nothing |
 | `now-playing` | Track in Music or Spotify | macOS asks to allow automation |
-| `weather` | Temperature and conditions | **network**: edit `LOCATION` in `weather.sh`; contacts wttr.in |
+| `weather` | A card like the macOS one: colors follow conditions and day or night | **network**: edit `LOCATION` in `weather.sh`; contacts wttr.in |
 | `next-event` | Next calendar event | `brew install ical-buddy` |
 
 ## Install

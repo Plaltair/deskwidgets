@@ -485,6 +485,38 @@ final class ExamplesTests: XCTestCase {
         }
     }
 
+    private func wttrAt(_ time: String, code: String = "113") -> String {
+        #"{"current_condition":[{"temp_C":"11","FeelsLikeC":"9","humidity":"55","windspeedKmph":"12","weatherCode":"\#(code)","localObsDateTime":"2026-12-15 \#(time)","weatherDesc":[{"value":"Clear"}]}],"weather":[{"astronomy":[{"sunrise":"07:03 AM","sunset":"04:40 PM"}]}]}"#
+    }
+
+    func testWeatherKnowsNightAndColorsTheCard() throws {
+        let night = try weather(stdin: wttrAt("07:12 PM"))
+        XCTAssertEqual(night.lookup([.key("night")]), .bool(true))
+        XCTAssertEqual(night.lookup([.key("icon")]), .string("moon.stars.fill"))
+        let early = try weather(stdin: wttrAt("05:30 AM", code: "116"))
+        XCTAssertEqual(early.lookup([.key("icon")]), .string("cloud.moon.fill"))
+        let day = try weather(stdin: wttrAt("12:00 PM"))
+        XCTAssertEqual(day.lookup([.key("night")]), .bool(false))
+        XCTAssertEqual(day.lookup([.key("icon")]), .string("sun.max.fill"))
+        XCTAssertNotEqual(day.lookup([.key("top")]), night.lookup([.key("top")]))
+        for value in [night, day] {
+            for key in ["top", "bottom"] {
+                guard case .string(let color) = value.lookup([.key(key)]) else { return XCTFail(key) }
+                XCTAssertNotNil(color.range(of: "^#[0-9A-F]{8}$", options: .regularExpression), color)
+            }
+        }
+    }
+
+    func testWeatherNightFromUTCObservationAndLongitude() throws {
+        // What wttr.in really sends: the observation in UTC, sunrise and sunset in the city's time.
+        func naples(_ utc: String) -> String {
+            #"{"current_condition":[{"temp_C":"11","FeelsLikeC":"9","humidity":"55","windspeedKmph":"12","weatherCode":"113","observation_time":"\#(utc)","weatherDesc":[{"value":"Clear"}]}],"nearest_area":[{"longitude":"14.250"}],"weather":[{"astronomy":[{"sunrise":"07:20 AM","sunset":"04:36 PM"}]}]}"#
+        }
+        XCTAssertEqual(try weather(stdin: naples("05:32 PM")).lookup([.key("night")]), .bool(true))
+        XCTAssertEqual(try weather(stdin: naples("11:00 AM")).lookup([.key("night")]), .bool(false))
+        XCTAssertEqual(try weather(stdin: naples("05:00 AM")).lookup([.key("night")]), .bool(true))
+    }
+
     func testWeatherEscapesQuotesAndSurvivesGarbage() throws {
         let v = try weather(stdin: wttr(code: "113", desc: #"Sunny \"bright\""#))
         XCTAssertEqual(v.lookup([.key("temp")]), .number(21), "output must still be valid JSON")
