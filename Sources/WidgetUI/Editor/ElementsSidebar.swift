@@ -1,9 +1,13 @@
+import AppKit
 import SwiftUI
 import WidgetCore
 
 /// The widget's elements as an indented list, with buttons to add, move, copy and remove them.
 struct ElementsSidebar: View {
     @ObservedObject var model: WidgetEditorModel
+    /// Elements whose children are hidden in the list.
+    @State private var collapsed: Set<LayoutPath> = []
+    @StateObject private var press = PressWatcher()
 
     private struct Row: Identifiable {
         let id: LayoutPath
@@ -11,28 +15,73 @@ struct ElementsSidebar: View {
     }
 
     var body: some View {
-        let rows = model.base.layout.outline.map { Row(id: $0.path, node: $0.node) }
-        let selection = Binding<LayoutPath?>(get: { model.selection }, set: { new in
+        let rows = model.base.layout.outline
+            .filter { entry in !collapsed.contains { $0.count < entry.path.count && entry.path.starts(with: $0) } }
+            .map { Row(id: $0.path, node: $0.node) }
+        let selection = Binding<LayoutPath?>(get: { model.isDeselected ? nil : model.selection }, set: { new in
             // The list sets this while it is being updated, when nothing may change yet.
             DispatchQueue.main.async {
-                if let new, new != model.selection { model.selection = new }
+                if let new, new != model.selection || model.isDeselected { model.selection = new }
             }
         })
         VStack(spacing: 0) {
             List(rows, selection: selection) { row in
                 let type = ElementType(of: row.node)
                 HStack(spacing: 8) {
+                    disclosure(row)
                     Image(systemName: type.symbol).frame(width: 18).modifier(SidebarIconColor()).accessibilityHidden(true)
                     Text(type.title)
                     Text(detail(row.node)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .padding(.leading, CGFloat(row.id.count) * 14)
+                // The whole row answers a click, also its empty part on the right.
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
                 .tag(row.id)
                 .accessibilityElement(children: .combine)
+                // Clicking the selected row again selects nothing.
+                .simultaneousGesture(TapGesture().onEnded {
+                    if press.wasSelected == row.id { model.deselect() }
+                })
             }
             .listStyle(.sidebar)
+            .onAppear { press.start { model.isDeselected ? nil : model.selection } }
+            .onDisappear { press.stop() }
+            // A selection that appears inside a hidden branch (a new element, undo) opens the way to it.
+            .onChange(of: model.selection) { _, new in
+                collapsed = collapsed.filter { !($0.count < new.count && new.starts(with: $0)) }
+            }
             Divider()
             toolbar
+        }
+    }
+
+    /// The arrow that shows or hides what is inside an element; the others keep its room so rows line up.
+    @ViewBuilder private func disclosure(_ row: Row) -> some View {
+        if row.node.children.isEmpty {
+            Color.clear.frame(width: 12, height: 12)
+        } else {
+            let isOpen = !collapsed.contains(row.id)
+            Button {
+                if isOpen {
+                    collapsed.insert(row.id)
+                    // What is selected inside would vanish from the list: the container takes over.
+                    if model.selection.count > row.id.count, model.selection.starts(with: row.id) {
+                        model.selection = row.id
+                    }
+                } else {
+                    collapsed.remove(row.id)
+                }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+                    .rotationEffect(.degrees(isOpen ? 90 : 0))
+                    .frame(width: 12, height: 12)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(isOpen ? L("Hide what is inside") : L("Show what is inside"))
+            .accessibilityLabel(isOpen ? L("Hide what is inside") : L("Show what is inside"))
         }
     }
 
@@ -102,5 +151,30 @@ struct SidebarIconColor: ViewModifier {
 
     func body(content: Content) -> some View {
         content.foregroundStyle(prominence == .increased ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
+    }
+}
+
+/// Notes what was selected when the mouse went down. The list changes the selection on that press, so by
+/// the time the click ends it cannot tell a click on the selected row from the click that selected it.
+@MainActor
+private final class PressWatcher: ObservableObject {
+    private(set) var wasSelected: LayoutPath?
+    private var monitor: Any?
+
+    func start(selection: @escaping @MainActor () -> LayoutPath?) {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            MainActor.assumeIsolated { self?.wasSelected = selection() }
+            return event
+        }
+    }
+
+    func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
+
+    deinit {
+        if let monitor { NSEvent.removeMonitor(monitor) }
     }
 }

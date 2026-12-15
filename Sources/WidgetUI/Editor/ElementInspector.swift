@@ -7,8 +7,19 @@ struct ElementInspector: View {
     @ObservedObject var model: WidgetEditorModel
 
     var body: some View {
+        if model.isDeselected {
+            Text(L("Select an element to change it."))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding()
+        } else {
+            form
+        }
+    }
+
+    private var form: some View {
         let node = model.selectedNode
-        Form {
+        return Form {
             Section(ElementType(of: node).title) { content(node) }
             if ElementType(of: node) != .spacer { spacing(node) }
         }
@@ -62,11 +73,8 @@ struct ElementInspector: View {
         TextField(L("Text"), text: spec.value, axis: .vertical).lineLimit(1...4)
         let readable = model.availableFields.filter(\.isReadable)
         Menu(L("Insert a value")) {
-            // The placeholder of a new element is replaced, anything else is kept.
-            let insert = { (text: String) in
-                let current = spec.wrappedValue.value
-                spec.wrappedValue.value = current == L("Text") || current.isEmpty ? text : "\(current) \(text)"
-            }
+            // The value takes the place of the text, so choosing twice does not repeat it.
+            let insert = { (text: String) in spec.wrappedValue.value = text }
             ForEach(readable) { field in
                 Button(field.title) { insert(field.text) }
             }

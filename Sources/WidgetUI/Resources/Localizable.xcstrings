@@ -540,6 +540,17 @@
         }
       }
     },
+    "Back to the templates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the templates"
+          }
+        }
+      }
+    },
     "Background": {
       "extractionState": "manual",
       "localizations": {
@@ -1123,6 +1134,17 @@
         }
       }
     },
+    "Customize": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize"
+          }
+        }
+      }
+    },
     "Dark glass": {
       "extractionState": "manual",
       "localizations": {
@@ -1328,17 +1350,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Element"
-          }
-        }
-      }
-    },
-    "Elements": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elements"
           }
         }
       }
@@ -1618,6 +1629,17 @@
         }
       }
     },
+    "Hide what is inside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide what is inside"
+          }
+        }
+      }
+    },
     "Hint": {
       "extractionState": "manual",
       "localizations": {
@@ -1845,17 +1867,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Left"
-          }
-        }
-      }
-    },
-    "Left panel": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Left panel"
           }
         }
       }
@@ -2707,6 +2718,17 @@
         }
       }
     },
+    "Select an element to change it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select an element to change it."
+          }
+        }
+      }
+    },
     "Select the element inside to change how each entry looks.": {
       "extractionState": "manual",
       "localizations": {
@@ -2835,6 +2857,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show in Finder"
+          }
+        }
+      }
+    },
+    "Show what is inside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show what is inside"
           }
         }
       }

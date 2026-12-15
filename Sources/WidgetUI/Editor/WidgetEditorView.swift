@@ -9,16 +9,14 @@ struct WidgetEditorView: View {
     let onSave: () -> Void
     let onCancel: () -> Void
 
-    private enum Sidebar: String, CaseIterable, Titled {
-        case templates, elements
-        var title: String { self == .templates ? L("Templates") : L("Elements") }
-    }
     private enum Panel: String, CaseIterable, Titled {
         case element, widget
         var title: String { self == .element ? L("Element") : L("Widget") }
     }
+    /// A new widget is made in two steps: the template, then everything else.
+    private enum Step { case choose, customize }
 
-    @State private var sidebar: Sidebar
+    @State private var step: Step
     @State private var panel = Panel.element
     /// A template waiting for the user to agree to lose their changes. The inner `nil` is the blank one.
     @State private var pending: WidgetTemplate??
@@ -28,32 +26,31 @@ struct WidgetEditorView: View {
         self.onSave = onSave
         self.onCancel = onCancel
         // There is no template to choose for a widget that exists.
-        _sidebar = State(initialValue: model.original == nil ? .templates : .elements)
+        _step = State(initialValue: model.original == nil ? .choose : .customize)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    if model.original == nil { switcher(L("Left panel"), Sidebar.allCases, $sidebar) }
-                    switch sidebar {
-                    case .templates: gallery
-                    case .elements: ElementsSidebar(model: model)
-                    }
+                if step == .choose {
+                    gallery.frame(width: 260)
+                } else {
+                    ElementsSidebar(model: model).frame(width: 240)
                 }
-                .frame(width: 240)
                 Divider()
-                PreviewArea(model: model).frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
-                Divider()
-                VStack(spacing: 0) {
-                    if sidebar == .elements { switcher(L("Right panel"), Panel.allCases, $panel) }
-                    if sidebar == .elements && panel == .element {
-                        ElementInspector(model: model)
-                    } else {
-                        EditorSettings(model: model)
+                PreviewArea(model: model, highlightsSelection: step == .customize).frame(minWidth: 380, maxWidth: .infinity, maxHeight: .infinity)
+                if step == .customize {
+                    Divider()
+                    VStack(spacing: 0) {
+                        switcher(L("Right panel"), Panel.allCases, $panel)
+                        if panel == .element {
+                            ElementInspector(model: model)
+                        } else {
+                            EditorSettings(model: model)
+                        }
                     }
+                    .frame(width: 300)
                 }
-                .frame(width: 300)
             }
             Divider()
             bottomBar
@@ -127,6 +124,23 @@ struct WidgetEditorView: View {
 
     private var bottomBar: some View {
         HStack {
+            if step == .choose {
+                Spacer()
+                Button(L("Cancel"), action: onCancel).keyboardShortcut(.cancelAction)
+                Button(L("Customize")) { step = .customize }.keyboardShortcut(.defaultAction)
+            } else {
+                customizeButtons
+            }
+        }
+        .padding(12)
+    }
+
+    private var customizeButtons: some View {
+        HStack {
+            if model.original == nil {
+                Button { step = .choose } label: { Label(L("Templates"), systemImage: "chevron.left") }
+                    .help(L("Back to the templates"))
+            }
             ControlGroup {
                 Button { model.undo() } label: { Label(L("Undo"), systemImage: "arrow.uturn.backward") }
                     .disabled(!model.canUndo)
@@ -156,7 +170,6 @@ struct WidgetEditorView: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(!model.canSave)
         }
-        .padding(12)
     }
 }
 
@@ -164,6 +177,8 @@ struct WidgetEditorView: View {
 
 private struct PreviewArea: View {
     @ObservedObject var model: WidgetEditorModel
+    /// Outlines the selected element, which only makes sense once the elements are shown.
+    let highlightsSelection: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -179,6 +194,9 @@ private struct PreviewArea: View {
                     }
                     .padding(24 - PreviewResizer.room)
                     .frame(minWidth: proxy.size.width, minHeight: proxy.size.height)
+                    // An empty spot of the canvas selects nothing.
+                    .contentShape(Rectangle())
+                    .onTapGesture { if highlightsSelection { model.deselect() } }
                 }
             }
             .background(CanvasGrid())
@@ -201,7 +219,8 @@ private struct PreviewArea: View {
         WidgetPreviewHost(definition: definition,
                           theme: WidgetTheme(global: model.globalConfig, definition: definition),
                           store: preview.store, widgetFile: preview.file,
-                          pictures: model.pictures.waiting)
+                          pictures: model.pictures.waiting,
+                          highlighted: highlightsSelection && !model.isDeselected ? model.selection : nil)
     }
 
     /// How big the widget is when both its sides follow the content.
@@ -268,6 +287,7 @@ private struct WidgetPreviewHost: NSViewRepresentable {
     let store: WidgetStateStore
     let widgetFile: URL
     let pictures: [String: URL]
+    var highlighted: LayoutPath?
 
     /// The size it takes, measured without showing it.
     var fittingSize: CGSize { NSHostingView(rootView: content).fittingSize }
@@ -290,7 +310,8 @@ private struct WidgetPreviewHost: NSViewRepresentable {
             // A new template starts from scratch instead of animating from the previous one.
             .id(ObjectIdentifier(store))
             .environment(\.materialBlendsWithinWindow, true)
-            .environment(\.pictureOverrides, pictures))
+            .environment(\.pictureOverrides, pictures)
+            .environment(\.highlightedElement, highlighted))
     }
 }
 

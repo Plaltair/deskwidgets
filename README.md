@@ -34,7 +34,7 @@ You can make one without writing any code: pick a template or start from a blank
 
 ### Build a widget without writing code
 
-Choose **New Widget** from the menu bar. Start from one of twenty-one templates, or from a blank widget: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
+Choose **New Widget** from the menu bar. It takes two steps. First pick a template from the list, with a live preview next to it, or a blank widget, and press **Customize**. Then make it yours: add texts, rings and charts, pick what each one shows from a menu, change colors and size, then press **Add to Desktop**.
 
 <p align="center"><img src="docs/images/editor.gif" alt="In the editor, a few templates are tried, then a widget is built from a blank one by adding a title, the CPU load, a memory ring, a line chart and a bar, and giving it a blue background" width="1000"></p>
 
@@ -102,7 +102,7 @@ In Xcode, choose the **DeskWidgetsApp** scheme at the top (not `deskwidgets`, wh
 ## Your first widget
 
 1. Click the menu bar icon and choose **New Widget**.
-2. Pick a template, or **Blank widget**.
+2. Pick a template, or **Blank widget**, and press **Customize**. (**Templates** takes you back to the list.)
 3. Make it yours while you watch the preview.
 4. Press **Add to Desktop**.
 
@@ -127,9 +127,9 @@ They appear by themselves. You can turn each one on or off from the menu bar ico
 
 | | |
 |---|---|
-| **Start** | Twenty-one templates, or a blank widget |
-| **Elements** | Text, icon, shape, picture, progress bar, ring, line chart, list, button, text field, folder, console, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them, with undo and redo |
-| **Data** | Values from DeskWidgets itself (time, hour: no script), date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
+| **Start** | A first step of its own: twenty-one templates with a preview, or a blank widget that needs no script. Customizing comes after |
+| **Elements** | Text, icon, shape, picture, progress bar, ring, line chart, list, button, text field, folder, console, rows, columns, layers and flexible space. Add, reorder, duplicate and delete them, with undo and redo. The list opens and closes what is inside a row or column; the selected element is outlined in the preview, and clicking it again, or an empty spot of the canvas, selects nothing |
+| **Data** | Values from DeskWidgets itself (time, hour, battery, light or dark, Low Power Mode, volume: no script, and they work in the preview too), date and time, battery, CPU and memory, network and disk, busiest apps, weather, music, calendar, to-do list, pomodoro, photo of the day. Choose values by name |
 | **Your own script** | Choose **My own script…**: what it prints shows up in the same menus. The editor asks before running it |
 | **Updates** | How often the data is read, and what else reads it at once: the charger, the date, the network, the volume, a file and more |
 | **Pictures** | **Choose File…** and your photo is copied next to your widgets |

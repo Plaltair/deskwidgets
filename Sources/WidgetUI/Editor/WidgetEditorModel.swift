@@ -69,7 +69,9 @@ final class WidgetEditorModel: ObservableObject {
     /// The data source's options as typed, by option id.
     @Published var values: [String: String] = [:] { willSet { willChangeWidget() } }
     /// The element being edited.
-    @Published var selection: LayoutPath = []
+    @Published var selection: LayoutPath = [] { didSet { isDeselected = false } }
+    /// Nothing is selected: ``selection`` is the whole widget, where new elements go, but it is not shown as chosen.
+    @Published private(set) var isDeselected = false
     @Published private(set) var preview: Preview?
     @Published var errorMessage: String?
     /// The elements or the data were changed, so switching template would lose work.
@@ -90,6 +92,9 @@ final class WidgetEditorModel: ObservableObject {
     private var previewedValues: [String: String] = [:]
     private var controller: WidgetController?
     private var dataSubscription: AnyCancellable?
+    /// The variables of DeskWidgets (`mac.*`) the preview's store is being kept current for.
+    private var watchedMacVariables: (store: ObjectIdentifier, variables: Set<MacVariable>)?
+    private var changeSubscription: AnyCancellable?
     /// Throwaway config folder the preview's scripts run in, so nothing touches the user's own.
     private let previewRoot = FileManager.default.temporaryDirectory
         .appendingPathComponent("deskwidgets-editor-\(UUID().uuidString)", isDirectory: true)
@@ -105,6 +110,10 @@ final class WidgetEditorModel: ObservableObject {
         customization = WidgetCustomization(for: start)
         if let widget { open(widget) } else { select(first) }
         isRecording = true
+        // The elements can start or stop reading a variable at any edit.
+        changeSubscription = objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async { self?.keepMacVariablesCurrent() }
+        }
     }
 
     // MARK: Undo
@@ -272,6 +281,12 @@ final class WidgetEditorModel: ObservableObject {
 
     var canSave: Bool { nameProblem == nil && optionProblem == nil && layoutProblem == nil }
 
+    /// Leaves no element selected.
+    func deselect() {
+        selection = []
+        isDeselected = true
+    }
+
     // MARK: Starting point
 
     /// Starts over from a template, or from a blank widget.
@@ -282,7 +297,7 @@ final class WidgetEditorModel: ObservableObject {
         customScript = nil
         pictures = PictureFiles()
         base = new.map(Self.definition(of:)) ?? Self.blank
-        dataSource = new == nil ? DataCatalog.source("clock") : new?.dataSource
+        dataSource = new?.dataSource
         var fresh = WidgetCustomization(for: base)
         fresh.name = freeName(new?.id ?? "widget")
         customization = fresh
@@ -490,6 +505,7 @@ final class WidgetEditorModel: ObservableObject {
         controller?.stop()
         controller = nil
         dataSubscription = nil
+        watchedMacVariables = nil
         scriptData = nil
         guard optionProblem == nil else { return }
         let root = previewRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -519,6 +535,7 @@ final class WidgetEditorModel: ObservableObject {
                                        settings: RuntimeSettings(globalConfig))
             new.store.trackSeries(definition.layout.sparklineSeries)
             preview = Preview(store: new.store, file: file)
+            keepMacVariablesCurrent()
             previewedValues = values
             if dataSource == nil, let script = base.source?.script {
                 let name = (script as NSString).lastPathComponent
@@ -577,7 +594,25 @@ final class WidgetEditorModel: ObservableObject {
     }
 
     /// Stops the preview and removes its files.
+    /// The preview's controller only knows the data script, not the elements, so it cannot tell which
+    /// variables of DeskWidgets they read. This keeps them current for the elements being edited.
+    private func keepMacVariablesCurrent() {
+        guard let store = preview?.store else { return }
+        let variables = definition.layout.macVariables
+        if let watched = watchedMacVariables, watched.store == ObjectIdentifier(store),
+           watched.variables == variables { return }
+        watchedMacVariables = (ObjectIdentifier(store), variables)
+        MacClock.shared.subscribe(store, to: variables)
+        MacSystem.shared.subscribe(store, to: variables)
+    }
+
     func close() {
+        changeSubscription = nil
+        if let store = preview?.store {
+            MacClock.shared.unsubscribe(store)
+            MacSystem.shared.unsubscribe(store)
+        }
+        watchedMacVariables = nil
         dataSubscription = nil
         controller?.stop()
         controller = nil
@@ -612,14 +647,13 @@ final class WidgetEditorModel: ObservableObject {
             ?? WidgetDefinition(name: template.id, layout: LayoutNode(.text(TextSpec(value: L("Template not found")))))
     }
 
-    /// A panel with a title and the time, to build on.
+    /// A panel with a title and the time, to build on. It runs no script: the time is a variable of DeskWidgets.
     private static var blank: WidgetDefinition {
         let title = LayoutNode(.text(TextSpec(value: L("My widget"), font: FontSpec(size: 15, weight: .semibold))))
-        let time = LayoutNode(.text(TextSpec(value: "{{ time | date('HH:mm') }}",
+        let time = LayoutNode(.text(TextSpec(value: "{{ mac.time | date('HH:mm') }}",
                                              font: FontSpec(size: 28, weight: .semibold, design: .rounded))))
         return WidgetDefinition(
             name: "widget", position: .topRight, offset: Offset(x: -24, y: 24),
-            source: DataCatalog.source("clock")?.sourceSpec,
             layout: LayoutNode(.vstack(StackSpec(spacing: 4, alignment: .leading, children: [title, time])),
                                style: Style(padding: Insets(all: 16),
                                             background: BackgroundSpec(material: .hudWindow, radius: 14))))

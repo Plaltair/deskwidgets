@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **The editor's list can hide what is inside**: each row or column has an arrow that opens and closes its children. The selected element is outlined in the preview, and clicking it again, or an empty spot of the canvas, selects nothing.
 - **More variables from DeskWidgets**: `mac.battery` (`level`, `charging`, `plugged_in`, `present`), `mac.appearance` (`light` or `dark`), `mac.low_power` and `mac.sound` (`volume`, `muted`). They change when the Mac announces it (no timer, no polling, no process, no permission), and the engine listens only while a loaded widget reads one. A widget no longer needs a script for them.
 - **Variables from DeskWidgets itself**: templates can read `mac.time` (the time, changing once a minute), `mac.hour` (the hour of the day, once an hour) and `mac.time_seconds` (once a second), so a clock needs no script. The menu bar has a new **Variables** window that lists them, shows what each gives right now with ready-made templates (each variable is a card that opens and closes), and has a **Copy** button for every one; the editor's **Insert a value** menu offers them too. The `date` filter takes a time zone: `date('HH:mm', 'Europe/London')`. DeskWidgets keeps one shared timer for them, runs it only while a widget uses them, and starts no process.
 - **Shapes**: a new `shape` component (rectangle, circle or capsule, filled and/or outlined), also in the editor.
@@ -17,8 +18,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- **New Widget is now two steps.** First you only choose: the templates (or a blank widget) on the left and a preview of the one you pick. **Customize** then opens the elements and the settings; **Templates** goes back. Changing the template after editing asks first.
+- The **blank widget** runs no script: its time comes from `mac.time`.
+- **Insert a value** replaces the text with the value you choose, instead of adding it after the old one, so choosing it twice no longer repeats it.
+- The **Variables** window starts with every card closed each time it opens.
 - The **clock** example has no script any more and shows hours and minutes (`mac.time`), taking about 0.01 % of one processor core where it took about 2 % with the script. Showing the seconds is a one-line change (`mac.time_seconds`) that takes about 0.5–0.7 %. The `calm` and `studio` clocks need no script either, and their greeting reads `mac.hour`.
 - The **calendar** example now looks like the calendar widget of macOS: the month in red, the weekday initials, and today in a filled circle. The button that opened the Calendar app is gone.
+
+### Fixed
+
+- The variables from DeskWidgets (`mac.*`) now show in the editor's preview, and follow the elements as you edit them. Before, only the desktop kept them current.
 
 ## [0.4.0] - 2026-12-14
 

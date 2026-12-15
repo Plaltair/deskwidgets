@@ -51,9 +51,24 @@ public struct WidgetView: View {
     }
 }
 
+private struct HighlightedElementKey: EnvironmentKey {
+    static let defaultValue: LayoutPath? = nil
+}
+
+extension EnvironmentValues {
+    /// The element the editor has selected, drawn with an outline in its preview. `nil` on the desktop.
+    var highlightedElement: LayoutPath? {
+        get { self[HighlightedElementKey.self] }
+        set { self[HighlightedElementKey.self] = newValue }
+    }
+}
+
 struct LayoutView: View {
     let node: LayoutNode
     let context: RenderContext
+    /// Where this node is in the widget's tree, so the editor can mark the selected one.
+    var path: LayoutPath = []
+    @Environment(\.highlightedElement) private var highlighted
 
     /// `visible` leaves a component out altogether, so a stack does not keep room (or spacing) for it.
     private var isShown: Bool { node.style.visible.map { context.evaluate($0).isTruthy } ?? true }
@@ -65,6 +80,15 @@ struct LayoutView: View {
     private var shown: some View {
         content
             .modifier(StyleModifier(style: node.style, context: context, alignment: frameAlignment))
+            .overlay {
+                if highlighted == path {
+                    RoundedRectangle(cornerRadius: 4)
+                        .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.1)))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
             // Content gets the space it needs before spacers do; otherwise a spacer in the same row
             // would squeeze text into an equal share and truncate it. Set on the outermost view,
             // which is the one the parent stack reads.
@@ -145,8 +169,8 @@ struct LayoutView: View {
     }
 
     private func children(_ nodes: [LayoutNode]) -> some View {
-        ForEach(Array(nodes.enumerated()), id: \.offset) { _, child in
-            LayoutView(node: child, context: context)
+        ForEach(Array(nodes.enumerated()), id: \.offset) { index, child in
+            LayoutView(node: child, context: context, path: path + [index])
         }
     }
 }
