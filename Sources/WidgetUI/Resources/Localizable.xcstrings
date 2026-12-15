@@ -2971,13 +2971,13 @@
         }
       }
     },
-    "Still frame: %lld of %lld": {
+    "Still frame": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Still frame: %lld of %lld"
+            "value": "Still frame"
           }
         }
       }
@@ -3704,6 +3704,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "no limit"
+          }
+        }
+      }
+    },
+    "of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %lld"
           }
         }
       }

@@ -236,8 +236,10 @@ struct ElementInspector: View {
                 Text(L("While the pointer is over it")).tag(ImagePlay.hover)
                 Text(L("Between two clicks")).tag(ImagePlay.click)
             }
-            let frame = Binding(get: { min(spec.wrappedValue.frame, count) }, set: { spec.wrappedValue.frame = $0 })
-            Stepper(L("Still frame: %lld of %lld", frame.wrappedValue, count), value: frame, in: 1...count)
+            let frame = Binding(get: { Double(min(spec.wrappedValue.frame, count)) },
+                                set: { spec.wrappedValue.frame = Int($0.rounded()) })
+            SliderRow(L("Still frame"), value: frame, in: 1...Double(count), step: 1,
+                      unit: L("of %lld", count), fractionDigits: 0)
             Text(L("It shows this frame when it is not moving."))
                 .font(.caption).foregroundStyle(.secondary)
         }
