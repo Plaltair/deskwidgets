@@ -76,7 +76,12 @@ final class MacSystemTests: XCTestCase {
 
     func testTheExamplesInTheVariablesWindowGiveSomething() {
         let system = MacSystem.values(for: Set(MacVariable.allCases))
-        for variable in MacVariable.allCases where !variable.isTime && variable != .lowPower {
+        // A Mac with no battery (a desktop, a CI runner) has no level to show.
+        let store = WidgetStateStore()
+        store.setMac(system)
+        let hasBattery = store.resolve("{{ mac.battery.present }}") == "true"
+        for variable in MacVariable.allCases where !variable.isTime && variable != .lowPower
+            && (variable != .battery || hasBattery) {
             for example in variable.examples {
                 XCTAssertFalse(MacVariable.preview(example.template, at: Date(), system: system).isEmpty, example.template)
             }
