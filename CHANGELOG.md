@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Two more variables from DeskWidgets**: `mac.network` (`online`, and `kind`: `wifi`, `wired`, `cellular`, `other` or `none`; it never says which network, so it needs no permission) and `mac.thermal` (`nominal`, `fair`, `serious` or `critical`). Like the others they change when the Mac announces it, with no timer, no polling and no process, and they appear in the **Variables** window and in the editor's *Insert a value*.
+
 ## [0.5.1] - 2026-12-15
 
 ### Added

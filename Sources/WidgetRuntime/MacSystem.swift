@@ -3,9 +3,10 @@ import AudioToolbox
 import CoreAudio
 import Foundation
 import IOKit.ps
+import Network
 import WidgetCore
 
-/// Keeps the `mac` variables that are not about time (battery, appearance, Low Power Mode, sound) up to date.
+/// Keeps the `mac` variables that are not about time (battery, appearance, Low Power Mode, sound, network, thermal state) up to date.
 ///
 /// Nothing is polled. Each one is read once when a widget starts to use it, and again when the Mac says it
 /// changed, through the same public notifications the `source.on` events use. A listener exists only while
@@ -72,6 +73,8 @@ public final class MacSystem {
         case .appearance: return .string(isDark ? "dark" : "light")
         case .lowPower: return .bool(ProcessInfo.processInfo.isLowPowerModeEnabled)
         case .sound: return sound()
+        case .network: return NetworkState.read()
+        case .thermal: return .string(thermalName(ProcessInfo.processInfo.thermalState))
         case .time, .hour, .timeSeconds: return .null
         }
     }
@@ -133,6 +136,16 @@ public final class MacSystem {
         return soundValue(volume: Double(volume) * 100, muted: muted != 0)
     }
 
+    static func thermalName(_ state: ProcessInfo.ThermalState) -> String {
+        switch state {
+        case .nominal: return "nominal"
+        case .fair: return "fair"
+        case .serious: return "serious"
+        case .critical: return "critical"
+        @unknown default: return "nominal"
+        }
+    }
+
     static func soundValue(volume: Double, muted: Bool) -> TemplateValue {
         .object(["volume": .number(min(100, max(0, volume.rounded()))), "muted": .bool(muted)])
     }
@@ -145,6 +158,7 @@ private final class Listener {
     private var observer: NSObjectProtocol?
     private var appearance: NSKeyValueObservation?
     private var sound: SoundObserver?
+    private var network: NWPathMonitor?
     private var lastAppearance: NSAppearance.Name?
     private let handler: () -> Void
 
@@ -158,6 +172,11 @@ private final class Listener {
                 MainActor.assumeIsolated { self?.handler() }
             }
         case .sound: sound = SoundObserver { [weak self] in MainActor.assumeIsolated { self?.handler() } }
+        case .thermal:
+            observer = NotificationCenter.default.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.handler() }
+            }
+        case .network: watchNetwork()
         case .time, .hour, .timeSeconds: break
         }
     }
@@ -167,6 +186,19 @@ private final class Listener {
         if let observer { NotificationCenter.default.removeObserver(observer) }
         appearance?.invalidate()
         sound?.stop()
+        if let network { network.cancel(); NetworkState.forget() }
+    }
+
+    private func watchNetwork() {
+        let monitor = NWPathMonitor()
+        // The first update comes at once and gives the first real reading; later ones only when the path changes.
+        monitor.pathUpdateHandler = { [weak self] path in
+            let value = NetworkState.describe(path)
+            guard NetworkState.store(value) else { return }
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.handler() } }
+        }
+        monitor.start(queue: DispatchQueue(label: "deskwidgets.network"))
+        network = monitor
     }
 
     private func watchPower() {
@@ -192,4 +224,52 @@ private final class Listener {
             }
         }
     }
+}
+
+/// The last network state a monitor reported, so that reading it is instant and a change is told only when it is one.
+private enum NetworkState {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var latest: (online: Bool, kind: String)?
+
+    static func describe(_ path: NWPath) -> (online: Bool, kind: String) {
+        guard path.status == .satisfied else { return (false, "none") }
+        let kind = path.usesInterfaceType(.wifi) ? "wifi"
+            : path.usesInterfaceType(.wiredEthernet) ? "wired"
+            : path.usesInterfaceType(.cellular) ? "cellular" : "other"
+        return (true, kind)
+    }
+
+    static func value(online: Bool, kind: String) -> TemplateValue {
+        .object(["online": .bool(online), "kind": .string(online ? kind : "none")])
+    }
+
+    /// Keeps `value`; false when it is what we already had.
+    static func store(_ value: (online: Bool, kind: String)) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        if let latest, latest == value { return false }
+        latest = value
+        return true
+    }
+
+    static func forget() { lock.lock(); latest = nil; lock.unlock() }
+
+    /// The state now: the one a monitor reported, or else a single reading that waits a moment for the first one.
+    static func read() -> TemplateValue {
+        lock.lock(); let known = latest; lock.unlock()
+        if let known { return value(online: known.online, kind: known.kind) }
+        let monitor = NWPathMonitor()
+        let semaphore = DispatchSemaphore(value: 0)
+        let box = Box()
+        monitor.pathUpdateHandler = { path in
+            box.value = describe(path)
+            semaphore.signal()
+        }
+        monitor.start(queue: DispatchQueue(label: "deskwidgets.network.once"))
+        _ = semaphore.wait(timeout: .now() + 0.5)
+        monitor.cancel()
+        let state = box.value ?? (true, "other")
+        return value(online: state.online, kind: state.kind)
+    }
+
+    private final class Box: @unchecked Sendable { nonisolated(unsafe) var value: (online: Bool, kind: String)? }
 }

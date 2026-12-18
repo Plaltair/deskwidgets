@@ -22,6 +22,11 @@ public enum MacVariable: String, CaseIterable, Sendable {
     case lowPower = "low_power"
     /// The output sound: `volume` (0–100) and `muted`. Changes when either does.
     case sound
+    /// The network: `online` and `kind` (`wifi`, `wired`, `cellular`, `other` or `none`). Changes when the connection does.
+    /// It says nothing about which network, so it needs no permission.
+    case network
+    /// How hard the Mac works to stay cool: `nominal`, `fair`, `serious` or `critical`. Changes when it does.
+    case thermal
 
     /// The name the templates use for the whole group.
     public static let namespace = "mac"
@@ -38,6 +43,7 @@ public enum MacVariable: String, CaseIterable, Sendable {
         switch self {
         case .battery: return ["present", "level", "charging", "plugged_in"]
         case .sound: return ["volume", "muted"]
+        case .network: return ["online", "kind"]
         default: return []
         }
     }
@@ -74,6 +80,8 @@ extension MacVariable: Identifiable {
         case .appearance: return L("Light or dark")
         case .lowPower: return L("Low Power Mode")
         case .sound: return L("Sound")
+        case .network: return L("Network")
+        case .thermal: return L("Temperature state")
         }
     }
 
@@ -86,6 +94,8 @@ extension MacVariable: Identifiable {
         case .appearance: return L("Whether the Mac is in light or dark mode: change a widget's colors or icon with it.")
         case .lowPower: return L("True while Low Power Mode is on. Show a small warning, or nothing at all.")
         case .sound: return L("The volume of the sound output, from 0 to 100, and whether it is muted.")
+        case .network: return L("Whether the Mac is online, and how: Wi-Fi, a cable or a mobile connection. It does not say which network.")
+        case .thermal: return L("How hot the Mac runs: nominal, fair, serious or critical. Show a warning when it is not nominal.")
         }
     }
 
@@ -99,6 +109,8 @@ extension MacVariable: Identifiable {
         case .appearance: return L("Changes when the Mac's look does")
         case .lowPower: return L("Changes when it is switched")
         case .sound: return L("Changes when the volume does")
+        case .network: return L("Changes when the connection does")
+        case .thermal: return L("Changes when the Mac heats up or cools down")
         }
     }
 
@@ -114,6 +126,8 @@ extension MacVariable: Identifiable {
         case .appearance: return "circle.lefthalf.filled"
         case .lowPower: return "leaf"
         case .sound: return "speaker.wave.2"
+        case .network: return "wifi"
+        case .thermal: return "thermometer.medium"
         }
     }
 
@@ -146,6 +160,13 @@ extension MacVariable: Identifiable {
             return [example(L("Volume"), "mac.sound.volume | round(0)"),
                     example(L("Muted or not"), "mac.sound.muted ? 'Muted' : 'On'"),
                     example(L("Icon (for an icon)"), "mac.sound.muted ? 'speaker.slash.fill' : 'speaker.wave.2.fill'", forText: false)]
+        case .network:
+            return [example(L("Online or not"), "mac.network.online ? 'Online' : 'Offline'"),
+                    example(L("Kind of connection"), "mac.network.kind"),
+                    example(L("Icon (for an icon)"), "mac.network.kind == 'wifi' ? 'wifi' : mac.network.online ? 'network' : 'wifi.slash'", forText: false)]
+        case .thermal:
+            return [example(L("State"), "mac.thermal"),
+                    example(L("Color by state (for a color)"), "mac.thermal == 'nominal' ? 'white' : mac.thermal == 'fair' ? '#FFD60A' : '#FF453A'", forText: false)]
         }
     }
 

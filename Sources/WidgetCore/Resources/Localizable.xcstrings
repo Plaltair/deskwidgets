@@ -342,6 +342,17 @@
         }
       }
     },
+    "Changes when the Mac heats up or cools down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes when the Mac heats up or cools down"
+          }
+        }
+      }
+    },
     "Changes when the Mac's look does": {
       "extractionState": "manual",
       "localizations": {
@@ -360,6 +371,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changes when the charge does"
+          }
+        }
+      }
+    },
+    "Changes when the connection does": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes when the connection does"
           }
         }
       }
@@ -459,6 +481,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clock"
+          }
+        }
+      }
+    },
+    "Color by state (for a color)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color by state (for a color)"
           }
         }
       }
@@ -749,6 +782,17 @@
         }
       }
     },
+    "How hot the Mac runs: nominal, fair, serious or critical. Show a warning when it is not nominal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How hot the Mac runs: nominal, fair, serious or critical. Show a warning when it is not nominal."
+          }
+        }
+      }
+    },
     "Humidity": {
       "extractionState": "manual",
       "localizations": {
@@ -844,6 +888,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Items: %lld"
+          }
+        }
+      }
+    },
+    "Kind of connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kind of connection"
           }
         }
       }
@@ -969,6 +1024,17 @@
         }
       }
     },
+    "Network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network"
+          }
+        }
+      }
+    },
     "Network and disk": {
       "extractionState": "manual",
       "localizations": {
@@ -1075,6 +1141,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "On a right anchor, a positive x moves right, off the screen: use a negative x."
+          }
+        }
+      }
+    },
+    "Online or not": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online or not"
           }
         }
       }
@@ -1515,6 +1592,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Temperature"
+          }
+        }
+      }
+    },
+    "Temperature state": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperature state"
           }
         }
       }
@@ -1999,6 +2087,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Whether the Mac is in light or dark mode: change a widget's colors or icon with it."
+          }
+        }
+      }
+    },
+    "Whether the Mac is online, and how: Wi-Fi, a cable or a mobile connection. It does not say which network.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whether the Mac is online, and how: Wi-Fi, a cable or a mobile connection. It does not say which network."
           }
         }
       }

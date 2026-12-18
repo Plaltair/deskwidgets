@@ -21,6 +21,8 @@ final class MacSystemTests: XCTestCase {
         }
         XCTAssertEqual(Set(object(values["sound"]).keys), Set(MacVariable.sound.fields))
         XCTAssertTrue([TemplateValue.string("light"), .string("dark")].contains(values["appearance"]!))
+        XCTAssertEqual(Set(object(values["network"]).keys), Set(MacVariable.network.fields))
+        XCTAssertTrue([TemplateValue.string("nominal"), .string("fair"), .string("serious"), .string("critical")].contains(values["thermal"]!))
         if case .bool? = values["low_power"] {} else { XCTFail("low_power is true or false") }
     }
 
@@ -30,6 +32,24 @@ final class MacSystemTests: XCTestCase {
         XCTAssertEqual(object(MacSystem.batteryValue(level: 130, charging: false, pluggedIn: false))["level"], .number(100))
         XCTAssertEqual(object(MacSystem.soundValue(volume: -3, muted: true))["volume"], .number(0))
         XCTAssertEqual(object(MacSystem.soundValue(volume: 42.6, muted: false))["volume"], .number(43))
+    }
+
+    func testTheNetworkIsOnlineWithAKindOrNoneAtAll() {
+        XCTAssertEqual(MacSystem.thermalName(.serious), "serious")
+        let store = WidgetStateStore()
+        store.setMac(["network": .object(["online": .bool(false), "kind": .string("none")]), "thermal": .string("fair")])
+        XCTAssertEqual(store.resolve("{{ mac.network.online ? 'Online' : 'Offline' }}"), "Offline")
+        XCTAssertEqual(store.resolve("{{ mac.network.kind }}"), "none")
+        XCTAssertEqual(store.resolve("{{ mac.thermal == 'nominal' ? 'ok' : 'warm' }}"), "warm")
+    }
+
+    func testTheNetworkAndTheThermalStateListenOnlyWhileRead() {
+        let system = MacSystem()
+        let store = WidgetStateStore()
+        system.subscribe(store, to: [.network, .thermal])
+        XCTAssertEqual(system.listening, [.network, .thermal])
+        system.unsubscribe(store)
+        XCTAssertTrue(system.listening.isEmpty)
     }
 
     func testAWidgetReadsThemThroughItsStore() {

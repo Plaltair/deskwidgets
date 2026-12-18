@@ -134,7 +134,7 @@ Filters:
 
 Templates are a closed language: there is no arithmetic (beyond the `times(n)` filter), assignment, function call or loop, so they cannot run code. Syntax errors are found by `deskwidgets validate`, with the line number.
 
-Besides the script's data, templates can read `mac.time`, `mac.hour`, `mac.time_seconds`, `mac.battery`, `mac.appearance`, `mac.low_power` and `mac.sound`, which DeskWidgets provides (no script needed for a clock or a battery; see the **Variables** window).
+Besides the script's data, templates can read `mac.time`, `mac.hour`, `mac.time_seconds`, `mac.battery`, `mac.appearance`, `mac.low_power`, `mac.sound`, `mac.network` and `mac.thermal`, which DeskWidgets provides (no script needed for a clock or a battery; see the **Variables** window).
 
 Templates work in `text.value`, `icon.name`, `bar.value`, and in color values (`color: "{{ … }}"` must produce a color such as `#RRGGBB`).
 
